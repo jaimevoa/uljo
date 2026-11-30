@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..700&family=Space+Grotesk:wght@300..700&display=swap">
 <link rel="stylesheet" href="assets/css/style.css?v=74">
-<link rel="stylesheet" href="assets/css/system.css?v=89">
+<link rel="stylesheet" href="assets/css/system.css?v=90">
 <noscript><style>.hero--home .hero__img{visibility:visible!important}</style></noscript>
 </head>
 <body>
@@ -215,12 +215,18 @@
       </div>
 
       <!-- behind the gate, before the work: why he does it -->
-      <div class="lab__why lab__why--split" data-lab-why>
+      <!-- pass 97: first the whole wide picture of him in the forest; with the scroll it closes into the tall one and
+           moves to the side, and then the words come beside it -->
+      <div class="lab__why lab__why--split lab__why--photo" data-lab-why>
         <div class="lab__why-words">
-          <p class="lab__why-text">Behind any labels we give ourselves, we are <b class="w">regular humans</b>. I&rsquo;m especially pulled by the idea of easing people&rsquo;s <b class="w">pain</b>, whether it&rsquo;s by building <b class="w">tools</b> or with my <b class="w">music</b>. The following is a curated selection of my <b class="w">projects</b>. Thank you so, so much for your time. I&rsquo;m very <b class="w">grateful</b>.</p>
+          <p class="lab__why-text">I tend to look for the music in experiences.</p>
           <p class="lab__why-sign">All love, Jaime.</p>
         </div>
-        <figure class="lab__why-pic"><img src="assets/img/me-autumn.webp" width="938" height="1406" alt="Jaime crouching in an autumn forest, a ten-string guitar in one hand, holding up a yellow maple leaf with the other" decoding="async"><figcaption><b>Jaime Olivares</b><span>Human, Designer, Musician, Creator of ULJO</span></figcaption></figure>
+        <figure class="lab__why-pic"><img src="assets/img/me-autumn.webp" width="938" height="1406" alt="Jaime crouching in an autumn forest, a ten-string guitar in one hand, holding up a yellow maple leaf with the other" decoding="async"><figcaption><b>Jaime Olivares</b><span>Human, UX Designer, Musician</span></figcaption></figure>
+        <div class="lab__why-frame" data-why-frame aria-hidden="true">
+          <img class="lab__why-wide" src="assets/img/me-forest-wide.webp" width="1920" height="1080" alt="" decoding="async">
+          <img class="lab__why-tall" src="assets/img/me-autumn.webp" width="938" height="1406" alt="" decoding="async">
+        </div>
       </div>
 
       <!-- ══════════════════ PROJECTS ══════════════════ -->
@@ -411,9 +417,9 @@
   </div>
 </div>
 
-<script src="assets/js/main.js?v=122"></script>
+<script src="assets/js/main.js?v=124"></script>
 <script src="assets/js/feel.js?v=71"></script>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
-<script type="module" src="assets/js/world.js?v=174"></script>
+<script type="module" src="assets/js/world.js?v=175"></script>
 </body>
 </html>

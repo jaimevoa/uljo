@@ -2533,3 +2533,19 @@ the other videos for the television; the vinyl sleeves' pictures; the cut-off bu
 - Checked here in headless Chromium: both note layouts at 1440 px and 390 px, Escape, the logo out of the walk (same page, mode
   `rest`, no intro), the round key (36×36), the ring after more than 30 s, and all four projects landing in the lab. Not checked:
   a real FormSubmit send, Safari, or by ear.
+
+## Ninety-seventh pass (2026-11-30) — the forest picture behind the gate, a PS2 look in the game, edge to edge
+
+- **Behind the gate** (the section after the Underground Lab): first the whole wide picture of him in the forest
+  (`assets/img/me-forest-wide.webp`, 1920×1080) fills the window. With the scroll, one frame closes from the whole window
+  into the tall picture's place on the right, the tall picture (`me-autumn.webp`) fading in as it goes. Then the words come
+  beside it: "I tend to look for the music in experiences. / All love, Jaime." The caption under his name now reads
+  "Human, UX Designer, Musician". main.js `whyPhoto`, `WHY` (screens after T3: morph .28–.86, words .78–1.02); `SEG.why`
+  1.7 (was .72, so the lab is about a screen longer); its resting stop is where the words have come.
+- **The game**: a PlayStation 2 look in the last pass (`film`), only while walking (`ps2` follows `blend`): the picture at
+  448 lines, as wide as the window, with no smoothing; colours cut to 5 bits a channel with a 4×4 ordered dither; every
+  other line 7 % darker (the interlace); a touch more colour.
+- **Title screen**: no black frame and no rounded corners round the scene (`.hero--home{--edge:0}`): it fills the window,
+  as the game does.
+- Checked in headless Chromium at 1440×900 and 390×844: the four steps of the forest picture, the hero box at 0,0 full
+  width, the game canvas 1440×900, the PS2 look up close.

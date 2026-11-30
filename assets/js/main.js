@@ -1971,8 +1971,26 @@
       return;
     }
 
-    var SEG = { title: .2, descent: .42, doors: .45, why: .72, enter: .6, hold: .3, exit: .22, tail: .35, carIn: .34, stand: .06, dive: .85 };   // the gate comes quick; behind it, a word before the work (pass 75) · pass 96: once the lab is open, about a quarter shorter (two screens less); the wheel's weight unchanged
+    var SEG = { title: .2, descent: .42, doors: .45, why: 1.7, enter: .6, hold: .3, exit: .22, tail: .35, carIn: .34, stand: .06, dive: .85 };   // the gate comes quick; behind it, a word before the work (pass 75) · pass 96: once the lab is open, about a quarter shorter (two screens less); the wheel's weight unchanged
     var T1 = SEG.title, T2 = T1 + SEG.descent, T3 = T2 + SEG.doors, T4 = T3 + (why ? SEG.why : 0);
+    /* pass 97: behind the gate, the wide picture of him fills the window; with the scroll it closes into the tall one,
+       moving to its place beside the words, and then the words come. (screens after T3: the morph, then the words) */
+    var whyFrame = why && why.querySelector('[data-why-frame]'), WHY = { morph0: .28, morph1: .86, words0: .78, words: 1.02 };
+    var whyWide = whyFrame && whyFrame.querySelector('.lab__why-wide'), whyTall = whyFrame && whyFrame.querySelector('.lab__why-tall');
+    var whyPicImg = whyFrame && why.querySelector('.lab__why-pic img'), whyWords = whyFrame && why.querySelector('.lab__why-words'), whyCap = whyFrame && why.querySelector('.lab__why-pic figcaption');
+    if (whyFrame) why.classList.add('is-anim');
+    function whyPhoto(s, wi) {
+      var m = ease(ramp(s, T3 + WHY.morph0, T3 + WHY.morph1)), t = ease(ramp(s, T3 + WHY.words0, T3 + WHY.words));
+      var k = .94 + .06 * wi, wr = why.getBoundingClientRect(), ir = whyPicImg.getBoundingClientRect();
+      var W = why.offsetWidth, H = why.offsetHeight;
+      var x = (ir.left - wr.left) / k, y = (ir.top - wr.top) / k, w = ir.width / k, h = ir.height / k;      // where the tall picture rests, in the section's own space
+      whyFrame.style.left = (x * m).toFixed(1) + 'px'; whyFrame.style.top = (y * m).toFixed(1) + 'px';
+      whyFrame.style.width = (W + (w - W) * m).toFixed(1) + 'px'; whyFrame.style.height = (H + (h - H) * m).toFixed(1) + 'px';
+      whyFrame.style.setProperty('--m', m.toFixed(3));
+      whyTall.style.opacity = ease(ramp(m, .3, .9)).toFixed(3);
+      whyWords.style.opacity = t.toFixed(3); whyWords.style.transform = 'translate3d(0,' + ((1 - t) * 1.6).toFixed(2) + 'rem,0)';
+      whyCap.style.opacity = t.toFixed(3);
+    }
     var P0 = T4 - .22;
     /* pass 76: the Manic GT takes longer than the others — the car stands a moment, then the scroll itself takes the eye
        in through its windscreen, down to the screen (it was a click on Start prototype) */
@@ -2060,7 +2078,7 @@
         if (i === 0) m.id = 'projects';
         sec.appendChild(m);
       }
-      if (why) { var mw = document.createElement('i'); mw.className = 'lab__stop'; mw.setAttribute('aria-hidden', 'true'); mw.style.top = ((T3 + SEG.why * .42) * vh + pad) + 'px'; sec.appendChild(mw); }      // and on his words
+      if (why) { var mw = document.createElement('i'); mw.className = 'lab__stop'; mw.setAttribute('aria-hidden', 'true'); mw.style.top = ((T3 + (whyFrame ? WHY.words + .03 : SEG.why * .42)) * vh + pad) + 'px'; sec.appendChild(mw); }      // (pass 97: where the words have come)      // and on his words
     }
 
     var lastW = 0, lastH = 0;
@@ -2207,6 +2225,7 @@
         why.style.visibility = wa > .002 ? 'visible' : 'hidden';
         if ((wa > .5) !== why.classList.contains('is-on')) why.classList.toggle('is-on', wa > .5);
         why0 = wa > .25;
+        if (whyFrame && wa > .002) whyPhoto(s, wi);
       }
       // the words come out of the dark, into focus (a run of their own, not the scroll's)
       if (!pop.on && s >= T2) { pop.on = true; pop.k = 1; popPaint(); }               // arrived below it: it is simply there

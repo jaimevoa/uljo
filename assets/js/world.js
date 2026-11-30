@@ -1361,24 +1361,37 @@ async function start() {
     void main(){ vec3 c = texture2D(tex, vUv + texel * vec2(-2., 0.)).rgb + texture2D(tex, vUv + texel * vec2(2., 0.)).rgb + texture2D(tex, vUv + texel * vec2(0., -2.)).rgb + texture2D(tex, vUv + texel * vec2(0., 2.)).rgb;
       c += (texture2D(tex, vUv + texel * vec2(-1., 1.)).rgb + texture2D(tex, vUv + texel * vec2(1., 1.)).rgb + texture2D(tex, vUv + texel * vec2(-1., -1.)).rgb + texture2D(tex, vUv + texel * vec2(1., -1.)).rgb) * 2.;
       gl_FragColor = vec4(c / 12., 1.); }`, { tex: { value: null }, texel: { value: new THREE.Vector2() } }, { blending: THREE.AdditiveBlending, transparent: true });
-  const film = pass(`varying vec2 vUv; uniform sampler2D tScene, tBloom; uniform float bloom, exposure, time, dim;
+  /* pass 97: in the game, a PlayStation 2 look: the picture drawn at about 448 lines (blocky, no smoothing), its colours
+     cut to the PS2's 15 bits with an ordered dither, every other line a little darker (the interlace), a touch more colour */
+  const film = pass(`varying vec2 vUv; uniform sampler2D tScene, tBloom; uniform float bloom, exposure, time, dim, ps2; uniform vec2 psRes;
+    float bayer4(vec2 p){ p = mod(floor(p), 4.); float x = p.x, y = p.y;
+      return (mod(x, 2.) * 2. + mod(y, 2.) * 3. - 4. * mod(x, 2.) * mod(y, 2.)) * 4. + (step(2., x) * 2. + step(2., y) * 3. - 4. * step(2., x) * step(2., y)); }
     vec3 fit(vec3 v){ vec3 a = v * (v + .0245786) - .000090537; vec3 b = v * (.983729 * v + .4329510) + .238081; return a / b; }
     float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main(){
-      vec3 c = texture2D(tScene, vUv).rgb + texture2D(tBloom, vUv).rgb * bloom;
+      vec2 uv = vUv; vec2 cell = floor(vUv * psRes);
+      if (ps2 > .5) uv = (cell + .5) / psRes;                                        // the low-resolution picture
+      vec3 c = texture2D(tScene, uv).rgb + texture2D(tBloom, uv).rgb * bloom;
       vec2 q = vUv - .5; c *= (1. - dot(q, q) * .62) * exposure;
       c = clamp((c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14), 0., 1.);     // a film curve: deep shadows, a long warm shoulder
       float l_ = dot(c, vec3(.2126, .7152, .0722)); c = clamp(mix(vec3(l_), c, 1.1), 0., 1.);
       c = mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c));
+      if (ps2 > .001) {
+        float l2 = dot(c, vec3(.2126, .7152, .0722)); vec3 p = clamp(mix(vec3(l2), c, 1.12), 0., 1.);
+        p = floor(p * 31. + bayer4(cell) / 16.) / 31.;                               // 5 bits a channel, dithered
+        p *= 1. - .07 * mod(cell.y, 2.);                                             // the interlaced lines
+        c = mix(c, p, ps2);
+      }
       c += (hash(gl_FragCoord.xy + fract(time) * 61.) - .5) * (1.8 / 255.);
       gl_FragColor = vec4(c * dim, 1.); }`,
-    { tScene: { value: rtScene.texture }, tBloom: { value: rtB[0].texture }, bloom: { value: .17 }, exposure: { value: 1.18 }, time: uTime, dim: { value: 1 } });
+    { tScene: { value: rtScene.texture }, tBloom: { value: rtB[0].texture }, bloom: { value: .17 }, exposure: { value: 1.18 }, time: uTime, dim: { value: 1 }, ps2: { value: 0 }, psRes: { value: new THREE.Vector2(640, 448) } });
   renderer.autoClear = false;
   function blit(mat, target) { fsMesh.material = mat; renderer.setRenderTarget(target); renderer.render(fsScene, fsCam); }
   function develop() {
     pre.uniforms.tex.value = rtScene.texture; pre.uniforms.texel.value.set(1 / rtScene.width, 1 / rtScene.height); blit(pre, rtB[0]);
     for (let i = 1; i < LEVELS; i++) { down.uniforms.tex.value = rtB[i - 1].texture; down.uniforms.texel.value.set(1 / rtB[i - 1].width, 1 / rtB[i - 1].height); blit(down, rtB[i]); }
     for (let i = LEVELS - 1; i > 0; i--) { up.uniforms.tex.value = rtB[i].texture; up.uniforms.texel.value.set(1 / rtB[i].width, 1 / rtB[i].height); blit(up, rtB[i - 1]); }
+    film.uniforms.ps2.value = mode === 'rest' ? 0 : Math.min(1, blend * 1.4);       // pass 97: only in the game, coming in as the camera goes behind him
     blit(film, null);
   }
 
@@ -1433,6 +1446,7 @@ async function start() {
     renderer.setSize(w, h, false); rtScene.setSize(w, h); bufH = h;
     rtB.forEach((rt, i) => rt.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1))));
     camera.aspect = cssW / cssH;
+    film.uniforms.psRes.value.set(Math.round(448 * cssW / cssH), 448);              // pass 97: the PS2's 448 lines, as wide as the window
     aimRest(camera.aspect);
   }
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
