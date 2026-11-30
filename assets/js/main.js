@@ -1976,18 +1976,19 @@
     /* pass 97: behind the gate, the wide picture of him fills the window; with the scroll it closes into the tall one,
        moving to its place beside the words, and then the words come. (screens after T3: the morph, then the words) */
     var whyFrame = why && why.querySelector('[data-why-frame]'), WHY = { morph0: .28, morph1: .86, words0: .78, words: 1.02 };
-    var whyWide = whyFrame && whyFrame.querySelector('.lab__why-wide'), whyTall = whyFrame && whyFrame.querySelector('.lab__why-tall');
-    var whyPicImg = whyFrame && why.querySelector('.lab__why-pic img'), whyWords = whyFrame && why.querySelector('.lab__why-words'), whyCap = whyFrame && why.querySelector('.lab__why-pic figcaption');
+        var whyPicImg = whyFrame && why.querySelector('.lab__why-pic img'), whyWords = whyFrame && why.querySelector('.lab__why-words'), whyCap = whyFrame && why.querySelector('.lab__why-pic figcaption');
     if (whyFrame) why.classList.add('is-anim');
     function whyPhoto(s, wi) {
       var m = ease(ramp(s, T3 + WHY.morph0, T3 + WHY.morph1)), t = ease(ramp(s, T3 + WHY.words0, T3 + WHY.words));
       var k = .94 + .06 * wi, wr = why.getBoundingClientRect(), ir = whyPicImg.getBoundingClientRect();
       var W = why.offsetWidth, H = why.offsetHeight;
       var x = (ir.left - wr.left) / k, y = (ir.top - wr.top) / k, w = ir.width / k, h = ir.height / k;      // where the tall picture rests, in the section's own space
-      whyFrame.style.left = (x * m).toFixed(1) + 'px'; whyFrame.style.top = (y * m).toFixed(1) + 'px';
-      whyFrame.style.width = (W + (w - W) * m).toFixed(1) + 'px'; whyFrame.style.height = (H + (h - H) * m).toFixed(1) + 'px';
+      /* pass 98: it starts wide (16:9 at most), with room round it: under the bar and away from the window's sides */
+      var bar = document.querySelector('.topbar'), bh = bar ? bar.offsetHeight : 0, g = Math.max(16, Math.min(40, W * .028));
+      var w0 = W - 2 * g, avail = H - bh - 2 * g, h0 = Math.min(avail, w0 * 9 / 16), x0 = g, y0 = bh + g + (avail - h0) / 2;
+      whyFrame.style.left = (x0 + (x - x0) * m).toFixed(1) + 'px'; whyFrame.style.top = (y0 + (y - y0) * m).toFixed(1) + 'px';
+      whyFrame.style.width = (w0 + (w - w0) * m).toFixed(1) + 'px'; whyFrame.style.height = (h0 + (h - h0) * m).toFixed(1) + 'px';
       whyFrame.style.setProperty('--m', m.toFixed(3));
-      whyTall.style.opacity = ease(ramp(m, .3, .9)).toFixed(3);
       whyWords.style.opacity = t.toFixed(3); whyWords.style.transform = 'translate3d(0,' + ((1 - t) * 1.6).toFixed(2) + 'rem,0)';
       whyCap.style.opacity = t.toFixed(3);
     }

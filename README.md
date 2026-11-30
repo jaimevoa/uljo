@@ -2549,3 +2549,10 @@ the other videos for the television; the vinyl sleeves' pictures; the cut-off bu
   as the game does.
 - Checked in headless Chromium at 1440×900 and 390×844: the four steps of the forest picture, the hero box at 0,0 full
   width, the game canvas 1440×900, the PS2 look up close.
+
+## Ninety-eighth pass (2026-11-30) — one picture behind the gate, framed with room round it
+
+- Behind the gate there is now one picture throughout: the wide forest one. It starts as a 16:9 frame (at most) with room
+  round it: under the bar and 16–40 px (2.8 % of the width) from each side. With the scroll it closes into the tall frame
+  on the right, the same picture cropped on his figure and guitar (`object-position:60% 45%`), and then the words come.
+  The tall `me-autumn.webp` is no longer used there. main.js `whyPhoto` (start box `x0,y0,w0,h0`).
