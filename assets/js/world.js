@@ -707,6 +707,8 @@ async function start() {
           vec3 ip = instanceMatrix[3].xyz; float bend = position.y * position.y * 22.;
           transformed.x += (sin(uTime * 1.7 + ip.x * 1.3 + ip.z * 1.7) * .6 + sin(uTime * 3.1 + ip.y * 2.1 + ip.x * .7) * .3) * bend * ${amp.toFixed(3)};
           transformed.z += cos(uTime * 1.3 + ip.z * 2. + ip.y) * bend * ${(amp * .6).toFixed(3)};
+          vec3 wl = normalize(transpose(mat3(instanceMatrix)) * normalize(cross(vec3(.35, 1., .2), normalize(ip))));      // pass 100: and the same slow wave as the blades
+          transformed.xz += wl.xz * (sin(dot(ip, vec3(.5, .15, .38)) - uTime * 1.05) * .5 + .5) * bend * ${(amp * 1.6).toFixed(3)};
         #endif`);
     };
     return mat;
@@ -733,6 +735,69 @@ async function start() {
       d.updateMatrix();
       const k = rnd(), dry = rnd() < .12 ? .5 : 0;
       c.setRGB(.30 + .14 * k + .12 * dry, .62 + .2 * k, .16 + .08 * k);
+      let best = centres[0], bd = -2;
+      centres.forEach((ch) => { const q = ch.c.dot(dir); if (q > bd) { bd = q; best = ch; } });
+      best.m.push(d.matrix.clone()); best.col.push(c.clone()); best.a = Math.max(best.a, Math.acos(Math.min(1, bd)));
+    }
+    centres.forEach((ch) => {
+      if (!ch.m.length) return;
+      const im = new THREE.InstancedMesh(g, mat, ch.m.length);
+      ch.m.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, ch.col[i]); });
+      im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im);
+      grassChunks.push({ mesh: im, c: ch.c, a: ch.a, full: ch.m.length });
+    });
+  }
+
+  /* pass 100: among the tufts, fine single blades by the thousand, leaning together in one wind that rolls across the
+     lawn (from the look test he liked: the grass that moves smoothly). Lit and shadowed like everything else here. */
+  {
+    const pos = [], col = [], nor = [], idx = [];
+    [[0, 0, 1], [2.1, .5, .82], [4.3, -.4, .9]].forEach(([yaw, lean, hk], b) => {      // three blades to a plant, each its own way
+      const cx = Math.cos(yaw), sx = Math.sin(yaw), base = pos.length / 3, W = .075, ox = (b - 1) * .09;
+      [0, .34, .68, 1].forEach((h, r) => {
+        const w = W * (1 - h * .92), y = h * hk, bow = h * h * .22 * lean;
+        [-1, 1].forEach((sd) => {
+          if (r === 3 && sd === 1) return;
+          const lx = (r === 3 ? 0 : sd * w), lz = bow;
+          pos.push(ox + lx * cx - lz * sx, y, lx * sx + lz * cx); nor.push(0, 1, 0);      // lit as the ground is: soft, never black on one side
+          const k = .3 + .7 * h; col.push(k, k, k);
+        });
+      });
+      for (let r = 0; r < 2; r++) { const a = base + r * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2, a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+      const a = base + 4; idx.push(a, a + 1, a + 2, a, a + 2, a + 1);
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, vertexColors: true, emissive: new THREE.Color(.012, .03, .01), envMapIntensity: .15 });
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.uTime = uTime;
+      sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+          vec3 ip = instanceMatrix[3].xyz, up = normalize(ip);
+          vec3 wd = normalize(cross(vec3(.35, 1., .2), up));                             // the wind goes round the planet
+          vec3 wl = normalize(transpose(mat3(instanceMatrix)) * wd);                     // …seen from this plant
+          float gust = sin(dot(ip, vec3(.5, .15, .38)) - uTime * 1.05) * .5 + .5;        // a slow wave across the lawn
+          float sway = sin(uTime * 2.2 + ip.x * 3.1 + ip.z * 2.7 + ip.y) * .5;
+          float y2 = position.y * position.y * ${calm ? '0.' : '1.'};
+          transformed.xz += wl.xz * (.1 + gust * .3 + sway * .1) * y2;
+          transformed.y -= (.1 + gust * .3) * (.1 + gust * .3) * y2 * .35;                // bending, it comes down a little
+        #endif`);
+    };
+    const N = lite ? 5200 : 16000, near = Math.round(N * .72);
+    const K = 28, centres = [];
+    for (let i = 0; i < K; i++) { const y = 1 - 2 * (i + .5) / K, q = Math.sqrt(1 - y * y), a = i * 2.39996; centres.push({ c: V(q * Math.cos(a), y, q * Math.sin(a)), m: [], col: [], a: 0 }); }
+    const d = new THREE.Object3D(), c = new THREE.Color();
+    for (let i = 0, tries = 0; i < N && tries < N * 40; tries++) {
+      let dir;
+      if (i < near) { const r = Math.sqrt(rnd()) * 9, t = rnd() * 6.2832; dir = at(Math.cos(t) * r, Math.sin(t) * r); } else dir = anyDir();
+      if (!(land.kind(dir) & 1) || land.free(dir) < .1 || dir.y > .9982 || (dir.y < .97 && onTrail(dir, .95)) || inStation(dir)) continue;
+      i++;
+      plant(d, dir, rnd() * 6.2832, R - ground(dir) + .015);
+      const s = rr(.2, .36); d.scale.set(s, s * rr(.8, 1.25), s);
+      d.updateMatrix();
+      const k = rnd(), dry = rnd() < .1 ? 1 : 0;
+      c.setRGB(.12 + .07 * k + .1 * dry, .3 + .14 * k + .03 * dry, .06 + .04 * k);
       let best = centres[0], bd = -2;
       centres.forEach((ch) => { const q = ch.c.dot(dir); if (q > bd) { bd = q; best = ch; } });
       best.m.push(d.matrix.clone()); best.col.push(c.clone()); best.a = Math.max(best.a, Math.acos(Math.min(1, bd)));
@@ -797,6 +862,17 @@ async function start() {
         col += vec3(1., .5, .16) * sF + vec3(1., .55, .32) * sS;
         col = mix(col, col * vec3(.72, .86, 1.), look);          // seen in water, not in glass
         float a = clamp(.2 + .7 * fr + .76 * look * refl + (sF + sS) * .4, 0., .97) * (1. - smoothstep(.74, 1., vUv.y));
+        /* pass 100 (from the look test): the water has a body: deep blue in the middle, clear turquoise toward the
+           shore; slow rings go out across it; a soft line of foam where it meets the land */
+        float kd = vUv.y, ang = vUv.x * 6.2832;
+        vec3 body = mix(vec3(.012, .07, .16), vec3(.03, .26, .3), smoothstep(.1, .85, kd));
+        float bodyA = (.5 - .25 * smoothstep(.55, .95, kd)) * (1. - .6 * look);
+        col = mix(body, col, clamp(a / max(a + bodyA * (1. - a), 1e-3), 0., 1.)); a = a + bodyA * (1. - a);
+        float ring = smoothstep(.975, 1., sin(kd * 30. - time * 1.25)) * (1. - kd) * .9 * calm;
+        col += vec3(.1, .2, .22) * ring; a = min(.97, a + ring * .2);
+        float wob = .018 * sin(ang * 9. + time * .8) + .012 * sin(ang * 17. - time * 1.1);
+        float foam = smoothstep(.8 + wob, .88 + wob, kd) * (1. - smoothstep(.93 + wob, .985, kd)) * (.9 + .1 * sin(ang * 13. + time * 1.2));
+        col = mix(col, vec3(.42, .56, .62), foam * .45); a = max(a * (1. - smoothstep(.9, 1., kd)), foam * .4);
         gl_FragColor = vec4(col, a);
       }`
   });
@@ -922,7 +998,7 @@ async function start() {
   }
   const ARMB = ['LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand'].map((n) => bones[n]).filter(Boolean);
   const armRest = ARMB.map((b) => b.quaternion.clone()), armPre = ARMB.map(() => new THREE.Quaternion());
-  let nowAct = null, animDt = 0, seated = false;
+  let nowAct = null, animDt = 0, seated = false, idleK = 0;
   function setAnim(name, fade = .28) {
     const a = acts[name];
     if (!a || a === nowAct) return;
@@ -1054,6 +1130,21 @@ async function start() {
     }
     if (nowAct === acts.walk) acts.walk.timeScale = clamp(player.speed / 1.5, .6, 1.9);
     mixer.update(animDt);
+    /* pass 100: standing still he is alive: he breathes, his weight goes slowly from one foot to the other, his head
+       follows a little, his arms hang loose (the pose itself is one still frame) */
+    idleK += ((want === 'idle' ? 1 : 0) - idleK) * Math.min(1, animDt * 4);
+    if (idleK > .01 && !calm) {
+      const tt = uTime.value, br = Math.sin(tt * 1.55), sw = Math.sin(tt * .62), k = idleK;
+      if (bones.Hips) { bones.Hips.rotation.z += sw * .022 * k; bones.Hips.rotation.y += Math.sin(tt * .41) * .02 * k; bones.Hips.position.y += br * .0035 * k; }
+      if (bones.Spine) { bones.Spine.rotation.x += br * .012 * k; bones.Spine.rotation.z -= sw * .012 * k; }
+      if (bones.Spine1) bones.Spine1.rotation.x += br * .016 * k;
+      if (bones.Spine2) bones.Spine2.rotation.x += br * .014 * k;
+      if (bones.Head) { bones.Head.rotation.x -= br * .018 * k; bones.Head.rotation.y += Math.sin(tt * .33 + 1.) * .05 * k; bones.Head.rotation.z -= sw * .01 * k; }
+      if (bones.LeftShoulder) bones.LeftShoulder.rotation.z += br * .014 * k;
+      if (bones.RightShoulder) bones.RightShoulder.rotation.z -= br * .014 * k;
+      if (bones.LeftArm) bones.LeftArm.rotation.x += Math.sin(tt * .9) * .018 * k;
+      if (bones.RightArm) bones.RightArm.rotation.x += Math.sin(tt * .9 + 1.7) * .018 * k;
+    }
     if (seated && st < 1) { const lean = 1 - st; if (bones.Spine) bones.Spine.rotation.x += .24 * lean; if (bones.Spine1) bones.Spine1.rotation.x += .2 * lean; }      // he bends over the guitar
     if (add.lean) {                                        // over the water: the animation, and then a bow
       if (bones.Spine) bones.Spine.rotation.x += add.lean * .5;

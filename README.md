@@ -2567,3 +2567,16 @@ the other videos for the television; the vinyl sleeves' pictures; the cut-off bu
   the wind, a campfire of stones, logs, moving flames, a glow and sparks, autumn trees recoloured from the green ones, the
   hooded KayKit character in a black hoodie sitting by the fire (`Sit_Floor_Idle`, its weapons hidden), a simple guitar.
   Drag to look round, wheel to come closer. `assets/js/look.js`. No grain and no PS2 filter.
+
+## Hundredth pass (2026-12-01) — the old world kept; from the look test, only what he liked
+
+- He preferred the world as it was (the dark sky, the more realistic look, his own character), so the game keeps all of
+  it. `look.html` stays as a separate test, unused. Three things from it are brought into world.js:
+- **Grass**: among the tufts, 16,000 plants of three fine blades each (5,200 on a phone), lit and shadowed like the rest,
+  leaning together in one wind that goes round the planet with a slow wave across the lawn; the tufts lean in the same
+  wave. They join `grassChunks` (the horizon culling and the governor apply).
+- **Standing still**: he breathes, shifts his weight, turns his head a little, his arms hang loose (`idleK`, added on the
+  bones after the mixer; the idle clip itself is one still frame).
+- **Water**: a body of colour (deep blue in the middle, turquoise toward the shore), slow rings going out, a soft line of
+  foam at the edge, over the reflections and glints it already had.
+- The PS2 filter of pass 97 is still on in the game.
