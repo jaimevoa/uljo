@@ -239,16 +239,16 @@ async function start() {
         vec3 d = normalize(vDir);
         vec3 sr = normalize(cross(sun, vec3(0., 1., 0.))), su = cross(sr, sun);
         float g = degrees(atan(length(vec2(dot(d, sr), dot(d, su) * 1.3)), dot(d, sun)));     // how far from the sunset; the glow lies wide
-        vec3 night = vec3(.010,.014,.066), deep = vec3(.016,.046,.135), green = vec3(.028,.165,.185);
+        vec3 night = vec3(.0025,.003,.009), deep = vec3(.005,.009,.026), green = vec3(.010,.030,.042);      // pass 101: darker, far less blue
         vec3 col = mix(deep, night, smoothstep(22., 40., g));
         col = mix(green, col, smoothstep(11., 25., g));
-        col = mix(vec3(.50,.150,.185), col, smoothstep(7.5, 15.5, g));
-        col = mix(vec3(.80,.150,.200), col, smoothstep(3., 10.5, g));
+        col = mix(vec3(.16,.050,.070), col, smoothstep(6., 14., g));
+        col = mix(vec3(.34,.075,.085), col, smoothstep(2.5, 9., g));
         float low = smoothstep(.15, -.04, d.y - sun.y);
-        col = mix(col, vec3(1.0,.34,.115), (1. - smoothstep(2., 11., g)) * low);
+        col = mix(col, vec3(.62,.22,.085), (1. - smoothstep(1.5, 8., g)) * low);
         // space is not empty: clouds of violet and teal away from the sunset
         float nb = fbm(d * 2.6 + 4.), nb2 = fbm(d * 5.2 - 2.);
-        col += mix(vec3(.30,.07,.52), vec3(.05,.34,.50), smoothstep(.35, .7, nb2)) * pow(smoothstep(.36, .8, nb), 1.5) * .5 * smoothstep(10., 30., g);
+        col += mix(vec3(.30,.07,.52), vec3(.05,.34,.50), smoothstep(.35, .7, nb2)) * pow(smoothstep(.36, .8, nb), 1.5) * .09 * smoothstep(10., 30., g);
         gl_FragColor = vec4(col, 1.);
       }`
   });
@@ -670,6 +670,7 @@ async function start() {
     phoneSeat.add(phone);
   }
   buildChair();
+  const NO_PHONE = true; phoneSeat.visible = false;         // pass 101: the armchair and its telephone are gone (he asked); Keep in touch stays in the menus
   /* a station for the Manic GT (quests.js sets it on its platform). Whatever of the planet's own would stand in it is
      not drawn — a fourth cut in the planet's material, from just under the platform's top upward.
      STATIONQ: its middle in metres from the fire, half its length (along x) and half its width. */
@@ -864,15 +865,11 @@ async function start() {
         float a = clamp(.2 + .7 * fr + .76 * look * refl + (sF + sS) * .4, 0., .97) * (1. - smoothstep(.74, 1., vUv.y));
         /* pass 100 (from the look test): the water has a body: deep blue in the middle, clear turquoise toward the
            shore; slow rings go out across it; a soft line of foam where it meets the land */
-        float kd = vUv.y, ang = vUv.x * 6.2832;
+        float kd = vUv.y;
         vec3 body = mix(vec3(.012, .07, .16), vec3(.03, .26, .3), smoothstep(.1, .85, kd));
         float bodyA = (.5 - .25 * smoothstep(.55, .95, kd)) * (1. - .6 * look);
         col = mix(body, col, clamp(a / max(a + bodyA * (1. - a), 1e-3), 0., 1.)); a = a + bodyA * (1. - a);
-        float ring = smoothstep(.975, 1., sin(kd * 30. - time * 1.25)) * (1. - kd) * .9 * calm;
-        col += vec3(.1, .2, .22) * ring; a = min(.97, a + ring * .2);
-        float wob = .018 * sin(ang * 9. + time * .8) + .012 * sin(ang * 17. - time * 1.1);
-        float foam = smoothstep(.8 + wob, .88 + wob, kd) * (1. - smoothstep(.93 + wob, .985, kd)) * (.9 + .1 * sin(ang * 13. + time * 1.2));
-        col = mix(col, vec3(.42, .56, .62), foam * .45); a = max(a * (1. - smoothstep(.9, 1., kd)), foam * .4);
+        a *= 1. - smoothstep(.9, 1., kd);                        // pass 101: no rings, no foam: still water
         gl_FragColor = vec4(col, a);
       }`
   });
@@ -897,7 +894,7 @@ async function start() {
     const air = new THREE.Mesh(new THREE.SphereGeometry(9 * 1.16, 96, 64), new THREE.ShaderMaterial({
       transparent: false, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.BackSide,      // pass 78: a backdrop, drawn after the sky and before everything else. (It was tested against depth: the roof of the house, which rises through this shell, was blue above a straight line.)
       vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-      fragmentShader: 'varying vec3 vN; varying vec3 vV; void main(){ float f = pow(clamp(-dot(vN, vV) / .47, 0., 1.), 2.6); gl_FragColor = vec4(vec3(.14, .40, 1.) * f * .5, 1.); }'
+      fragmentShader: 'varying vec3 vN; varying vec3 vV; void main(){ float f = pow(clamp(-dot(vN, vV) / .47, 0., 1.), 2.6); gl_FragColor = vec4(vec3(.10, .2, .46) * f * .1, 1.); }'
     }));
     air.position.set(.9, 1.4, -.05);                        // the middle of the whole body (the lawn's dome has its own, lower: tools/blender/planet_frame.py)
     air.renderOrder = -5; scene.add(air);
@@ -961,8 +958,8 @@ async function start() {
   const sparks = points(34, softMats[0]); sparks.renderOrder = 6;
   const sparkSeed = Array.from({ length: 34 }, () => ({ o: rnd(), a: rnd() * 6.2832, r: rr(.03, .16), s: rr(.5, 1.1), w: rr(.6, 1.6) }));
   const smoke = points(22, softMats[1]); smoke.renderOrder = 3;
-  const flies = points(40, softMats[0]); flies.renderOrder = 6;
-  const flySeed = Array.from({ length: 40 }, (_, i) => { const dir = i < 24 ? at(rr(-9, 9), rr(-9, 9)) : anyDir(); return { dir, g: land.hull(dir), h: rr(.35, 2.2), a: rnd() * 6.2832, s: rr(.2, .6), ax: V(rr(-1, 1), rr(-1, 1), rr(-1, 1)).normalize() }; });     // more of them over the lawn and its water
+  const flies = points(84, softMats[0]); flies.renderOrder = 6;
+  const flySeed = Array.from({ length: 84 }, (_, i) => { const dir = i < 56 ? at(rr(-9, 9), rr(-9, 9)) : anyDir(); return { dir, g: land.hull(dir), h: rr(.35, 2.2), a: rnd() * 6.2832, s: rr(.2, .6), ax: V(rr(-1, 1), rr(-1, 1), rr(-1, 1)).normalize() }; });     // more of them over the lawn and its water
 
   /* ---------- Jaime: the Meshy character, moved by the animations made there ---------- */
   const me = new THREE.Group(); scene.add(me);
@@ -974,6 +971,7 @@ async function start() {
       o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
       const mt = o.material; mt.envMapIntensity = .6; mt.metalness = 0; mt.roughness = .8;
       mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.085, .085, .1);          // a little of his own colour in any light: a cartoon, not a photograph
+      if (mt.map) mt.map.anisotropy = lite ? 4 : 16;        // pass 101: sharp when small and seen at a slant
     }
   });
   bones.head = bones.Head;
@@ -1396,8 +1394,9 @@ async function start() {
   /* At rest: across the lake, a little above the lawn — the fire, the guitarist before his door, the house
      and its lit windows behind, the water in front. On a narrow screen it turns to keep the fire and the
      guitarist in the middle. */
-  const REST = { pos: V(0, FIRE.y + 5.0, 14.6), fov: 31 };
+  const REST = { pos: V(0, FIRE.y + 5.0, 14.6), fov: 26.5 };      // pass 101: a little closer (it was 31)
   const restCam = new THREE.PerspectiveCamera(30, 1.4, .1, 500);
+  const REST_AIM = FIRE.clone().lerp(SEAT.clone().multiplyScalar(FIRE.length()), .55);
   let fix = null;                                          // set while walking: how the full screen relates to the hero's frame
   function aimRest(aspect) {
     restCam.aspect = aspect;
@@ -1405,7 +1404,7 @@ async function start() {
     let fov = mix(20, REST.fov, wide);                     // a phone shows the top band only
     restCam.position.copy(REST.pos);
     restCam.up.set(0, 1, 0);
-    restCam.lookAt(FIRE);
+    restCam.lookAt(REST_AIM);                              // pass 101: on him rather than on the fire
     restCam.rotateY(THREE.MathUtils.degToRad(mix(-2.4, 3.05, wide)));
     restCam.rotateX(THREE.MathUtils.degToRad(mix(-.9, .2, wide)));
     if (fix) {                                             // the same picture, seen through a window of another height
@@ -1482,7 +1481,7 @@ async function start() {
     pre.uniforms.tex.value = rtScene.texture; pre.uniforms.texel.value.set(1 / rtScene.width, 1 / rtScene.height); blit(pre, rtB[0]);
     for (let i = 1; i < LEVELS; i++) { down.uniforms.tex.value = rtB[i - 1].texture; down.uniforms.texel.value.set(1 / rtB[i - 1].width, 1 / rtB[i - 1].height); blit(down, rtB[i]); }
     for (let i = LEVELS - 1; i > 0; i--) { up.uniforms.tex.value = rtB[i].texture; up.uniforms.texel.value.set(1 / rtB[i].width, 1 / rtB[i].height); blit(up, rtB[i - 1]); }
-    film.uniforms.ps2.value = mode === 'rest' ? 0 : Math.min(1, blend * 1.4);       // pass 97: only in the game, coming in as the camera goes behind him
+    film.uniforms.ps2.value = 0;                                                    // pass 101: the PS2 look is off (he asked); the shader keeps it, should it come back
     blit(film, null);
   }
 
@@ -1492,7 +1491,7 @@ async function start() {
   const gov = { level: 0, acc: 0, n: 0, last: 0, scale: 1 };
   function ease() {                                        // every level sets everything, so it can go both ways
     const L = gov.level, sm = L >= 1 ? 1024 : (lite ? 1024 : 2048);
-    gov.scale = [1, .82, .68, .56, .46][L];
+    gov.scale = [1, .9, .8, .7, .6][L];                      // pass 101: it never goes as soft as before (he looked blurred from afar); it was down to .46
     if (key.shadow.mapSize.x !== sm) { key.shadow.mapSize.set(sm, sm); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } }
     grassChunks.forEach((ch) => {
       const rs = L < 1; if (ch.mesh.receiveShadow !== rs) { ch.mesh.receiveShadow = rs; ch.mesh.material.needsUpdate = true; }   // the ground under it still takes them
@@ -1690,7 +1689,7 @@ async function start() {
     if (p.quest) { Q.use(p); return; }                      // the bulb, the car: quests.js
     if (p.id === 'race') { say('Run through all eight rings before the clock runs out. Hold Shift to run!', false); return; }
     if (p.id === 'tower') { say(Q.BULB.done ? 'Jump from stone to stone with Space: gems all the way up!' : 'Jump from stone to stone with Space. Some of the stones have a battery to pick up!', false); return; }
-    if (p.id === 'contact') { if (!call.on) return; ringStop(); call.on = false; }      // pass 96: only once it has rung; picked up, it is quiet
+    if (p.id === 'contact') { if (NO_PHONE || !call.on) return; ringStop(); call.on = false; }      // pass 96: only once it has rung; picked up, it is quiet
     if (placeEl) placeEl.classList.remove('is-on');
     travel = null;
     visit(p.id);
@@ -1733,6 +1732,7 @@ async function start() {
     x.beginPath(); x.arc(MAPC, MAPC, 5, 0, 6.2832); x.fillStyle = '#ffb04a'; x.fill();
     x.font = '600 21px "Space Grotesk", system-ui, sans-serif'; x.textBaseline = 'middle'; x.lineJoin = 'round';
     PLACES.forEach((p) => {
+      if (NO_PHONE && p.id === 'contact') return;
       const m = mapXY(p.dir), col = '#' + new THREE.Color(p.tint).getHexString();
       x.beginPath(); x.arc(m[0], m[1], p === nearP ? 10 : 7.5, 0, 6.2832); x.fillStyle = col; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.9)'; x.stroke();
       x.textAlign = p.tag[0] > 0 ? 'left' : p.tag[0] < 0 ? 'right' : 'center';
@@ -2004,7 +2004,7 @@ async function start() {
     soundOn(); intro(); musicTo(BG, 2); Q.show(); setTimeout(() => { if (mode === 'walk') homeLoad(); }, 3200);
     /* pass 96: the phone is silent at first and offers nothing; half a minute in, it rings, and only then can it be picked up */
     clearTimeout(call.timer); call.on = false; call.next = 0;
-    call.timer = setTimeout(() => { if (mode !== 'walk') return; call.on = true; call.next = 0; nearP = undefined; say('The phone on the armchair is ringing! Go and pick it up.', false); }, 30000);
+    if (!NO_PHONE) call.timer = setTimeout(() => { if (mode !== 'walk') return; call.on = true; call.next = 0; nearP = undefined; say('The phone on the armchair is ringing! Go and pick it up.', false); }, 30000);
     gov.quiet = performance.now() + 3000; gov.acc = gov.n = 0;      // the walk's first seconds build shaders: not judged
     resize(); requestAnimationFrame(resize);
     wake();
@@ -2109,7 +2109,7 @@ async function start() {
     const r = canvas.getBoundingClientRect();
     ndc.set((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2); ray.setFromCamera(ndc, camera);
     if (!sitting && !inside.on && player.stand >= 1 && ray.intersectObject(guitar, true).length) return 'guitar';
-    if (!inside.on && ray.intersectObject(phone, true).length) return 'phone';
+    if (!NO_PHONE && !inside.on && ray.intersectObject(phone, true).length) return 'phone';
     return null;
   }
   const lift = (e) => {
@@ -2370,7 +2370,7 @@ async function start() {
     flySeed.forEach((d, i) => {
       d.a += dt * d.s * amp;
       v1.copy(d.dir).applyAxisAngle(d.ax, Math.sin(d.a) * .25).multiplyScalar(d.g + d.h + .25 * Math.sin(d.a * 1.7));
-      const k = (.25 + .75 * (.5 + .5 * Math.sin(d.a * 3.1))) * 3.2; setPt(flies, i, v1, .03, .45 * k, .85 * k, 1 * k, 1);
+      const k = (.3 + .7 * (.5 + .5 * Math.sin(d.a * 3.1))) * 5.4; setPt(flies, i, v1, .052, .62 * k, .9 * k, .7 * k, 1);      // pass 101: easier to see, a warmer green-white
     });
     [sparks, smoke, flies].forEach((p) => { p.geometry.attributes.position.needsUpdate = true; p.geometry.attributes.aColor.needsUpdate = true; p.geometry.attributes.aSize.needsUpdate = true; });
 
@@ -2549,7 +2549,7 @@ async function start() {
         if (player.n.angleTo(RACE.gates[0].dir) * R < 1.8 && !RACE.on) np = RACE_P;
         else if (player.n.angleTo(FIELD.c) * R < 3.6 && player.h < .5) np = TOWER_P;
       }
-      if (np === CONTACT && !call.on) np = null;            // pass 96: no button by the phone until it has rung
+      if (np === CONTACT && (NO_PHONE || !call.on)) np = null;      // pass 96: no button by the phone until it has rung · pass 101: no phone
       if (sitting) np = SIT; else if (mirror.state === 2 || player.stand < 1 || inside.on || zoomSeq || jump || Q.busy) np = null;
       if (np !== nearP && !inside.on) {
         nearP = np;

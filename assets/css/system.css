@@ -2990,3 +2990,29 @@ body.page-contact main{padding:calc(var(--bar-h) + clamp(6rem,10vw,8.5rem)) clam
 /* PASS 98 — behind the gate: one picture throughout (the wide forest one), cropped tall at rest on his figure and guitar */
 .lab__why-frame img,.lab__why--photo .lab__why-pic img{object-fit:cover;object-position:60% 45%}
 .lab__why--photo .lab__why-pic img{aspect-ratio:938/1406}
+/* ============================================================
+   PASS 101 — the word "music" is a way in; the Music page and the Blog
+   ============================================================ */
+.lab__why-link{color:inherit;text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.14em;text-decoration-color:rgba(255,255,255,.45);pointer-events:auto;cursor:pointer;transition:text-decoration-color .2s ease,color .2s ease}
+.lab__why-link:hover,.lab__why-link:focus-visible{text-decoration-color:#fff;color:#ffd9a0}
+.lab__why.is-on .lab__why-words{pointer-events:auto}
+body.page-text main{display:block;min-height:0;padding:calc(var(--bar-h) + clamp(4rem,9vw,8rem)) 0 clamp(5rem,9vw,8rem)}
+.essay{max-width:62rem}
+.essay__kicker{margin:0 0 1rem;font-size:var(--t-body);font-weight:500;letter-spacing:-.01em;color:var(--c-fg-2)}
+.essay__title{margin:0;max-width:16ch}
+.essay__pic{margin:clamp(2.5rem,6vw,5rem) 0 0}
+.essay__pic img{display:block;width:100%;height:auto}
+.essay__part{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:clamp(1.5rem,4vw,4rem);margin-top:clamp(3rem,7vw,6rem);padding-top:clamp(1.5rem,3vw,2.5rem);border-top:1px solid rgba(255,255,255,.14)}
+.essay__h{margin:0;font-size:var(--t-lead);font-weight:600;letter-spacing:-.035em;line-height:1.15;color:#fff}
+.essay__body p{margin:0 0 1.1em;font-size:var(--t-lead);font-weight:400;letter-spacing:-.03em;line-height:1.4;color:var(--c-fg-2)}
+.essay__body p b{font-weight:inherit;color:#fff}
+.essay__audio{display:block;width:100%;max-width:30rem;margin:.4rem 0 1.6rem}
+.essay__links{display:flex;flex-wrap:wrap;gap:.7rem}
+.essay__sign{margin:clamp(3rem,7vw,6rem) 0 0;font-size:var(--t-title);font-weight:700;letter-spacing:-.045em;color:#fff}
+.posts{list-style:none;margin:clamp(2.5rem,6vw,5rem) 0 0;padding:0}
+.posts__item{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:clamp(1.5rem,4vw,4rem);padding:clamp(1.5rem,3vw,2.5rem) 0;border-top:1px solid rgba(255,255,255,.14)}
+.posts__item:last-child{border-bottom:1px solid rgba(255,255,255,.14)}
+.posts__date{font-size:var(--t-body);font-weight:500;color:var(--c-fg-2)}
+.posts__title{margin:0;font-size:var(--t-lead);font-weight:600;letter-spacing:-.035em;line-height:1.15;color:#fff}
+.posts__line{margin:.5rem 0 0;font-size:var(--t-body);line-height:1.5;color:var(--c-fg-2)}
+@media (max-width:48em){.essay__part,.posts__item{grid-template-columns:1fr;gap:.9rem}}

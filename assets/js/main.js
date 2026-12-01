@@ -1971,7 +1971,7 @@
       return;
     }
 
-    var SEG = { title: .2, descent: .42, doors: .45, why: 1.7, enter: .6, hold: .3, exit: .22, tail: .35, carIn: .34, stand: .06, dive: .85 };   // the gate comes quick; behind it, a word before the work (pass 75) · pass 96: once the lab is open, about a quarter shorter (two screens less); the wheel's weight unchanged
+    var SEG = { title: .2, descent: .42, doors: .45, why: 1.7, enter: .78, hold: .3, exit: .22, tail: .35, carIn: .34, stand: .06, dive: .85 };   // the gate comes quick; behind it, a word before the work (pass 75) · pass 96: once the lab is open, about a quarter shorter (two screens less); the wheel's weight unchanged
     var T1 = SEG.title, T2 = T1 + SEG.descent, T3 = T2 + SEG.doors, T4 = T3 + (why ? SEG.why : 0);
     /* pass 97: behind the gate, the wide picture of him fills the window; with the scroll it closes into the tall one,
        moving to its place beside the words, and then the words come. (screens after T3: the morph, then the words) */
@@ -2121,24 +2121,27 @@
         /* (pass 78: its name, its line and its buttons come together, when the screen is flat: no name while the car stands) */
       }
       /* pass 81: its name, its line and its buttons come while it arrives (the car: as the eye reaches the screen) */
-      var tin = state === 'off' ? 0 : state === 'in' ? (cs ? ramp(dv, .55, .95) : ramp(e, .35, .9)) : state === 'out' ? 1 - ramp(x, 0, .45) : 1;
+      /* pass 101: the prototype arrives in the middle of the window, alone; then it moves to its side; only then do its
+         name, its line and its buttons come (so the eye is on the prototype first) */
+      var tin = state === 'off' ? 0 : state === 'in' ? (cs ? ramp(dv, .55, .95) : ramp(e, .86, 1)) : state === 'out' ? 1 - ramp(x, 0, .45) : 1;
       if (Math.abs((d.tin || 0) - tin) > .002 || (tin === 1) !== (d.tin === 1)) { d.tin = tin; d.item.style.setProperty('--tin', tin.toFixed(3)); d.item.classList.toggle('has-text', tin > .6); }
       if (state === 'in' && cs) {                        // the car is what is seen; the flat screen waits where the dive will end
         d.dev.style.transform = 'scale(' + d.k.toFixed(4) + ')'; d.stage.style.opacity = ''; d.stage.style.filter = '';
       } else
       if (state === 'in') {
-        var o = out(e), back = 1 - o;
+        var o = out(ramp(e, 0, .6)), back = 1 - o, side = ease(ramp(e, .6, .88));      // it lands in the middle (0–.6), then goes to its side (.6–.88)
+        var sr = d.stage.getBoundingClientRect(), mid = (vw / 2 - (sr.left + sr.width / 2)) * (1 - side);
         var ang = -back * 440;                           // edge-on first, its face, its back, its face again
         d.dev.style.transform =
-          'translate3d(' + (d.mir * back * vw * .26).toFixed(1) + 'px,' + (back * vh * .05).toFixed(1) + 'px,' + (-back * 1500).toFixed(1) + 'px)' +
+          'translate3d(' + (mid + d.mir * back * vw * .12).toFixed(1) + 'px,' + (back * vh * .05).toFixed(1) + 'px,' + (-back * 1500).toFixed(1) + 'px)' +
           ' rotateY(' + (d.mir * ang).toFixed(2) + 'deg) rotateX(' + (back * 16).toFixed(2) + 'deg) rotateZ(' + (-back * 6).toFixed(2) + 'deg)' +
           ' scale(' + d.k.toFixed(4) + ')';
-        d.stage.style.opacity = ramp(e, 0, .3).toFixed(3);
-        var lum = .1 + .9 * ramp(e, .03, .6);
+        d.stage.style.opacity = ramp(e, 0, .2).toFixed(3);
+        var lum = .1 + .9 * ramp(e, .03, .4);
         d.stage.style.filter = lum < .995 ? 'brightness(' + lum.toFixed(3) + ')' : '';
         var face = ((ang % 360) + 360) % 360;            // 0 = facing us
         d.dev.style.setProperty('--sheen', (face / 360 * 1.6 - .3).toFixed(3));
-        d.dev.style.setProperty('--sheen-o', (.9 * (1 - ramp(e, .82, 1))).toFixed(3));
+        d.dev.style.setProperty('--sheen-o', (.9 * (1 - ramp(e, .5, .62))).toFixed(3));
       } else if (state === 'out') {
         var q = inn(x);
         d.dev.style.transform =

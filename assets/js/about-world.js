@@ -251,7 +251,10 @@ async function start() {
     loop();
   }
   function render() {
-    spin.rotation.y = reduce ? 0 : t * .018;                 // it turns, very slightly
+    /* pass 101: it used to turn on and on (t * .018). The way out from his face to space is drawn for where he stands at
+       the start, so after a long wait before scrolling the planet had turned and that way went through the ground. Now
+       it only sways a few degrees each way, slowly: the way out is always clear, however long one waits. */
+    spin.rotation.y = reduce ? 0 : Math.sin(t * .05) * .14;
     spin.updateMatrixWorld(true);
     const e = 1 - Math.pow(1 - p, 1.6);
     /* where he is now: his eyes, his up, the way he faces */

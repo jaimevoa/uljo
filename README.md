@@ -2580,3 +2580,22 @@ the other videos for the television; the vinyl sleeves' pictures; the cut-off bu
 - **Water**: a body of colour (deep blue in the middle, turquoise toward the shore), slow rings going out, a soft line of
   foam at the edge, over the reflections and glints it already had.
 - The PS2 filter of pass 97 is still on in the game.
+
+## Hundred-and-first pass (2026-12-01) — a darker space, no phone, the prototype first, Music and Blog
+
+- **The game** (world.js): the PS2 look is off. The water is still (no rings, no foam; its depth of colour stays). The
+  armchair and its telephone are gone (`NO_PHONE`: hidden, no button, no ring, no map label). The sky is the dark of
+  space: far less blue, the sunset a thin ember, the coloured clouds and the blue air round the planet almost out. 84
+  fireflies (were 40), larger and brighter. The title picture is a little closer and aimed at him (`REST.fov` 26.5,
+  `REST_AIM`). He is sharper from afar: the render scale never drops below .6 (was .46) and his texture is filtered at a
+  slant (anisotropy 16).
+- **My Universe**: the planet turned on and on, so after a long wait before scrolling the way out from his face went
+  through the ground. It now sways a few degrees each way (about-world.js).
+- **Projects**: each prototype lands in the middle of the window, alone, then moves to its side, and only then do its name
+  and buttons come (main.js `fly`: 0–.6 lands, .6–.88 to its side, .86–1 the words; `SEG.enter` .78).
+- **Words**: "I tend to look for the music in everything." The word "music" is a link to the new **Music** page
+  (`music.html`: his own words from the journal, the forest picture, Desiderium). A **Blog** page (`blog.html`) with no
+  post yet. Both are in the bar and the phone menu of every page.
+- Not done, they need models or motion that cannot be fetched from here: realistic trees and rocks (and taking the
+  present ones out of the planet's single mesh), a real motion-capture clip of him sitting and playing, modelled phones and
+  tablets for the prototypes.
