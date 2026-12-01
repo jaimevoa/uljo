@@ -2609,3 +2609,16 @@ the other videos for the television; the vinyl sleeves' pictures; the cut-off bu
   planted where the yellow trees stood. The small map's picture (`planet-map.webp`) still shows the old trees.
 - **Sky**: a little blue back in the dark.
 - **The house**: its door no longer opens: the picture comes close, fades out, and he is inside.
+
+## Hundred-and-third pass (2026-12-01) — he sits cross-legged and plays right-handed
+
+- Meshy could not be reached from this session (no key was given), so nothing new comes from it: this is done by hand
+  on his own character, over the clips it already has.
+- **Sitting** (world.js `crossLegs`, `SITQ`): he squatted on his heels. Now his seat is down on the grass, his knees out
+  and forward, his shins crossed in front of him, his feet flat; his back upright, leaning to the guitar only a little
+  (the play clip was made for the squat and bent him double), swaying slightly with the music. Laid over the sit clip
+  by the same blend as getting up.
+- **Playing**: right-handed, as he plays (it was mirrored): the neck out to his left and up a little, his left hand on
+  the frets, his right arm over the body (`PICK`, `FRET`, `GQ`); his eyes go down to his left hand and come back.
+- `window.__world` now also gives `dbg, player, me, bones, grassChunks, SITQ, GQ` for checking poses.
+- Still by hand, not motion capture: a recorded clip would be more lifelike than this can be.

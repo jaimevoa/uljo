@@ -1109,9 +1109,12 @@ async function start() {
   const CHORDS = [.7, .82, .75, .88];                       // pass 75: on the frets (it was up at the head, off the end of the neck)
   /* pass 75: the seated pose, in numbers (window.__world.GQ): where the guitar lies against him, where each wrist goes
      relative to it (along the neck, off its top, across it), which way the fingers run and the palms face */
-  const GQ = { f: .25, n: -.1, s: .1, a: .33, neck: [-.84, .46, .2], top: [.12, .42, .9],
-    pick: [.40, .12, .065], pickF: [-1, -.45, -.2], pickN: [-.3, -1, 0], pickPole: [.9, -.35, -.45],
-    fret: [-.03, -.075], fretF: [1, .3, 0], fretN: [.15, 1, 0], fretPole: [-.75, -.6, -.3], lift: .025 };      // the fretting hand comes from behind the neck and closes round it (it used to lie through it, from the front)
+  /* pass 103: he plays right-handed, as he does (it was mirrored): the neck out to his left and up a little, his left hand
+     on it, his right arm over the body. Everything across the guitar changes sign with it. */
+  const PICK = 'Right', FRET = 'Left';
+  const GQ = { f: .23, n: -.07, s: -.08, a: .33, neck: [.86, .4, .18], top: [-.1, .38, .92],
+    pick: [.40, .12, -.065], pickF: [1, -.45, -.2], pickN: [.3, -1, 0], pickPole: [-.9, -.35, -.45],
+    fret: [-.03, .075], fretF: [-1, .3, 0], fretN: [-.15, 1, 0], fretPole: [.75, -.6, -.3], lift: .025 };      // the fretting hand comes from behind the neck and closes round it (it used to lie through it, from the front)
   const SHAPES = [[1.0, 1.15, .95, .8], [.7, 1.2, 1.15, .95], [1.15, .85, 1.05, 1.15], [.9, 1.05, .75, 1.05]];      // how each finger bends on each chord                    // where along the neck his hand stops, bar after bar
   const ikA = V(0, 0, 0), ikF = V(0, 0, 0), ikH = V(0, 0, 0), ikU = V(0, 0, 0), ikW = V(0, 0, 0), ikE = V(0, 0, 0), ikD = V(0, 0, 0), ikQ = new THREE.Quaternion(), ikQw = new THREE.Quaternion(), ikQp = new THREE.Quaternion();
   function aimBone(bone, from, to) {                       // turn a bone, in the world, so that one direction becomes another
@@ -1163,19 +1166,19 @@ async function start() {
         hR.copy(gA.p).addScaledVector(gy, fy * GS).addScaledVector(gz, GQ.fret[0] - liftF).addScaledVector(gx, GQ.fret[1]);           // fretting wrist: behind the neck and under it, the fingers come up round it
         ARMB.forEach((b, i) => { armPre[i].copy(b.quaternion); b.quaternion.copy(armRest[i]); });
         me.updateMatrixWorld(true);
-        reachArm('Left', hL, v1.set(GQ.pickPole[0], GQ.pickPole[1], GQ.pickPole[2]).transformDirection(me.matrixWorld));
-        reachArm('Right', hR, v1.set(GQ.fretPole[0], GQ.fretPole[1], GQ.fretPole[2]).transformDirection(me.matrixWorld));
+        reachArm(PICK, hL, v1.set(GQ.pickPole[0], GQ.pickPole[1], GQ.pickPole[2]).transformDirection(me.matrixWorld));
+        reachArm(FRET, hR, v1.set(GQ.fretPole[0], GQ.fretPole[1], GQ.fretPole[2]).transformDirection(me.matrixWorld));
         // the hands themselves: the picking one lies over the strings, its fingers taking them one after another; the other is closed round the neck
-        setHand('Left', v1.copy(gx).multiplyScalar(GQ.pickF[0]).addScaledVector(gz, GQ.pickF[1]).addScaledVector(gy, GQ.pickF[2]), v2.copy(gx).multiplyScalar(GQ.pickN[0]).addScaledVector(gz, GQ.pickN[1]).addScaledVector(gy, GQ.pickN[2]));      // fingers down across the strings, palm to the top
-        setHand('Right', v1.copy(gx).multiplyScalar(GQ.fretF[0]).addScaledVector(gz, GQ.fretF[1]).addScaledVector(gy, GQ.fretF[2]), v2.copy(gx).multiplyScalar(GQ.fretN[0]).addScaledVector(gz, GQ.fretN[1]).addScaledVector(gy, GQ.fretN[2]));  // fingers up round the neck from behind it, palm to its back
+        setHand(PICK, v1.copy(gx).multiplyScalar(GQ.pickF[0]).addScaledVector(gz, GQ.pickF[1]).addScaledVector(gy, GQ.pickF[2]), v2.copy(gx).multiplyScalar(GQ.pickN[0]).addScaledVector(gz, GQ.pickN[1]).addScaledVector(gy, GQ.pickN[2]));      // fingers down across the strings, palm to the top
+        setHand(FRET, v1.copy(gx).multiplyScalar(GQ.fretF[0]).addScaledVector(gz, GQ.fretF[1]).addScaledVector(gy, GQ.fretF[2]), v2.copy(gx).multiplyScalar(GQ.fretN[0]).addScaledVector(gz, GQ.fretN[1]).addScaledVector(gy, GQ.fretN[2]));  // fingers up round the neck from behind it, palm to its back
         for (let i = 0; i < 4; i++) {
           const pl = Math.pow(Math.max(0, Math.sin(6.2832 * (tt * 1.25 - i * .25))), 6);
           bendA[i] = i < 3 ? .5 + .55 * pl : .85;
           bendB[i] = mix(SHAPES[(bar + SHAPES.length - 1) % SHAPES.length][i], SHAPES[bar % SHAPES.length][i], mv) * (1 - .35 * Math.sin(Math.PI * mv));
         }
-        curlHand('Left', bendA); curlHand('Right', bendB); fingersOn = true;
+        curlHand(PICK, bendA); curlHand(FRET, bendB); fingersOn = true;
         if (ks < 1) ARMB.forEach((b, i) => { gq.copy(b.quaternion); b.quaternion.copy(armPre[i]).slerp(gq, ks); });
-        if (bones.Head) { bones.Head.rotation.x += -.06 + .05 * Math.sin(beat * Math.PI * .5); bones.Head.rotation.y += -.2 + .1 * Math.sin(tt * .5); }        // chin up a little: his face is seen
+        if (bones.Head) { bones.Head.rotation.x += .0 + .035 * Math.sin(beat * Math.PI * .5); bones.Head.rotation.y += .22 + .12 * Math.sin(tt * .37) + .05 * Math.sin(tt * .9 + 1.); bones.Head.rotation.z += .04 * Math.sin(tt * .5); }      // pass 103: his eyes go down to his left hand and come back, his head keeps the time a little        // chin up a little: his face is seen
       }
     }
     if (k > 0 && bones.Spine2) {                           // walking: flat against his back, the neck over his left shoulder
@@ -1189,6 +1192,42 @@ async function start() {
     gp.copy(gA.p).lerp(gB.p, k); gq.copy(gA.q).slerp(gB.q, k);
     if (k <= 0) { gp.copy(gA.p); gq.copy(gA.q); } else if (k >= 1) { gp.copy(gB.p); gq.copy(gB.q); }
     guitar.matrix.compose(gp, gq, gsc); guitar.matrixWorldNeedsUpdate = true;
+  }
+  /* pass 103: he sits cross-legged on the ground (he squatted on his heels, which read as awkward): his seat down on the
+     grass, his knees out and forward, his shins crossed in front of him, the right over the left; the guitar's waist on
+     his right thigh. The sit clip still runs underneath: this is laid over it, by `w` (1 seated … 0 getting up). */
+  const LEGB = ['LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'].map((n) => bones[n]), legPre = LEGB.map(() => new THREE.Quaternion());
+  const sitA = V(0, 0, 0), sitB = V(0, 0, 0), sitL = V(0, 0, 0), sitD = V(0, 0, 0), sitT = V(0, 0, 0), sitO = V(0, 0, 0), sitH = V(0, 0, 0), hipPre = V(0, 0, 0), hipQ = new THREE.Quaternion(), sitQ = new THREE.Quaternion();
+  const SITQ = { hip: .62, back: .1, lean: .2, side: .04, thigh: [.66, .06, .75], shinL: [-.95, -.1, -.3], shinR: [-.95, -.14, -.04], toe: -.08, breathe: .004 };
+  function crossLegs(w) {
+    if (w <= 0 || LEGB.some((b) => !b) || !bones.Hips || !bones.Spine) return;
+    const H = bones.Hips;
+    hipPre.copy(H.position); hipQ.copy(H.quaternion); LEGB.forEach((b, i) => legPre[i].copy(b.quaternion));
+    me.updateMatrixWorld(true);
+    sitL.crossVectors(curN, curF).normalize();                                     // his left
+    sitO.setFromMatrixPosition(me.matrixWorld);                                    // the ground under him
+    bones.LeftUpLeg.getWorldPosition(sitA); bones.LeftLeg.getWorldPosition(sitB); const a = sitA.distanceTo(sitB);
+    /* his seat on the ground */
+    H.getWorldPosition(sitH); const h0 = sitT.copy(sitH).sub(sitO).dot(curN);
+    sitH.addScaledVector(curN, SITQ.hip * a + SITQ.breathe * Math.sin(time * 1.5) - h0).addScaledVector(curF, -.12 * a);
+    H.parent.worldToLocal(sitH); H.position.copy(sitH); H.updateMatrixWorld(true);
+    /* his back a little rounded back from upright */
+    H.getWorldPosition(sitA); bones.Spine.getWorldPosition(sitB);
+    aimBone(H, sitD.copy(sitB).sub(sitA).normalize(), sitT.copy(curN).addScaledVector(curF, -SITQ.back).normalize());
+    /* and his chest over it, leaning to the guitar only a little (the clip was made for the squat and bent him double) */
+    if (bones.Neck) { bones.Spine.getWorldPosition(sitA); bones.Neck.getWorldPosition(sitB);
+      aimBone(bones.Spine, sitD.copy(sitB).sub(sitA).normalize(), sitT.copy(curN).addScaledVector(curF, SITQ.lean + .018 * Math.sin(time * .62)).addScaledVector(sitL, SITQ.side + .022 * Math.sin(time * 1.31)).normalize()); }      // …and it moves with the music, a little, never still
+    [['Left', 1, SITQ.shinL], ['Right', -1, SITQ.shinR]].forEach(([S, sg, sh]) => {
+      const U = bones[S + 'UpLeg'], L = bones[S + 'Leg'], F = bones[S + 'Foot'], T = bones[S + 'ToeBase'];
+      U.getWorldPosition(sitA); L.getWorldPosition(sitB);
+      aimBone(U, sitD.copy(sitB).sub(sitA).normalize(), sitT.copy(sitL).multiplyScalar(sg * SITQ.thigh[0]).addScaledVector(curN, SITQ.thigh[1]).addScaledVector(curF, SITQ.thigh[2]).normalize());
+      L.getWorldPosition(sitA); F.getWorldPosition(sitB);
+      aimBone(L, sitD.copy(sitB).sub(sitA).normalize(), sitT.copy(sitL).multiplyScalar(sg * sh[0]).addScaledVector(curN, sh[1]).addScaledVector(curF, sh[2]).normalize());
+      if (T) { F.getWorldPosition(sitA); T.getWorldPosition(sitB);
+        aimBone(F, sitD.copy(sitB).sub(sitA).normalize(), sitT.copy(sitL).multiplyScalar(sg * sh[0]).addScaledVector(curN, SITQ.toe).addScaledVector(curF, sh[2] - .3).normalize()); }
+    });
+    if (w < 1) { H.position.lerpVectors(hipPre, H.position, w); sitQ.copy(H.quaternion); H.quaternion.copy(hipQ).slerp(sitQ, w); LEGB.forEach((b, i) => { sitQ.copy(b.quaternion); b.quaternion.copy(legPre[i]).slerp(sitQ, w); }); }
+    me.updateMatrixWorld(true);
   }
   const POSE = {}, Z4 = [0, 0, 0, 0];
   function pose(st, add) {                                 // st: 0 seated … 1 on his feet
@@ -1221,7 +1260,8 @@ async function start() {
       if (bones.LeftArm) bones.LeftArm.rotation.x += Math.sin(tt * .9) * .018 * k;
       if (bones.RightArm) bones.RightArm.rotation.x += Math.sin(tt * .9 + 1.7) * .018 * k;
     }
-    if (seated && st < 1) { const lean = 1 - st; if (bones.Spine) bones.Spine.rotation.x += .24 * lean; if (bones.Spine1) bones.Spine1.rotation.x += .2 * lean; }      // he bends over the guitar
+    if (seated && st < 1) crossLegs(1 - sst(0, .45, st));      // pass 103
+    if (seated && st < 1) { const lean = 1 - st; if (bones.Spine1) bones.Spine1.rotation.x += .05 * lean; }      // he bends over the guitar
     if (add.lean) {                                        // over the water: the animation, and then a bow
       if (bones.Spine) bones.Spine.rotation.x += add.lean * .5;
       if (bones.Spine1) bones.Spine1.rotation.x += add.lean * .5;
@@ -2798,7 +2838,7 @@ async function start() {
     setTimeout(() => { if (mode === 'rest') { window.scrollTo(0, 0); enter(); } }, document.querySelector('[data-intro]') ? 3400 : 700);
   }      // "Playground" on the other pages comes straight here
 
-  window.__world = { toMenu: () => { if (mode === 'walk') leaveWalk(); },      // pass 96: the logo in the bar brings him back to the title screen
+  window.__world = { dbg, player, me, bones, THREE, grassChunks, SITQ, GQ, toMenu: () => { if (mode === 'walk') leaveWalk(); },      // pass 96: the logo in the bar brings him back to the title screen
     setSound, get muted() { return MUTE; }, home, homeAct, homeLoad, openHatch, meteor, sitByFire, enterPlace, keys, ROOM, Q, STATIONQ, station, buildStation, GQ, CHORDS, DOORQ, HATCHQ, CHAIRQ, buildDoor, buildHatch, buildChair, gems, say, sayDone, dive, setDive, menuTalk, indoors, outside, reachArm, inside, goInside, takeLift, elev, acts, mixer, TUNE, PLACES, travelTo, enterPlace, music, DOOR, HATCH, phone, phoneSeat, ring, sitToPlay, standUp, SONGS, get sitting() { return sitting; }, get jump() { return jump; }, land, LAKES, lakeAt, route, go, planetParts, landU, waterMat, FIRE, at, mirror, toRiver, exitMirror, water, ground, POSE, guitar, bones, info, dbg, perf, gov, ease, me, bones, THREE, scene, camera, restCam, renderer, film, lights: { key, rim, hemi, fireLight, fireFill }, mats: M, player, cam, POSE, REST, enter, leave: leaveWalk, obstacles,
     get mode() { return mode; }, resize: () => { cssW = 0; resize(); },
     /* run frames by hand (a hidden tab gets no animation frames): n frames of dt seconds */
