@@ -239,7 +239,7 @@ async function start() {
         vec3 d = normalize(vDir);
         vec3 sr = normalize(cross(sun, vec3(0., 1., 0.))), su = cross(sr, sun);
         float g = degrees(atan(length(vec2(dot(d, sr), dot(d, su) * 1.3)), dot(d, sun)));     // how far from the sunset; the glow lies wide
-        vec3 night = vec3(.0025,.003,.009), deep = vec3(.005,.009,.026), green = vec3(.010,.030,.042);      // pass 101: darker, far less blue
+        vec3 night = vec3(.003,.0045,.016), deep = vec3(.006,.013,.042), green = vec3(.010,.034,.052);      // pass 101: darker, far less blue · pass 102: a little blue back
         vec3 col = mix(deep, night, smoothstep(22., 40., g));
         col = mix(green, col, smoothstep(11., 25., g));
         col = mix(vec3(.16,.050,.070), col, smoothstep(6., 14., g));
@@ -389,6 +389,84 @@ async function start() {
     mt.onBeforeCompile = (sh) => planetHook(sh, false);
     cutMat = mt.clone(); cutMat.onBeforeCompile = (sh) => planetHook(sh, true);      // only the pieces round the door and the hatch pay for the cut (pass 71)
     /* in pieces, so that what is out of sight — or out of the fire's reach — is not drawn. The pieces share one set of points. */
+    /* pass 102: no more yellow trees: firs in their place. The planet is one fused model, so it is done here, triangle
+       by triangle, once, as it loads. Each yellow tree: from its leaves (orange, well above the ground) the cut spreads
+       through what is joined to them and still off the ground (its branches, its trunk), never into green (a fir that
+       touches it), blue (a roof, a rock) or the house. One fir that stands alone is lifted out of the same model the same
+       way, and copies of it are planted where the yellow trees stood. */
+    const firs = (() => {
+      const pos = g0.attributes.position, uv = g0.attributes.uv, nor = g0.attributes.normal, idx = g0.index.array, N = pos.count;
+      try {
+        const img = mt.map && mt.map.image; if (!img || !uv) return null;
+        const S = 1024, cv = document.createElement('canvas'); cv.width = cv.height = S;
+        const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, S, S);
+        const px = cx.getImageData(0, 0, S, S).data, flip = mt.map.flipY;
+        const YEL = [[.398, .56, -.726, 3.0], [-.257, .616, -.745, 2.0], [-.01, .902, -.432, 1.25], [-.594, .766, -.246, 2.9], [-.105, .989, -.102, 1.5], [-.573, .803, .162, 2.7], [.131, .716, .686, 1.3]]
+          .map((q) => ({ d: V(q[0], q[1], q[2]).normalize(), c: Math.cos(q[3] / R) }));
+        const FIRD = at(-2.15, 6.1), REG = YEL.concat([{ d: FIRD, c: Math.cos(1.7 / R) }]), FIRREG = REG.length - 1;
+        const reg = new Int8Array(N).fill(-1), hgt = new Float32Array(N), kind = new Uint8Array(N);      // kind: 1 orange · 2 green · 4 blue · 8 the house
+        const v = new THREE.Vector3(), d = new THREE.Vector3();
+        for (let i = 0; i < N; i++) {
+          v.fromBufferAttribute(pos, i); const rl = v.length(); d.copy(v).divideScalar(rl);
+          let r = -1; for (let k = 0; k < REG.length; k++) if (d.dot(REG[k].d) > REG[k].c) { r = k; break; }
+          if (r < 0) continue;
+          reg[i] = r; hgt[i] = rl - ground(d);
+          let u = uv.getX(i), w = uv.getY(i); u -= Math.floor(u); w -= Math.floor(w); if (flip) w = 1 - w;
+          const o = (Math.min(S - 1, w * S | 0) * S + Math.min(S - 1, u * S | 0)) * 4, cr = px[o], cg = px[o + 1], cb = px[o + 2];
+          const a = Math.acos(Math.min(1, d.y)), sn = Math.hypot(d.x, d.z) || 1e-9, mx = a * R * d.x / sn, mz = a * R * d.z / sn;
+          kind[i] = (cr > 150 && cg > 80 && cg < 215 && cb < 110 && cr > cg * 1.12 ? 1 : 0) | (cg > cr * 1.05 && cg > cb * 1.05 && cg < 140 ? 2 : 0) | (cb > cr * 1.08 ? 4 : 0) | (mx > .95 && mx < 4.4 && mz > -5.4 && mz < -1.4 ? 8 : 0);
+        }
+        /* the triangles of those places, and which of them touch (points at the same spot are one point) */
+        const weld = new Map(), wid = new Int32Array(N).fill(-1); let nw = 0;
+        const tris = []; for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2]; if (reg[a] >= 0 && reg[a] === reg[b] && reg[a] === reg[c]) tris.push(t); }
+        const wOf = (i) => { if (wid[i] >= 0) return wid[i]; const k = Math.round(pos.getX(i) * 1500) + '_' + Math.round(pos.getY(i) * 1500) + '_' + Math.round(pos.getZ(i) * 1500); let w = weld.get(k); if (w === undefined) { w = nw++; weld.set(k, w); } return (wid[i] = w); };
+        const byPt = new Map(); tris.forEach((t, n) => { for (let j = 0; j < 3; j++) { const w = wOf(idx[t + j]); let l = byPt.get(w); if (!l) byPt.set(w, l = []); l.push(n); } });
+        const grow = (seed, ok) => { const got = new Uint8Array(tris.length), st = []; tris.forEach((t, n) => { if (seed(t)) { got[n] = 1; st.push(n); } });
+          while (st.length) { const n = st.pop(), t = tris[n]; for (let j = 0; j < 3; j++) { const l = byPt.get(wid[idx[t + j]]); for (let q = 0; q < l.length; q++) { const m = l[q]; if (!got[m] && ok(tris[m])) { got[m] = 1; st.push(m); } } } }
+          return got; };
+        const all = (t, f) => f(idx[t]) && f(idx[t + 1]) && f(idx[t + 2]), cnt = (t, f) => (f(idx[t]) ? 1 : 0) + (f(idx[t + 1]) ? 1 : 0) + (f(idx[t + 2]) ? 1 : 0);
+        const yel = grow((t) => reg[idx[t]] !== FIRREG && cnt(t, (i) => (kind[i] & 1) && !(kind[i] & 8)) >= 2 && all(t, (i) => hgt[i] > .7 && !(kind[i] & 8)),
+          (t) => reg[idx[t]] !== FIRREG && all(t, (i) => hgt[i] > .22 && !(kind[i] & 14)));
+        const fir = grow((t) => reg[idx[t]] === FIRREG && cnt(t, (i) => kind[i] & 2) >= 2 && all(t, (i) => hgt[i] > 1),
+          (t) => reg[idx[t]] === FIRREG && all(t, (i) => hgt[i] > .15));
+        /* what is left hanging in the air once they are cut (a few leaves, the end of a branch) goes too: whatever in
+           those places no longer reaches the ground, or the rest of the planet, through what remains */
+        const anchor = new Uint8Array(nw + 1);
+        for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2]; if (reg[a] >= 0 && reg[a] === reg[b] && reg[a] === reg[c]) continue; if (wid[a] >= 0) anchor[wid[a]] = 1; if (wid[b] >= 0) anchor[wid[b]] = 1; if (wid[c] >= 0) anchor[wid[c]] = 1; }
+        const held = (() => { const got = new Uint8Array(tris.length), st = []; tris.forEach((t, n) => { if (yel[n]) return; for (let j = 0; j < 3; j++) { const i = idx[t + j]; if (hgt[i] <= .22 || anchor[wid[i]]) { got[n] = 1; st.push(n); return; } } });
+          while (st.length) { const n = st.pop(), t = tris[n]; for (let j = 0; j < 3; j++) { const l = byPt.get(wid[idx[t + j]]); for (let q = 0; q < l.length; q++) { const m = l[q]; if (!got[m] && !yel[m]) { got[m] = 1; st.push(m); } } } }
+          return got; })();
+        tris.forEach((t, n) => { if (!yel[n] && !held[n] && reg[idx[t]] !== FIRREG) yel[n] = 1; });
+        /* the yellow trees leave the planet */
+        const gone = new Uint8Array(idx.length / 3); let ny = 0; tris.forEach((t, n) => { if (yel[n]) { gone[t / 3] = 1; ny++; } });
+        const keep = new Uint32Array(idx.length - ny * 3); for (let t = 0, o = 0; t < idx.length; t += 3) if (!gone[t / 3]) { keep[o++] = idx[t]; keep[o++] = idx[t + 1]; keep[o++] = idx[t + 2]; }
+        g0.setIndex(new THREE.BufferAttribute(keep, 1));
+        /* the fir, as a thing of its own: its foot at the origin, standing along Y */
+        const fp = [], fn = [], fu = [], fi = [], map = new Map(), e1 = V(0, 0, 0), e2 = V(0, 0, 0), ax = V(0, 0, 0); let nf = 0, low = 0;
+        tris.forEach((t, n) => { if (fir[n]) for (let j = 0; j < 3; j++) { const i = idx[t + j]; if (hgt[i] < .7) { ax.add(v.fromBufferAttribute(pos, i)); low++; } } });
+        if (!low) return null;
+        ax.normalize(); e1.copy(ax).cross(Math.abs(ax.y) < .95 ? UP : V(1, 0, 0)).normalize(); e2.copy(ax).cross(e1);
+        const foot = ax.clone().multiplyScalar(ground(ax)); let top = 0;
+        tris.forEach((t, n) => { if (!fir[n]) return; for (let j = 0; j < 3; j++) { const i = idx[t + j]; let k = map.get(i);
+          if (k === undefined) { k = nf++; map.set(i, k); v.fromBufferAttribute(pos, i).sub(foot); fp.push(v.dot(e1), v.dot(ax), v.dot(e2)); top = Math.max(top, v.dot(ax));
+            if (nor) { d.fromBufferAttribute(nor, i); fn.push(d.dot(e1), d.dot(ax), d.dot(e2)); } fu.push(uv.getX(i), uv.getY(i)); }
+          fi.push(k); } });
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(fu, 2));
+        if (nor) g.setAttribute('normal', new THREE.Float32BufferAttribute(fn, 3)); else g.computeVertexNormals();
+        g.setIndex(fi); g.computeBoundingSphere(); g.computeBoundingBox();
+        return { geo: g, top, cut: ny, tris: fi.length / 3 };
+      } catch (e) { console.warn('trees', e); return null; }
+    })();
+    if (firs && firs.tris > 200) {
+      /* where the yellow trees stood (x, z on the lawn's map), how tall, which way round */
+      [[-.1, -4.3, 1, .4], [-1.05, -1.05, .5, 2.1], [-6.5, 1.25, .92, 1.3], [-4.35, 2.4, .76, 3.9], [-6.5, -2.4, .9, 5.2], [-2.75, -8.25, .9, .9],
+       [4.0, -8.4, 1, 2.6], [5.3, -7.4, .84, 4.4], [4.7, -9.4, .8, .2], [1.38, 7.2, .56, 3.3]].forEach(([x, z, k, yaw]) => {
+        const dir = at(x, z), m = new THREE.Mesh(firs.geo, mt);
+        plant(m, dir, yaw, R - ground(dir) + .2 * k); m.scale.setScalar(k);
+        m.castShadow = true; m.receiveShadow = true; scene.add(m);
+      });
+    }
+    window.__trees = firs && { cut: firs.cut, fir: firs.tris, top: +firs.top.toFixed(2) };
     const K = 28, cs = [], idx = g0.index.array, pos = g0.attributes.position, bins = Array.from({ length: K }, () => []), tv = new THREE.Vector3();
     for (let i = 0; i < K; i++) { const y = 1 - 2 * (i + .5) / K, q = Math.sqrt(1 - y * y), a = i * 2.39996; cs.push(V(q * Math.cos(a), y, q * Math.sin(a))); }
     for (let t = 0; t < idx.length; t += 3) {
@@ -1704,7 +1782,8 @@ async function start() {
       const rl = v2.length(), air = rl - land.hull(v3.copy(v2).divideScalar(rl)) - Math.abs(turn) * .12;
       if (air > best) { best = air; end.copy(v2); if (air < .35) end.multiplyScalar((rl + .35 - air) / rl); }
     });
-    zoomSeq = { t: 0, at: p.look, end, open: p.id === 'lab' ? DOOR : null, go: p.id === 'lab' ? goInside : () => { window.location.href = p.href; } };
+    zoomSeq = { t: 0, at: p.look, end, open: null, go:      /* pass 102: the house's door stays shut: the picture comes close, fades out, and he is inside (it was `p.id === 'lab' ? DOOR : null`) */
+      p.id === 'lab' ? goInside : () => { window.location.href = p.href; } };
   }
   if (placeEl) placeEl.addEventListener('click', () => { if (inside.on && inside.kind !== 'house') Q.act(); else if (inside.on) homeAct(); else enterPlace(nearP); });       // (the button is the whole of it: name and verb)
   window.addEventListener('contextmenu', (e) => { if (mode !== 'walk') return; e.preventDefault(); if (Q.busy) return; if (inside.on) homeAct(); else if (nearP) enterPlace(nearP); });

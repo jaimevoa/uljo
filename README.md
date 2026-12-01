@@ -2599,3 +2599,13 @@ the other videos for the television; the vinyl sleeves' pictures; the cut-off bu
 - Not done, they need models or motion that cannot be fetched from here: realistic trees and rocks (and taking the
   present ones out of the planet's single mesh), a real motion-capture clip of him sitting and playing, modelled phones and
   tablets for the prototypes.
+
+## Hundred-and-second pass (2026-12-01) — firs where the yellow trees stood, a little blue back, the door stays shut
+
+- **Trees**: the planet is one fused model, so the yellow trees are taken out as it loads (world.js, `firs`): from their
+  orange leaves, well off the ground, the cut spreads through what is joined to them and still in the air (branches,
+  trunk), never into green (a fir), blue (a roof, a rock) or the house; what is then left hanging goes too. About 129,000
+  triangles. One fir that stands alone is lifted out of the same model the same way (8,600 triangles) and ten copies are
+  planted where the yellow trees stood. The small map's picture (`planet-map.webp`) still shows the old trees.
+- **Sky**: a little blue back in the dark.
+- **The house**: its door no longer opens: the picture comes close, fades out, and he is inside.
