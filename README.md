@@ -2622,3 +2622,26 @@ the other videos for the television; the vinyl sleeves' pictures; the cut-off bu
   the frets, his right arm over the body (`PICK`, `FRET`, `GQ`); his eyes go down to his left hand and come back.
 - `window.__world` now also gives `dbg, player, me, bones, grassChunks, SITQ, GQ` for checking poses.
 - Still by hand, not motion capture: a recorded clip would be more lifelike than this can be.
+
+## Hundred-and-fourth pass (2026-12-01) — a wall of firs, no Evi, a plain dark sky, his guitar made anew
+
+- **The walk ends at the camp**: a ring `WALL` (7.3 m, along the ground) round `CAMP` counts as a thing in the way
+  (`land.free`), and a wall of 91 firs in three rows stands on it: a light copy (3,376 triangles, meshoptimizer's
+  simplifier, `assets/vendor/meshopt_simplifier.js`, MIT) of the fir lifted out of the planet. Those between the title
+  picture's eye and the camp are only drawn on the walk (`wallFront`). What lies beyond is out of reach and not drawn:
+  the portal (so the space game is no longer reached from the walk), the car's station, the ring race, the tower, the
+  lantern path. Nothing is scattered or planted beyond it either.
+- **Yellow trees**: the cut of pass 102 now runs over the whole planet, not seven places (228,000 triangles).
+- **Evi** is gone: her model, glow and light (`evi.visible = false`), and the box of her words (CSS).
+- **Sky**: one plain dark blue with the stars: no sunset, no green band, no coloured clouds, no blue air round the
+  planet. Less bloom (.085, was .17), a smaller halo on the fire and the lanterns, no coloured lights over the places.
+- **Guitar**: made in code (the model was a few boxes): a classical body with its waist and rounded edges, spruce top
+  with grain, rosewood sides and back, soundhole and rosette, binding, bridge, fingerboard with frets and dots, six
+  strings, a headstock with pegs; varnished.
+- **The hand on the neck** comes from under it: wrist below the neck and a little in front, palm to the neck, fingers
+  up round its lower edge onto the strings (`GQ.fret*`); chords a little further up the neck.
+- **Textures**: Meshy's bump maps are mostly noise: the character's now counts for a fifth, the planet's for a third
+  (`normalScale`), which takes the crumpled look off clothes, skin, rocks and ground; both pictures are filtered at a
+  slant (anisotropy 16). On his back, the stain of the guitar he was first modelled with is painted the hoodie's blue
+  (a shader on his material, by his rest pose).
+- The tests no longer need a local server: `scratchpad/t/srv.js` answers the test browser's requests from disk.

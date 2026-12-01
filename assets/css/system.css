@@ -3016,3 +3016,5 @@ body.page-text main{display:block;min-height:0;padding:calc(var(--bar-h) + clamp
 .posts__title{margin:0;font-size:var(--t-lead);font-weight:600;letter-spacing:-.035em;line-height:1.15;color:#fff}
 .posts__line{margin:.5rem 0 0;font-size:var(--t-body);line-height:1.5;color:var(--c-fg-2)}
 @media (max-width:48em){.essay__part,.posts__item{grid-template-columns:1fr;gap:.9rem}}
+/* PASS 104 — no Evi: the box of her words is never shown */
+.world-talk{display:none!important}

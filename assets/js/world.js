@@ -24,6 +24,7 @@ import * as THREE from 'three';                           // mapped to assets/ve
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { DRACOLoader } from '../vendor/DRACOLoader.js';
 import { makeQuests } from './quests.js?v=19';
+import { MeshoptSimplifier } from '../vendor/meshopt_simplifier.js';      // pass 104: a light copy of the fir, for the wall of trees
 
 const hero = document.querySelector('[data-hero]');
 const canvas = document.querySelector('[data-world]');
@@ -165,6 +166,11 @@ async function start() {
      build_planet.py asked it, ray by ray: a grid of 512 × 256 directions (its two poles on ±X, away from the lawn),
      and for each one the height of the ground, of the hull (roofs, crowns), the distance to the nearest thing in
      the way, and the kind of ground. */
+  /* pass 104: the walk is the camp and no further: a ring WALL metres from CAMP (along the ground) counts as a thing in
+     the way, and a wall of firs stands on it. What lies beyond (the portal, the car's station, the ring race, the tower,
+     the lantern path) is out of reach and no longer drawn. */
+  const CAMP = at(.7, -.2), WALL = 7.3;
+  const campDist = (d) => Math.acos(clamp(d.dot(CAMP), -1, 1)) * R;
   const land = (() => {
     const dv = new DataView(landBuf), W = dv.getUint16(4, true), H = dv.getUint16(6, true), n = W * H;
     const tmin = dv.getFloat32(8, true), tstep = dv.getFloat32(12, true), hstep = dv.getFloat32(16, true), smin = dv.getFloat32(20, true), sstep = dv.getFloat32(24, true);
@@ -180,7 +186,7 @@ async function start() {
     return { W, H, SD, smin, sstep, cell,
       ground: (d) => { uv(d); return tmin + tap(T) * tstep; },                          // where his feet are
       hull: (d) => { uv(d); return tmin + tap(T) * tstep + tap(HU) * hstep; },           // the top of whatever stands there
-      free: (d) => { uv(d); return smin + tap(SD) * sstep; },                            // metres to the nearest thing in the way (negative inside it)
+      free: (d) => { uv(d); return Math.min(smin + tap(SD) * sstep, WALL - campDist(d)); },                            // metres to the nearest thing in the way (negative inside it)
       kind: (d) => KD[cell(d)],                                                          // 1 a lawn · 2 water
       dirOf: (c, out) => { const j = Math.floor(c / W), i = c - j * W, th = (j + .5) / H * Math.PI, ph = (i + .5) / W * 2 * Math.PI - Math.PI; return out.set(Math.cos(th), Math.sin(th) * Math.cos(ph), Math.sin(th) * Math.sin(ph)); } };
   })();
@@ -239,16 +245,9 @@ async function start() {
         vec3 d = normalize(vDir);
         vec3 sr = normalize(cross(sun, vec3(0., 1., 0.))), su = cross(sr, sun);
         float g = degrees(atan(length(vec2(dot(d, sr), dot(d, su) * 1.3)), dot(d, sun)));     // how far from the sunset; the glow lies wide
-        vec3 night = vec3(.003,.0045,.016), deep = vec3(.006,.013,.042), green = vec3(.010,.034,.052);      // pass 101: darker, far less blue · pass 102: a little blue back
-        vec3 col = mix(deep, night, smoothstep(22., 40., g));
-        col = mix(green, col, smoothstep(11., 25., g));
-        col = mix(vec3(.16,.050,.070), col, smoothstep(6., 14., g));
-        col = mix(vec3(.34,.075,.085), col, smoothstep(2.5, 9., g));
-        float low = smoothstep(.15, -.04, d.y - sun.y);
-        col = mix(col, vec3(.62,.22,.085), (1. - smoothstep(1.5, 8., g)) * low);
-        // space is not empty: clouds of violet and teal away from the sunset
-        float nb = fbm(d * 2.6 + 4.), nb2 = fbm(d * 5.2 - 2.);
-        col += mix(vec3(.30,.07,.52), vec3(.05,.34,.50), smoothstep(.35, .7, nb2)) * pow(smoothstep(.36, .8, nb), 1.5) * .09 * smoothstep(10., 30., g);
+        /* pass 104: one plain dark blue, a shade lighter toward the ground's edge: no sunset, no green band, no coloured
+           clouds (they read as made by a machine). The stars are all there is in it. */
+        vec3 col = mix(vec3(.0042, .0075, .024), vec3(.0026, .0042, .015), smoothstep(-.2, .7, d.y));
         gl_FragColor = vec4(col, 1.);
       }`
   });
@@ -362,12 +361,14 @@ async function start() {
   PLACES.push({ id: 'portal', label: 'Portal', name: 'The portal', verb: 'Jump in', dir: PORTAL.clone().normalize(), spot: at(10.75, 3.75), near: 3.5, pick: 2.5, tag: [-1, 0], href: 'play.html', tint: 0xc08cff });
   { const hc = at(2.4, -3.3); hc.multiplyScalar(ground(hc) + 1.7); landU.uHouse.value.set(hc.x, hc.y, hc.z, 3.7); }
   const planetParts = []; let cutMat = null;
+  const wallFront = [];                                    // the firs of the wall that stand between the title picture's eye and the camp: only there on the walk
   {
     let src = null; planetFile.scene.traverse((m) => { if (m.isMesh) src = m; });
     src.updateWorldMatrix(true, false);
     const g0 = src.geometry.clone().applyMatrix4(src.matrixWorld), mt = src.material;
     mt.side = THREE.FrontSide; mt.metalness = 0; mt.roughness = .9; mt.envMapIntensity = .5;
-    if (mt.map) mt.map.anisotropy = lite ? 2 : 8;
+    if (mt.map) mt.map.anisotropy = lite ? 4 : 16;
+    if (mt.normalScale) mt.normalScale.set(.3, .3);        // pass 104: the model's bump map is mostly noise (the 'weird' crumpled look of rocks and ground): it counts for a third
     if (lite && mt.map && mt.map.image && mt.map.image.width > 2048) {      // a phone gets the planet's picture at half the size: a quarter of the memory
       const c = document.createElement('canvas'); c.width = c.height = 2048; c.getContext('2d').drawImage(mt.map.image, 0, 0, 2048, 2048);
       if (mt.map.image.close) mt.map.image.close();
@@ -390,55 +391,52 @@ async function start() {
     cutMat = mt.clone(); cutMat.onBeforeCompile = (sh) => planetHook(sh, true);      // only the pieces round the door and the hatch pay for the cut (pass 71)
     /* in pieces, so that what is out of sight — or out of the fire's reach — is not drawn. The pieces share one set of points. */
     /* pass 102: no more yellow trees: firs in their place. The planet is one fused model, so it is done here, triangle
-       by triangle, once, as it loads. Each yellow tree: from its leaves (orange, well above the ground) the cut spreads
-       through what is joined to them and still off the ground (its branches, its trunk), never into green (a fir that
-       touches it), blue (a roof, a rock) or the house. One fir that stands alone is lifted out of the same model the same
-       way, and copies of it are planted where the yellow trees stood. */
+       by triangle, once, as it loads. From every yellow tree's leaves (orange, well above the ground) the cut spreads
+       through what is joined to them and still off the ground (branches, trunk), never into green (a fir that touches
+       it), blue (a roof, a rock) or the house; what is then left hanging in the air goes too. One fir that stands alone
+       is lifted out of the same model the same way, and copies of it are planted.
+       pass 104: over the whole planet (it was seven places round the camp), and the fir also in a light version. */
     const firs = (() => {
-      const pos = g0.attributes.position, uv = g0.attributes.uv, nor = g0.attributes.normal, idx = g0.index.array, N = pos.count;
+      const pos = g0.attributes.position, uv = g0.attributes.uv, nor = g0.attributes.normal, idx = g0.index.array, N = pos.count, NT = idx.length / 3;
       try {
         const img = mt.map && mt.map.image; if (!img || !uv) return null;
         const S = 1024, cv = document.createElement('canvas'); cv.width = cv.height = S;
         const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, S, S);
         const px = cx.getImageData(0, 0, S, S).data, flip = mt.map.flipY;
-        const YEL = [[.398, .56, -.726, 3.0], [-.257, .616, -.745, 2.0], [-.01, .902, -.432, 1.25], [-.594, .766, -.246, 2.9], [-.105, .989, -.102, 1.5], [-.573, .803, .162, 2.7], [.131, .716, .686, 1.3]]
-          .map((q) => ({ d: V(q[0], q[1], q[2]).normalize(), c: Math.cos(q[3] / R) }));
-        const FIRD = at(-2.15, 6.1), REG = YEL.concat([{ d: FIRD, c: Math.cos(1.7 / R) }]), FIRREG = REG.length - 1;
-        const reg = new Int8Array(N).fill(-1), hgt = new Float32Array(N), kind = new Uint8Array(N);      // kind: 1 orange · 2 green · 4 blue · 8 the house
-        const v = new THREE.Vector3(), d = new THREE.Vector3();
+        const FIRD = at(-2.15, 6.1), FIRC = Math.cos(1.7 / R);
+        const hgt = new Float32Array(N), kind = new Uint8Array(N), wid = new Int32Array(N);      // kind: 1 orange · 2 green · 4 blue · 8 the house · 16 by the fir to copy
+        const v = new THREE.Vector3(), d = new THREE.Vector3(), weld = new Map(); let nw = 0;
         for (let i = 0; i < N; i++) {
-          v.fromBufferAttribute(pos, i); const rl = v.length(); d.copy(v).divideScalar(rl);
-          let r = -1; for (let k = 0; k < REG.length; k++) if (d.dot(REG[k].d) > REG[k].c) { r = k; break; }
-          if (r < 0) continue;
-          reg[i] = r; hgt[i] = rl - ground(d);
-          let u = uv.getX(i), w = uv.getY(i); u -= Math.floor(u); w -= Math.floor(w); if (flip) w = 1 - w;
-          const o = (Math.min(S - 1, w * S | 0) * S + Math.min(S - 1, u * S | 0)) * 4, cr = px[o], cg = px[o + 1], cb = px[o + 2];
+          const X = pos.getX(i), Y = pos.getY(i), Z = pos.getZ(i);
+          const key = (Math.round(X * 1500) + 32768) * 4294967296 + (Math.round(Y * 1500) + 32768) * 65536 + (Math.round(Z * 1500) + 32768);
+          let w = weld.get(key); if (w === undefined) { w = nw++; weld.set(key, w); } wid[i] = w;
+          v.set(X, Y, Z); const rl = v.length(); d.copy(v).divideScalar(rl); hgt[i] = rl - ground(d);
+          let u = uv.getX(i), t = uv.getY(i); u -= Math.floor(u); t -= Math.floor(t); if (flip) t = 1 - t;
+          const o = (Math.min(S - 1, t * S | 0) * S + Math.min(S - 1, u * S | 0)) * 4, cr = px[o], cg = px[o + 1], cb = px[o + 2];
           const a = Math.acos(Math.min(1, d.y)), sn = Math.hypot(d.x, d.z) || 1e-9, mx = a * R * d.x / sn, mz = a * R * d.z / sn;
-          kind[i] = (cr > 150 && cg > 80 && cg < 215 && cb < 110 && cr > cg * 1.12 ? 1 : 0) | (cg > cr * 1.05 && cg > cb * 1.05 && cg < 140 ? 2 : 0) | (cb > cr * 1.08 ? 4 : 0) | (mx > .95 && mx < 4.4 && mz > -5.4 && mz < -1.4 ? 8 : 0);
+          kind[i] = (cr > 150 && cg > 80 && cg < 215 && cb < 110 && cr > cg * 1.12 ? 1 : 0) | (cg > cr * 1.05 && cg > cb * 1.05 && cg < 140 ? 2 : 0) | (cb > cr * 1.08 ? 4 : 0)
+            | (d.y > 0 && mx > .95 && mx < 4.4 && mz > -5.4 && mz < -1.4 ? 8 : 0) | (d.dot(FIRD) > FIRC ? 16 : 0);
         }
-        /* the triangles of those places, and which of them touch (points at the same spot are one point) */
-        const weld = new Map(), wid = new Int32Array(N).fill(-1); let nw = 0;
-        const tris = []; for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2]; if (reg[a] >= 0 && reg[a] === reg[b] && reg[a] === reg[c]) tris.push(t); }
-        const wOf = (i) => { if (wid[i] >= 0) return wid[i]; const k = Math.round(pos.getX(i) * 1500) + '_' + Math.round(pos.getY(i) * 1500) + '_' + Math.round(pos.getZ(i) * 1500); let w = weld.get(k); if (w === undefined) { w = nw++; weld.set(k, w); } return (wid[i] = w); };
-        const byPt = new Map(); tris.forEach((t, n) => { for (let j = 0; j < 3; j++) { const w = wOf(idx[t + j]); let l = byPt.get(w); if (!l) byPt.set(w, l = []); l.push(n); } });
-        const grow = (seed, ok) => { const got = new Uint8Array(tris.length), st = []; tris.forEach((t, n) => { if (seed(t)) { got[n] = 1; st.push(n); } });
-          while (st.length) { const n = st.pop(), t = tris[n]; for (let j = 0; j < 3; j++) { const l = byPt.get(wid[idx[t + j]]); for (let q = 0; q < l.length; q++) { const m = l[q]; if (!got[m] && ok(tris[m])) { got[m] = 1; st.push(m); } } } }
-          return got; };
+        /* which triangles touch (points at the same spot are one point): only those with something off the ground */
+        const HI = .22, tris = [], cntP = new Uint32Array(nw + 1);
+        for (let t = 0; t < idx.length; t += 3) if (hgt[idx[t]] > HI || hgt[idx[t + 1]] > HI || hgt[idx[t + 2]] > HI) { tris.push(t); cntP[wid[idx[t]]]++; cntP[wid[idx[t + 1]]]++; cntP[wid[idx[t + 2]]]++; }
+        const offP = new Uint32Array(nw + 1); for (let i = 0, a = 0; i <= nw; i++) { offP[i] = a; a += cntP[i] || 0; }
+        const lst = new Uint32Array(tris.length * 3), fill = offP.slice();
+        tris.forEach((t, n) => { for (let j = 0; j < 3; j++) lst[fill[wid[idx[t + j]]]++] = n; });
+        const flood = (got, st, ok) => { while (st.length) { const n = st.pop(), t = tris[n]; for (let j = 0; j < 3; j++) { const w = wid[idx[t + j]]; for (let q = offP[w], e = offP[w] + cntP[w]; q < e; q++) { const m = lst[q]; if (!got[m] && ok(tris[m], m)) { got[m] = 1; st.push(m); } } } } return got; };
+        const grow = (seed, ok) => { const got = new Uint8Array(tris.length), st = []; tris.forEach((t, n) => { if (seed(t)) { got[n] = 1; st.push(n); } }); return flood(got, st, ok); };
         const all = (t, f) => f(idx[t]) && f(idx[t + 1]) && f(idx[t + 2]), cnt = (t, f) => (f(idx[t]) ? 1 : 0) + (f(idx[t + 1]) ? 1 : 0) + (f(idx[t + 2]) ? 1 : 0);
-        const yel = grow((t) => reg[idx[t]] !== FIRREG && cnt(t, (i) => (kind[i] & 1) && !(kind[i] & 8)) >= 2 && all(t, (i) => hgt[i] > .7 && !(kind[i] & 8)),
-          (t) => reg[idx[t]] !== FIRREG && all(t, (i) => hgt[i] > .22 && !(kind[i] & 14)));
-        const fir = grow((t) => reg[idx[t]] === FIRREG && cnt(t, (i) => kind[i] & 2) >= 2 && all(t, (i) => hgt[i] > 1),
-          (t) => reg[idx[t]] === FIRREG && all(t, (i) => hgt[i] > .15));
-        /* what is left hanging in the air once they are cut (a few leaves, the end of a branch) goes too: whatever in
-           those places no longer reaches the ground, or the rest of the planet, through what remains */
-        const anchor = new Uint8Array(nw + 1);
-        for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2]; if (reg[a] >= 0 && reg[a] === reg[b] && reg[a] === reg[c]) continue; if (wid[a] >= 0) anchor[wid[a]] = 1; if (wid[b] >= 0) anchor[wid[b]] = 1; if (wid[c] >= 0) anchor[wid[c]] = 1; }
-        const held = (() => { const got = new Uint8Array(tris.length), st = []; tris.forEach((t, n) => { if (yel[n]) return; for (let j = 0; j < 3; j++) { const i = idx[t + j]; if (hgt[i] <= .22 || anchor[wid[i]]) { got[n] = 1; st.push(n); return; } } });
-          while (st.length) { const n = st.pop(), t = tris[n]; for (let j = 0; j < 3; j++) { const l = byPt.get(wid[idx[t + j]]); for (let q = 0; q < l.length; q++) { const m = l[q]; if (!got[m] && !yel[m]) { got[m] = 1; st.push(m); } } } }
-          return got; })();
-        tris.forEach((t, n) => { if (!yel[n] && !held[n] && reg[idx[t]] !== FIRREG) yel[n] = 1; });
+        const yel = grow((t) => cnt(t, (i) => (kind[i] & 1) && !(kind[i] & 24)) >= 2 && all(t, (i) => hgt[i] > .7 && !(kind[i] & 24)),
+          (t) => all(t, (i) => hgt[i] > HI && !(kind[i] & 30)));
+        const fir = grow((t) => cnt(t, (i) => kind[i] & 2) >= 2 && all(t, (i) => hgt[i] > 1 && (kind[i] & 16)),
+          (t) => all(t, (i) => hgt[i] > .15 && (kind[i] & 16)));
+        /* what no longer reaches the ground through what remains */
+        { const got = new Uint8Array(tris.length), st = [];
+          tris.forEach((t, n) => { if (!yel[n] && (hgt[idx[t]] <= HI || hgt[idx[t + 1]] <= HI || hgt[idx[t + 2]] <= HI)) { got[n] = 1; st.push(n); } });
+          flood(got, st, (t, m) => !yel[m]);
+          tris.forEach((t, n) => { if (!yel[n] && !got[n]) yel[n] = 1; }); }
         /* the yellow trees leave the planet */
-        const gone = new Uint8Array(idx.length / 3); let ny = 0; tris.forEach((t, n) => { if (yel[n]) { gone[t / 3] = 1; ny++; } });
+        const gone = new Uint8Array(NT); let ny = 0; tris.forEach((t, n) => { if (yel[n]) { gone[t / 3] = 1; ny++; } });
         const keep = new Uint32Array(idx.length - ny * 3); for (let t = 0, o = 0; t < idx.length; t += 3) if (!gone[t / 3]) { keep[o++] = idx[t]; keep[o++] = idx[t + 1]; keep[o++] = idx[t + 2]; }
         g0.setIndex(new THREE.BufferAttribute(keep, 1));
         /* the fir, as a thing of its own: its foot at the origin, standing along Y */
@@ -458,13 +456,41 @@ async function start() {
       } catch (e) { console.warn('trees', e); return null; }
     })();
     if (firs && firs.tris > 200) {
-      /* where the yellow trees stood (x, z on the lawn's map), how tall, which way round */
+      /* where the yellow trees stood round the camp (x, z on the lawn's map), how tall, which way round */
       [[-.1, -4.3, 1, .4], [-1.05, -1.05, .5, 2.1], [-6.5, 1.25, .92, 1.3], [-4.35, 2.4, .76, 3.9], [-6.5, -2.4, .9, 5.2], [-2.75, -8.25, .9, .9],
        [4.0, -8.4, 1, 2.6], [5.3, -7.4, .84, 4.4], [4.7, -9.4, .8, .2], [1.38, 7.2, .56, 3.3]].forEach(([x, z, k, yaw]) => {
         const dir = at(x, z), m = new THREE.Mesh(firs.geo, mt);
         plant(m, dir, yaw, R - ground(dir) + .2 * k); m.scale.setScalar(k);
         m.castShadow = true; m.receiveShadow = true; scene.add(m);
       });
+      /* pass 104: the wall of firs on the ring where the walk ends: two rows, close, of a light copy of the same fir */
+      let lite2 = firs.geo;
+      try {
+        await MeshoptSimplifier.ready;
+        const ia = new Uint32Array(firs.geo.index.array), pa = new Float32Array(firs.geo.attributes.position.array);
+        const out = MeshoptSimplifier.simplify(ia, pa, 3, Math.min(ia.length, 1400 * 3), .25);
+        if (out && out[0] && out[0].length >= 300) { lite2 = new THREE.BufferGeometry(); for (const n in firs.geo.attributes) lite2.setAttribute(n, firs.geo.attributes[n]); lite2.setIndex(new THREE.BufferAttribute(out[0], 1)); lite2.boundingSphere = firs.geo.boundingSphere; lite2.boundingBox = firs.geo.boundingBox; }
+      } catch (e) { console.warn('fir', e); }
+      let sd = 7; const rw = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };      // its own dice: nothing else on the planet moves for it
+      const t1 = V(0, 0, 0).crossVectors(CAMP, V(0, 0, 1)).normalize(), t2 = V(0, 0, 0).crossVectors(CAMP, t1).normalize(), o3 = new THREE.Object3D(), rows = { back: [], front: [] };
+      [[WALL + .75, 1.2, 1.25], [WALL + 1.75, 1.45, 1.5], [WALL + 2.9, 1.9, 1.7]].forEach(([rho, gap, big], row) => {
+        const n = Math.round(2 * Math.PI * R * Math.sin(rho / R) / gap);
+        for (let i = 0; i < n; i++) {
+          const ph = (i + row * .5 + (rw() - .5) * .5) / n * 2 * Math.PI, rr = (rho + (rw() - .5) * .5) / R;
+          const dir = CAMP.clone().multiplyScalar(Math.cos(rr)).addScaledVector(t1, Math.sin(rr) * Math.cos(ph)).addScaledVector(t2, Math.sin(rr) * Math.sin(ph)).normalize();
+          const k = big * (.8 + rw() * .45), yaw = rw() * 6.2832;
+          if (lakeAt(dir) > -.25) continue;                                      // not standing in a lake
+          plant(o3, dir, yaw, R - ground(dir) + .22 * k); o3.scale.set(k, k * (.9 + rw() * .3), k); o3.updateMatrix();
+          const a = Math.acos(Math.min(1, dir.y)), mz = a * R * dir.z / (Math.hypot(dir.x, dir.z) || 1e-9);
+          (mz > 4.6 ? rows.front : rows.back).push(o3.matrix.clone());
+        }
+      });
+      Object.keys(rows).forEach((name) => {
+        const im = new THREE.InstancedMesh(lite2, mt, rows[name].length); rows[name].forEach((m, i) => im.setMatrixAt(i, m));
+        im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false; scene.add(im);
+        if (name === 'front') wallFront.push(im);
+      });
+      window.__wall = { back: rows.back.length, front: rows.front.length, lite: lite2.index.count / 3 };
     }
     window.__trees = firs && { cut: firs.cut, fir: firs.tris, top: +firs.top.toFixed(2) };
     const K = 28, cs = [], idx = g0.index.array, pos = g0.attributes.position, bins = Array.from({ length: K }, () => []), tv = new THREE.Vector3();
@@ -640,7 +666,8 @@ async function start() {
       const lg = new THREE.Group(); plant(lg, q, rnd() * 6, R - ground(q)); scene.add(lg);
       const pm = new THREE.Mesh(new THREE.CylinderGeometry(.03, .045, .85, 7), post); pm.position.y = .42; pm.castShadow = true; lg.add(pm);
       const lm = new THREE.Mesh(new THREE.OctahedronGeometry(.075, 0), lampM); lm.position.y = .92; lg.add(lm);
-      const lgw = glow(hdr(1, .62, .3, .9), 1.1, 2.4); lgw.position.y = .92; lg.add(lgw);
+      const lgw = glow(hdr(1, .62, .3, .22), .7, 3.);      // pass 104: a small halo (it was .9, 1.1 wide)
+      lgw.position.y = .92; lg.add(lgw);
     }
   }
 
@@ -897,9 +924,9 @@ async function start() {
   function scatter(g, n, tint, smin, smax, keep) {
     const im = new THREE.InstancedMesh(g, windy(std({ roughness: .8 }), calm ? 0 : .02), n), d = new THREE.Object3D(), c = new THREE.Color();
     for (let i = 0; i < n; i++) {
-      let dir; do { dir = anyDir(); } while (!keep(dir));
+      let dir, tries = 0; do { dir = anyDir(); } while (!keep(dir) && ++tries < 3000);      // (pass 104: it gives up where nothing is allowed any more, e.g. beyond the wall)
       plant(d, dir, rnd() * 6.2832, R - ground(dir) + .004);
-      const s = rr(smin, smax); d.scale.set(s, s, s); d.updateMatrix(); im.setMatrixAt(i, d.matrix);
+      const s = tries >= 3000 ? 0 : rr(smin, smax); d.scale.set(s, s, s); d.updateMatrix(); im.setMatrixAt(i, d.matrix);
       c.set(tint[Math.floor(rnd() * tint.length)]); im.setColorAt(i, c);
     }
     im.receiveShadow = true; im.frustumCulled = false; scene.add(im);
@@ -972,7 +999,7 @@ async function start() {
     const air = new THREE.Mesh(new THREE.SphereGeometry(9 * 1.16, 96, 64), new THREE.ShaderMaterial({
       transparent: false, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.BackSide,      // pass 78: a backdrop, drawn after the sky and before everything else. (It was tested against depth: the roof of the house, which rises through this shell, was blue above a straight line.)
       vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-      fragmentShader: 'varying vec3 vN; varying vec3 vV; void main(){ float f = pow(clamp(-dot(vN, vV) / .47, 0., 1.), 2.6); gl_FragColor = vec4(vec3(.10, .2, .46) * f * .1, 1.); }'
+      fragmentShader: 'varying vec3 vN; varying vec3 vV; void main(){ float f = pow(clamp(-dot(vN, vV) / .47, 0., 1.), 2.6); gl_FragColor = vec4(vec3(.10, .2, .46) * f * .0, 1.); }'
     }));
     air.position.set(.9, 1.4, -.05);                        // the middle of the whole body (the lawn's dome has its own, lower: tools/blender/planet_frame.py)
     air.renderOrder = -5; scene.add(air);
@@ -1016,7 +1043,8 @@ async function start() {
     const g = new THREE.PlaneGeometry(f[0], f[1]); g.translate(0, f[1] / 2, 0);
     const m = new THREE.Mesh(g, flameMat(f[2], f[3])); m.position.y = .045; m.renderOrder = 4; fire.add(m); return m;
   });
-  const fireGlow = glow(hdr(1, .36, .08, .3), 3.2, 2.8); fireGlow.position.set(0, .34, 0); fire.add(fireGlow);
+  const fireGlow = glow(hdr(1, .36, .08, .14), 2.2, 3.2);      // pass 104: a smaller, fainter halo (it was .3, 3.2 wide)
+  fireGlow.position.set(0, .34, 0); fire.add(fireGlow);
 
   /* sparks and smoke: soft points */
   const pointMat = (blending, soft) => new THREE.ShaderMaterial({
@@ -1050,6 +1078,19 @@ async function start() {
       const mt = o.material; mt.envMapIntensity = .6; mt.metalness = 0; mt.roughness = .8;
       mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.085, .085, .1);          // a little of his own colour in any light: a cartoon, not a photograph
       if (mt.map) mt.map.anisotropy = lite ? 4 : 16;        // pass 101: sharp when small and seen at a slant
+      /* pass 104: his picture, cleaned. (1) Meshy gave him a bump map that is mostly noise: his clothes and his skin
+         looked crumpled; it now counts for a fifth. (2) On his back, between his waist and his neck, the picture kept the
+         stain of the guitar he was first made carrying (brown, tan and white blotches on the hoodie): there, whatever is
+         not the hoodie's dark blue is painted the hoodie's dark blue. */
+      if (mt.normalScale) mt.normalScale.set(.2, .2);
+      mt.onBeforeCompile = (sh) => {
+        sh.vertexShader = 'varying vec3 vBind;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vBind = position;');
+        sh.fragmentShader = 'varying vec3 vBind;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+          { float bk = smoothstep(.0, -.035, vBind.z) * smoothstep(.74, .8, vBind.y) * (1. - smoothstep(1.3, 1.36, vBind.y)) * (1. - smoothstep(.21, .26, abs(vBind.x)));
+            vec3 cc = diffuseColor.rgb; float l = dot(cc, vec3(.3, .59, .11));
+            float bad = max(smoothstep(.02, .07, cc.r - cc.b), smoothstep(.1, .28, l));
+            diffuseColor.rgb = mix(cc, vec3(.012, .017, .03) * (1. + min(l, .12) * 5.), bk * bad); }`);
+      };
     }
   });
   bones.head = bones.Head;
@@ -1084,8 +1125,75 @@ async function start() {
   }
   /* the guitar: a real one (from the web). In his lap while he plays, on his back when he walks. */
   const guitar = new THREE.Group();
-  prop('guitar').forEach((m) => { const g = m.clone(); g.castShadow = true; g.receiveShadow = true; guitar.add(g); });
-  guitar.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.roughness = .4; m.material.envMapIntensity = 1; m.material.emissive = m.material.color.clone().multiplyScalar(.22); } });
+  /* pass 104: his guitar is made here (the model from the web was a few flat boxes): a classical guitar's rounded body
+     with its waist, a spruce top with its grain, dark rosewood sides and back with a rounded edge, the soundhole and its
+     rosette, the bridge, a fingerboard with its frets, six strings, a headstock with its pegs; varnished, so the fire
+     and the windows slide over it. Same place and size as the old one: Y along it (0 the tail … 1.275 the head), Z out
+     of its top. */
+  {
+    const wood = (base, dark, lines, w = 256, h = 512) => {
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+      x.fillStyle = base; x.fillRect(0, 0, w, h);
+      let sd = 11; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+      for (let i = 0; i < lines; i++) {                     // the grain: fine lines running the length of it, never quite straight
+        const x0 = r() * w, a = .05 + r() * .16, wob = 2 + r() * 5;
+        x.strokeStyle = dark; x.globalAlpha = a; x.lineWidth = .6 + r() * 1.6; x.beginPath();
+        for (let y = 0; y <= h; y += 16) { const xx = x0 + Math.sin(y * .012 + i) * wob; if (!y) x.moveTo(xx, y); else x.lineTo(xx, y); }
+        x.stroke();
+      }
+      x.globalAlpha = 1;
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+    };
+    const varnish = (map, o) => new THREE.MeshStandardMaterial(Object.assign({ map, color: 0xffffff, roughness: .32, metalness: 0, envMapIntensity: 1.25 }, o));
+    const spruce = varnish(wood('#e2b06a', '#8a5a22', 150), { emissive: new THREE.Color(.05, .03, .012) });
+    const rose = varnish(wood('#4a2412', '#1a0a04', 110), { roughness: .28, emissive: new THREE.Color(.016, .008, .004) });
+    const neckM = varnish(wood('#6a3a1c', '#2a1408', 90), { roughness: .4 });
+    const ebony = new THREE.MeshStandardMaterial({ color: 0x1a120e, roughness: .5, envMapIntensity: .8 });
+    const metal = new THREE.MeshStandardMaterial({ color: 0xd9d4c8, roughness: .28, metalness: .9, envMapIntensity: 1.4, emissive: new THREE.Color(.03, .03, .028) });
+    const bone = new THREE.MeshStandardMaterial({ color: 0xf2ead8, roughness: .5 });
+    const HALF = [[0, 0], [.07, .003], [.14, .018], [.2, .055], [.232, .11], [.24, .17], [.232, .235], [.205, .3], [.172, .36], [.156, .415], [.162, .47], [.178, .52], [.186, .565], [.176, .612], [.14, .648], [.08, .666], [0, .67]];
+    const outline = (k) => { const pts = HALF.map(([x, y]) => new THREE.Vector2(x * k, .335 + (y - .335) * k)).concat(HALF.slice(1, -1).reverse().map(([x, y]) => new THREE.Vector2(-x * k, .335 + (y - .335) * k)));
+      const sh = new THREE.Shape(); sh.moveTo(pts[0].x, pts[0].y); sh.splineThru(pts.slice(1).concat([pts[0]])); return sh; };
+    const TOP = .05, BACK = -.075;
+    const add = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; guitar.add(m); return m; };
+    /* the body: sides and back, the edges rounded */
+    const body = new THREE.ExtrudeGeometry(outline(.985), { depth: TOP - BACK - .016, bevelEnabled: true, bevelThickness: .008, bevelSize: .0075, bevelSegments: 4, curveSegments: 48 });
+    { const uv = body.attributes.uv, ps = body.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, ps.getX(i) * 1.6 + ps.getZ(i) * 2, ps.getY(i) * 1.2); }
+    add(body, rose, 0, 0, BACK + .008);
+    /* the top: spruce, its grain along the strings; the hole cut in it */
+    const topSh = outline(.975), hole = new THREE.Path(); hole.absarc(0, .43, .046, 0, Math.PI * 2, true); topSh.holes.push(hole);
+    const topG = new THREE.ShapeGeometry(topSh, 48);
+    { const uv = topG.attributes.uv, ps = topG.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, ps.getX(i) * 2 + .5, ps.getY(i) * 1.1); }
+    add(topG, spruce, 0, 0, TOP + .0012);
+    add(new THREE.CircleGeometry(.046, 40), new THREE.MeshBasicMaterial({ color: 0x0a0503 }), 0, .43, TOP - .004);      // the dark inside
+    /* the rosette: rings round the hole */
+    [[.049, .053, 0x2a1408], [.054, .064, 0xb5863c], [.0565, .0615, 0x3a1c0c], [.065, .068, 0x2a1408]].forEach(([r0, r1, c], i) => add(new THREE.RingGeometry(r0, r1, 56), new THREE.MeshStandardMaterial({ color: c, roughness: .4 }), 0, .43, TOP + .0016 + i * .0002).castShadow = false);
+    /* the binding: a pale line round the top's edge */
+    { const pts = topSh.getPoints(96).map((q) => new THREE.Vector3(q.x, q.y, TOP + .0016)); const bind = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 200, .0032, 6, true), bone); guitar.add(bind); }
+    /* the bridge and its saddle */
+    add(new THREE.BoxGeometry(.17, .03, .011), ebony, 0, .165, TOP + .006); add(new THREE.BoxGeometry(.085, .0045, .006), bone, 0, .172, TOP + .0135);
+    /* the neck, its heel, the fingerboard and its frets */
+    const NUT = 1.06, SAD = .172, L = NUT - SAD;
+    const neck = new THREE.CylinderGeometry(.027, .03, NUT - .64, 14, 1, false, 0, Math.PI); neck.rotateY(Math.PI / 2); neck.scale(1, 1, .82);       // a half-round, its flat face up
+    add(neck, neckM, 0, (NUT + .64) / 2, TOP - .004).rotation.set(0, Math.PI, 0);
+    add(new THREE.BoxGeometry(.05, .05, .07), neckM, 0, .665, TOP - .042);
+    add(new THREE.BoxGeometry(.057, NUT - .49, .008), ebony, 0, (NUT + .49) / 2, TOP + .005);
+    for (let n = 1; n <= 19; n++) { const y = NUT - L * (1 - Math.pow(2, -n / 12)); if (y < .5) break; add(new THREE.BoxGeometry(.057, .0028, .0026), metal, 0, y, TOP + .0102).castShadow = false; }
+    [5, 7, 9, 12].forEach((n) => { const y = NUT - L * (1 - Math.pow(2, -(n - .5) / 12)); add(new THREE.CircleGeometry(.0042, 12), bone, 0, y, TOP + .0092).castShadow = false; });
+    add(new THREE.BoxGeometry(.057, .006, .011), bone, 0, NUT + .003, TOP + .0065);                          // the nut
+    /* the head, leaning back, with its pegs */
+    const head = new THREE.Group(); head.position.set(0, NUT + .006, TOP - .002); head.rotation.x = -.2; guitar.add(head);
+    { const hs = new THREE.Shape(); hs.moveTo(-.03, 0); hs.lineTo(-.04, .03); hs.lineTo(-.04, .185); hs.quadraticCurveTo(-.02, .215, 0, .2); hs.quadraticCurveTo(.02, .215, .04, .185); hs.lineTo(.04, .03); hs.lineTo(.03, 0); hs.closePath();
+      const hg = new THREE.ExtrudeGeometry(hs, { depth: .018, bevelEnabled: true, bevelThickness: .003, bevelSize: .003, bevelSegments: 2 }); const hm = new THREE.Mesh(hg, rose); hm.position.z = -.014; hm.castShadow = true; head.add(hm);
+      for (let i = 0; i < 3; i++) [-1, 1].forEach((sd) => { const y = .05 + i * .05;
+        const peg = new THREE.Mesh(new THREE.CylinderGeometry(.0045, .0045, .03, 8), metal); peg.rotation.z = Math.PI / 2; peg.position.set(sd * .052, y, -.004); head.add(peg);
+        const knob = new THREE.Mesh(new THREE.SphereGeometry(.011, 10, 8), bone); knob.scale.set(.6, 1.25, 1); knob.position.set(sd * .07, y, -.004); head.add(knob);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(.0042, .0042, .012, 8), bone); post.rotation.x = Math.PI / 2; post.position.set(sd * .02, y, .008); head.add(post); }); }
+    /* six strings, from the saddle to the nut: the three low ones wound and darker */
+    for (let i = 0; i < 6; i++) { const u = i / 5 - .5, x0 = u * .058, x1 = u * .044, len = NUT - SAD, r = i < 3 ? .0016 : .0011;
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 5), i < 3 ? metal : new THREE.MeshStandardMaterial({ color: 0xf4efe2, roughness: .35, emissive: new THREE.Color(.06, .058, .05) }));
+      st.position.set((x0 + x1) / 2, (NUT + SAD) / 2, TOP + .0135); st.rotation.z = Math.atan2(x0 - x1, len); guitar.add(st); }
+  }
   scene.add(guitar); guitar.matrixAutoUpdate = false;
   const GS = .8;                                           // the model is 1.28 long: a metre of guitar
   const gA = { p: V(0, 0, 0), q: new THREE.Quaternion() }, gB = { p: V(0, 0, 0), q: new THREE.Quaternion() };
@@ -1106,7 +1214,7 @@ async function start() {
     HANDS[S] = { hand, f: f.applyQuaternion(inv), n: n.applyQuaternion(inv), kn: kn.applyQuaternion(inv), sgn, fingers, all, restQ: all.map((b) => b.quaternion.clone()) };
   });
   let fingersOn = false;
-  const CHORDS = [.7, .82, .75, .88];                       // pass 75: on the frets (it was up at the head, off the end of the neck)
+  const CHORDS = [.76, .86, .8, .9];                       // pass 75: on the frets (it was up at the head, off the end of the neck)
   /* pass 75: the seated pose, in numbers (window.__world.GQ): where the guitar lies against him, where each wrist goes
      relative to it (along the neck, off its top, across it), which way the fingers run and the palms face */
   /* pass 103: he plays right-handed, as he does (it was mirrored): the neck out to his left and up a little, his left hand
@@ -1114,7 +1222,10 @@ async function start() {
   const PICK = 'Right', FRET = 'Left';
   const GQ = { f: .23, n: -.07, s: -.08, a: .33, neck: [.86, .4, .18], top: [-.1, .38, .92],
     pick: [.40, .12, -.065], pickF: [1, -.45, -.2], pickN: [.3, -1, 0], pickPole: [-.9, -.35, -.45],
-    fret: [-.03, .075], fretF: [-1, .3, 0], fretN: [-.15, 1, 0], fretPole: [.75, -.6, -.3], lift: .025 };      // the fretting hand comes from behind the neck and closes round it (it used to lie through it, from the front)
+    fret: [.03, .112], fretF: [-1, .42, .06], fretN: [-.45, -1, 0], fretPole: [.6, -.75, .1], lift: -.02 };
+  /* pass 104: the hand on the neck comes from under it, as a guitarist's does: the wrist below the neck and a little in
+     front, the palm turned to the neck, the fingers going up round its lower edge and closing onto the strings (it came
+     from behind and hung over the top) */      // the fretting hand comes from behind the neck and closes round it (it used to lie through it, from the front)
   const SHAPES = [[1.0, 1.15, .95, .8], [.7, 1.2, 1.15, .95], [1.15, .85, 1.05, 1.15], [.9, 1.05, .75, 1.05]];      // how each finger bends on each chord                    // where along the neck his hand stops, bar after bar
   const ikA = V(0, 0, 0), ikF = V(0, 0, 0), ikH = V(0, 0, 0), ikU = V(0, 0, 0), ikW = V(0, 0, 0), ikE = V(0, 0, 0), ikD = V(0, 0, 0), ikQ = new THREE.Quaternion(), ikQw = new THREE.Quaternion(), ikQp = new THREE.Quaternion();
   function aimBone(bone, from, to) {                       // turn a bone, in the world, so that one direction becomes another
@@ -1472,6 +1583,7 @@ async function start() {
   const eviLight = new THREE.PointLight(0x6cc6ff, 8, 8, 1.6);          // she is his lamp on the night side
   evi.add(eviLight);
   const eviPos = V(0, 0, 0);
+  evi.visible = false;                                     // pass 104: no Evi any more (he asked): her model, her glow and her light are off; her words' box is hidden in the CSS
   /* pass 76: in the box where her words are written she is there herself — her own model, drawn small in its frame
      (it was a drawing). A second, tiny picture of her alone: night behind, her light, her wings beating. */
   const face = { cvs: [...document.querySelectorAll('[data-evi-face]')], n: 192, at: 0, rt: null, scene: null, cam: null, wings: [], g: null, buf: null, img: null, lut: null, body: null };
@@ -1592,7 +1704,7 @@ async function start() {
       }
       c += (hash(gl_FragCoord.xy + fract(time) * 61.) - .5) * (1.8 / 255.);
       gl_FragColor = vec4(c * dim, 1.); }`,
-    { tScene: { value: rtScene.texture }, tBloom: { value: rtB[0].texture }, bloom: { value: .17 }, exposure: { value: 1.18 }, time: uTime, dim: { value: 1 }, ps2: { value: 0 }, psRes: { value: new THREE.Vector2(640, 448) } });
+    { tScene: { value: rtScene.texture }, tBloom: { value: rtB[0].texture }, bloom: { value: .085 }, exposure: { value: 1.18 }, time: uTime, dim: { value: 1 }, ps2: { value: 0 }, psRes: { value: new THREE.Vector2(640, 448) } });
   renderer.autoClear = false;
   function blit(mat, target) { fsMesh.material = mat; renderer.setRenderTarget(target); renderer.render(fsScene, fsCam); }
   function develop() {
@@ -1851,7 +1963,7 @@ async function start() {
     x.beginPath(); x.arc(MAPC, MAPC, 5, 0, 6.2832); x.fillStyle = '#ffb04a'; x.fill();
     x.font = '600 21px "Space Grotesk", system-ui, sans-serif'; x.textBaseline = 'middle'; x.lineJoin = 'round';
     PLACES.forEach((p) => {
-      if (NO_PHONE && p.id === 'contact') return;
+      if ((NO_PHONE && p.id === 'contact') || campDist(p.dir) > WALL) return;
       const m = mapXY(p.dir), col = '#' + new THREE.Color(p.tint).getHexString();
       x.beginPath(); x.arc(m[0], m[1], p === nearP ? 10 : 7.5, 0, 6.2832); x.fillStyle = col; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.9)'; x.stroke();
       x.textAlign = p.tag[0] > 0 ? 'left' : p.tag[0] < 0 ? 'right' : 'center';
@@ -2409,6 +2521,7 @@ async function start() {
 
     // standing up / the camera coming round
     const walking = mode === 'walk';
+    for (let i = 0; i < wallFront.length; i++) wallFront[i].visible = walking || blend > .02;
     player.stand = clamp(player.stand + (walking && !sitting ? dt / 1.95 : -dt / (sitting ? .8 : .5)), 0, 1);       // as long as it takes him to get up
     blend = clamp(blend + (walking ? dt / 1.5 : -dt / .4), 0, 1);
     const st = player.stand * player.stand * (3 - 2 * player.stand);
@@ -2681,7 +2794,7 @@ async function start() {
       const stepN = Math.floor(player.phase / Math.PI);
       if (stepN !== lastStep) { lastStep = stepN; if (player.speed > .5 && player.h <= 0 && player.stand >= 1) footstep(lakeAt(player.n) > -.35); }
     }
-    for (let i = 0; i < PLACES.length; i++) { const g = PLACES[i].glow; g.material.uniforms.k.value = ((PLACES[i] === nearP ? 1.5 : .8) + .25 * Math.sin(t * 2 + i)) * blend; }      // the little lights are for the walk: the picture at rest has none
+    for (let i = 0; i < PLACES.length; i++) { const g = PLACES[i].glow; g.material.uniforms.k.value = 0; }      // pass 104: no coloured auras over the places (it was ((nearP ? 1.5 : .8) + .25 sin) * blend)      // the little lights are for the walk: the picture at rest has none
     if (sayEl && !sayEl.hidden && sayUntil && t > sayUntil) sayDone();
     // the gems turn; he gathers them (pass 75: this whole part had been lost, which is why nothing could be picked up)
     for (let i = 0; i < gems.length; i++) {
@@ -2830,6 +2943,9 @@ async function start() {
 
   resize();
   if (lite || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4) { gov.level = gov.base = 1; ease(); }     // a modest machine starts a step down
+  /* pass 104: what stands beyond the wall of firs (the lanterns of the path, the portal's light, the station, the tower,
+     the rings) is out of reach, and not drawn */
+  scene.children.forEach((o) => { const l = o.position.length(); if (l > 5 && l < 40 && campDist(v1.copy(o.position).divideScalar(l)) > WALL + 1.2) o.visible = false; });
   pose(0, {}); placeMe(); holdGuitar(0);
   loop();
   musicTo(menuVol(), 3); onScroll(); menuTalk(document.querySelector('[data-intro]') ? 5200 : 2200);
@@ -2838,7 +2954,7 @@ async function start() {
     setTimeout(() => { if (mode === 'rest') { window.scrollTo(0, 0); enter(); } }, document.querySelector('[data-intro]') ? 3400 : 700);
   }      // "Playground" on the other pages comes straight here
 
-  window.__world = { dbg, player, me, bones, THREE, grassChunks, SITQ, GQ, toMenu: () => { if (mode === 'walk') leaveWalk(); },      // pass 96: the logo in the bar brings him back to the title screen
+  window.__world = { dbg, player, me, bones, THREE, grassChunks, SITQ, GQ, guitar, CHORDS, toMenu: () => { if (mode === 'walk') leaveWalk(); },      // pass 96: the logo in the bar brings him back to the title screen
     setSound, get muted() { return MUTE; }, home, homeAct, homeLoad, openHatch, meteor, sitByFire, enterPlace, keys, ROOM, Q, STATIONQ, station, buildStation, GQ, CHORDS, DOORQ, HATCHQ, CHAIRQ, buildDoor, buildHatch, buildChair, gems, say, sayDone, dive, setDive, menuTalk, indoors, outside, reachArm, inside, goInside, takeLift, elev, acts, mixer, TUNE, PLACES, travelTo, enterPlace, music, DOOR, HATCH, phone, phoneSeat, ring, sitToPlay, standUp, SONGS, get sitting() { return sitting; }, get jump() { return jump; }, land, LAKES, lakeAt, route, go, planetParts, landU, waterMat, FIRE, at, mirror, toRiver, exitMirror, water, ground, POSE, guitar, bones, info, dbg, perf, gov, ease, me, bones, THREE, scene, camera, restCam, renderer, film, lights: { key, rim, hemi, fireLight, fireFill }, mats: M, player, cam, POSE, REST, enter, leave: leaveWalk, obstacles,
     get mode() { return mode; }, resize: () => { cssW = 0; resize(); },
     /* run frames by hand (a hidden tab gets no animation frames): n frames of dt seconds */
