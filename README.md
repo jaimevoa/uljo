@@ -2556,3 +2556,14 @@ the other videos for the television; the vinyl sleeves' pictures; the cut-off bu
   round it: under the bar and 16–40 px (2.8 % of the width) from each side. With the scroll it closes into the tall frame
   on the right, the same picture cropped on his figure and guitar (`object-position:60% 45%`), and then the words come.
   The tall `me-autumn.webp` is no longer used there. main.js `whyPhoto` (start box `x0,y0,w0,h0`).
+
+## Ninety-ninth pass (2026-12-01) — a look test for a cleaner world
+
+- The 3D world was almost all made in Meshy (AI): lumpy shapes, noisy baked textures, no clear silhouettes. `look.html`
+  (not linked from the site yet) rebuilds the campsite on the little planet in a clean, stylized dusk, to judge before the
+  game itself is redone: KayKit models (CC0, free for any use, credit not required: Kay Lousberg, kaylousberg.com;
+  `assets/look/`, licence in `LICENSE-kaykit.txt`), toon shading in three soft steps with a light rim, a dusk sky with
+  stars, the lake as a shell cut to a round (deep in the middle, foam at the edge), ~42,000 instanced blades of grass in
+  the wind, a campfire of stones, logs, moving flames, a glow and sparks, autumn trees recoloured from the green ones, the
+  hooded KayKit character in a black hoodie sitting by the fire (`Sit_Floor_Idle`, its weapons hidden), a simple guitar.
+  Drag to look round, wheel to come closer. `assets/js/look.js`. No grain and no PS2 filter.

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ULJO, look test</title>
+<meta name="robots" content="noindex">
+<style>
+  html,body{margin:0;height:100%;background:#120f2a;overflow:hidden;font-family:"Inter",-apple-system,system-ui,sans-serif}
+  canvas{display:block;width:100vw;height:100vh;cursor:grab;touch-action:none}
+  canvas:active{cursor:grabbing}
+  .tag{position:fixed;left:20px;top:18px;z-index:2;color:#fff;font-size:14px;letter-spacing:-.01em;
+    background:rgba(10,10,20,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);
+    border-radius:999px;padding:9px 16px;pointer-events:none}
+  .tag b{font-weight:600}
+  .load{position:fixed;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.7);font-size:15px;z-index:3;transition:opacity .6s}
+  .load.is-gone{opacity:0;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div class="tag"><b>Look test</b> · clean dusk · drag to look around</div>
+<div class="load" data-load>Loading the world…</div>
+<canvas data-look></canvas>
+<script type="module" src="assets/js/look.js?v=1"></script>
+</body>
+</html>
