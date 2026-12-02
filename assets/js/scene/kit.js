@@ -211,7 +211,7 @@ function upFrame(up) { return new THREE.Matrix3().setFromMatrix4(new THREE.Matri
 /* pass 5: the lawn is a real photo of grassy ground (Poly Haven "Forest Ground 01", the same photo and tile as the grass
    relief, so the two line up), darkened to a natural night green, wherever the land data says lawn. tint: its colour
    (linear multipliers of the photo, whose mean is a light olive); vary: how much a 3.7 times larger copy varies it. */
-export const LAWN = { tint: [.115, .29, .18], vary: .45 };
+export const LAWN = { tint: [.1, .3, .18], vary: .45 };
 function terrainMaterial(U) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .96, metalness: 0 });
   /* texture pass: the real ground under the paint — grass where the paint is lawn, forest soil where it is earth, rock on
@@ -486,14 +486,14 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
       const dir = V(dx, dy, dz).normalize(); let r;
       if (lakeAt(dir) > -.05) r = ground(dir) - sink;
       else {
-        const rf = Math.max(.04, Math.min(baseR, Math.max(A.size[0], A.size[2]) * .45) * s);
+        const rf = Math.max(.04, Math.min(baseR, Math.min(A.size[0], A.size[2]) * .45) * s);      // (the narrow way: a log lies across the slope)
         const t1 = (Math.abs(dir.y) < .9 ? V(0, 1, 0) : V(1, 0, 0)).cross(dir).normalize(), t2 = dir.clone().cross(t1);
-        let lo = kit.surface(dir), hi = lo;
+        const g0 = kit.surface(dir); let lo = g0, hi = lo;
         for (let k = 0; k < 8; k++) for (const f of [1, .5]) {
           const a = (k + f) / 8 * 6.2832; tq.copy(dir).multiplyScalar(R).addScaledVector(t1, Math.cos(a) * rf * f).addScaledVector(t2, Math.sin(a) * rf * f).normalize();
           const h = kit.surface(tq); lo = Math.min(lo, h); hi = Math.max(hi, h);
         }
-        r = lo - sink - Math.min(.2, (hi - lo) * slopeK);
+        r = Math.max(lo, g0 - .4 * A.size[1] * s) - sink - Math.min(.2, (hi - lo) * slopeK, .15 * A.size[1] * s);      // never sunk by more than a share of its height
       }
       q0.setFromUnitVectors(up, dir); q1.setFromAxisAngle(up, yaw); o3.quaternion.copy(q0).multiply(q1); o3.position.copy(dir).multiplyScalar(r); o3.scale.setScalar(s); o3.updateMatrix();
       const b = .9 + rnd() * .2, w = (rnd() - .5) * .08;

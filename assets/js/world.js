@@ -725,7 +725,7 @@ async function start() {
      green over the real lawn (kit.js LAWN), lit like the ground, in the same wind. GRASS: tint = their colour (linear
      multipliers of the photos), size = height in metres per unit of the old tuft size, blades = one card for this many
      of the old single blades. */
-  const GRASS = { tint: [.42, .78, .95], size: .68, blades: 3, cut: .32 };
+  const GRASS = { tint: [.36, .8, .92], size: .75, blades: 3, cut: .32 };
   const GRASS_CELLS = [[0, .0244, .5, .25, 2.216], [.5, .0371, 1, .25, 2.349], [.0439, .25, .4551, .5, 1.645], [.5, .3154, 1, .5, 2.709], [.0566, .5, .4424, .75, 1.543], [.5137, .5, .7363, 1, .445], [.75, .6064, 1, 1, .635]];      // u0 v0 u1 v1 (v down the image), width/height
   {
     const tex = (f, srgb) => { const t = new THREE.TextureLoader().load(new URL('../../public/textures/detail/' + f, import.meta.url).href); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = lite ? 2 : 8; return t; };
