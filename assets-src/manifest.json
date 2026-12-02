@@ -4,7 +4,38 @@
  "credit_cap": 3000,
  "style_prefix": "Single isolated {asset}, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright.",
  "palette": "Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
- "defaults": {},
+ "defaults": {
+  "target_formats": [
+   "glb"
+  ],
+  "origin_at": "bottom"
+ },
+ "refine_defaults": {
+  "enable_pbr": true,
+  "texture_resolution": "2k",
+  "target_formats": [
+   "glb"
+  ],
+  "origin_at": "bottom"
+ },
+ "tiers": {
+  "hero": {
+   "credits": 30,
+   "api": {
+    "ai_model": "meshy-7.1",
+    "model_type": "standard",
+    "should_remesh": true,
+    "topology": "triangle"
+   }
+  },
+  "prop": {
+   "credits": 15,
+   "api": {
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology"
+   }
+  }
+ },
  "assets": [
   {
    "id": "bush_leafy_A",
@@ -27,8 +58,12 @@
     "aspect": "round",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 7500
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 5000
    }
   },
   {
@@ -52,7 +87,13 @@
     "aspect": "round",
     "min_tris": 400
    },
+   "tier": "hero",
+   "est_credits": 30,
    "api": {
+    "ai_model": "meshy-7.1",
+    "model_type": "standard",
+    "should_remesh": true,
+    "topology": "triangle",
     "target_polycount": 12000
    }
   },
@@ -77,7 +118,13 @@
     "aspect": "tall",
     "min_tris": 400
    },
+   "tier": "hero",
+   "est_credits": 30,
    "api": {
+    "ai_model": "meshy-7.1",
+    "model_type": "standard",
+    "should_remesh": true,
+    "topology": "triangle",
     "target_polycount": 27000
    }
   },
@@ -102,7 +149,13 @@
     "aspect": "round",
     "min_tris": 400
    },
+   "tier": "hero",
+   "est_credits": 30,
    "api": {
+    "ai_model": "meshy-7.1",
+    "model_type": "standard",
+    "should_remesh": true,
+    "topology": "triangle",
     "target_polycount": 12000
    }
   },
@@ -127,7 +180,13 @@
     "aspect": "tall",
     "min_tris": 400
    },
+   "tier": "hero",
+   "est_credits": 30,
    "api": {
+    "ai_model": "meshy-7.1",
+    "model_type": "standard",
+    "should_remesh": true,
+    "topology": "triangle",
     "target_polycount": 24000
    }
   },
@@ -152,7 +211,13 @@
     "aspect": "tall",
     "min_tris": 400
    },
+   "tier": "hero",
+   "est_credits": 30,
    "api": {
+    "ai_model": "meshy-7.1",
+    "model_type": "standard",
+    "should_remesh": true,
+    "topology": "triangle",
     "target_polycount": 30000
    }
   },
@@ -177,8 +242,12 @@
     "aspect": "round",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 3000
    }
   },
   {
@@ -202,8 +271,12 @@
     "aspect": "flat",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 1600
    },
    "real_width_m": 0.95
   },
@@ -228,7 +301,13 @@
     "aspect": "tall",
     "min_tris": 400
    },
+   "tier": "hero",
+   "est_credits": 30,
    "api": {
+    "ai_model": "meshy-7.1",
+    "model_type": "standard",
+    "should_remesh": true,
+    "topology": "triangle",
     "target_polycount": 18000
    }
   },
@@ -253,8 +332,12 @@
     "aspect": "round",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 7500
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 5000
    }
   },
   {
@@ -278,8 +361,12 @@
     "aspect": "long",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 3000
    },
    "real_width_m": 2.6
   },
@@ -304,7 +391,13 @@
     "aspect": "tall",
     "min_tris": 400
    },
+   "tier": "hero",
+   "est_credits": 30,
    "api": {
+    "ai_model": "meshy-7.1",
+    "model_type": "standard",
+    "should_remesh": true,
+    "topology": "triangle",
     "target_polycount": 12000
    }
   },
@@ -329,7 +422,13 @@
     "aspect": "tall",
     "min_tris": 400
    },
+   "tier": "hero",
+   "est_credits": 30,
    "api": {
+    "ai_model": "meshy-7.1",
+    "model_type": "standard",
+    "should_remesh": true,
+    "topology": "triangle",
     "target_polycount": 12000
    }
   },
@@ -354,8 +453,12 @@
     "aspect": "flat",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 3000
    },
    "real_width_m": 1.2
   },
@@ -380,8 +483,12 @@
     "aspect": "round",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 3000
    }
   },
   {
@@ -405,8 +512,12 @@
     "aspect": "round",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 1600
    },
    "emissive_hint": "petals"
   },
@@ -431,8 +542,12 @@
     "aspect": "round",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 1600
    }
   },
   {
@@ -456,8 +571,12 @@
     "aspect": "round",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 2000
    },
    "emissive_hint": "caps"
   },
@@ -482,8 +601,12 @@
     "aspect": "round",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 3000
    }
   },
   {
@@ -507,8 +630,12 @@
     "aspect": "round",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 7500
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 5000
    }
   },
   {
@@ -532,8 +659,12 @@
     "aspect": "round",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 3000
    }
   },
   {
@@ -557,8 +688,12 @@
     "aspect": "flat",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 1600
    },
    "real_width_m": 0.7
   },
@@ -583,7 +718,13 @@
     "aspect": "tall",
     "min_tris": 400
    },
+   "tier": "hero",
+   "est_credits": 30,
    "api": {
+    "ai_model": "meshy-7.1",
+    "model_type": "standard",
+    "should_remesh": true,
+    "topology": "triangle",
     "target_polycount": 18000
    }
   },
@@ -608,8 +749,12 @@
     "aspect": "flat",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 1500
    },
    "real_width_m": 0.6
   },
@@ -634,8 +779,12 @@
     "aspect": "round",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 3000
    }
   },
   {
@@ -659,8 +808,12 @@
     "aspect": "flat",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 1600
    },
    "real_width_m": 0.8
   },
@@ -685,8 +838,12 @@
     "aspect": "round",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 2400
    }
   },
   {
@@ -710,8 +867,12 @@
     "aspect": "round",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 1600
    }
   },
   {
@@ -735,8 +896,12 @@
     "aspect": "round",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 2000
    },
    "emissive_hint": "caps"
   },
@@ -761,8 +926,12 @@
     "aspect": "flat",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 1500
    },
    "real_width_m": 0.45
   },
@@ -787,8 +956,12 @@
     "aspect": "long",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 2000
    },
    "real_width_m": 1.5
   },
@@ -813,8 +986,12 @@
     "aspect": "flat",
     "min_tris": 400
    },
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "target_polycount": 6000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 1500
    },
    "real_width_m": 0.5
   }

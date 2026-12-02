@@ -166,6 +166,39 @@ Bodies the official clients post for refine:
 Typical duration: "Typically 2–3 minutes" per stage (MCP). GAP says preview "~30 seconds",
 refine "~2 minutes" (older).
 
+### 2.4 Existence checklist (one line per name asked about)
+
+"Current" = present in CLI (2026-11-30) and/or MCP (2026-11-25).
+
+| Name | In current sources? | Mode |
+|---|---|---|
+| `prompt` | YES | preview (required, max 800) |
+| `negative_prompt` | NO — GAP README (May 2026) only | (preview, in GAP's example) |
+| `art_style` | NO — GAP only; HIST/AGENT: deprecated, "ignored by Meshy-6" | (preview, in GAP's example) |
+| `ai_model` | YES | preview; refine (optional override, recommended to omit) |
+| `model_type` | YES: `"standard"`, `"smart-topology"` | preview only |
+| `topology` | YES: `"quad"`, `"triangle"` | preview only |
+| `target_polycount` | YES | preview only |
+| `should_remesh` | YES | preview only |
+| `geometry_resolution` | YES: `"standard"`, `"2k"`, `"4k"` | preview only (meshy-7.1 / latest, standard) |
+| `symmetry_mode` | YES but deprecated, no effect: `"off"`, `"auto"`, `"on"` | preview |
+| `pose_mode` | YES: `"a-pose"`, `"t-pose"` | preview only |
+| `is_a_t_pose` | NO — HIST/AGENT: superseded by `pose_mode` | — |
+| `moderation` | YES (MCP sends `false`) | preview (HIST: also refine) |
+| `target_formats` | YES: `"glb"`, `"obj"`, `"fbx"`, `"stl"`, `"usdz"`, `"3mf"` | preview and refine |
+| `origin_at` | YES: `"bottom"`, `"center"` | preview and refine |
+| `auto_size` | YES (boolean) | preview and refine |
+| `enable_pbr` | YES (boolean, API default false) | refine only |
+| `texture_prompt` | YES (max 800) | refine only |
+| `texture_image_url` | YES; URL or data URI (HIST; CLI inlines local files as data URIs); formats not stated for this field | refine only |
+| `preview_task_id` | YES (required) | refine only |
+| `hd_texture` | YES but deprecated (= `texture_resolution: "4k"`) | refine only |
+| `texture_resolution` | YES: `"2k"` (default), `"4k"`, `"8k"` | refine only |
+| `remove_lighting` | YES (boolean) | refine only |
+| Smart Topology | YES: `model_type: "smart-topology"` + `ai_model` `"meshy-t2.5"` / `"meshy-t2"` + `target_polycount` | preview only |
+| Low-poly (`model_type: "lowpoly"`, `meshy-t1`) | RETIRED 2026-10-30 | — |
+| Also present, not asked: `decimation_mode`, `alpha_thumbnail`, `ultra_mode` (deprecated) | YES | preview (`alpha_thumbnail` also refine) |
+
 ---
 
 ## 3. Tasks: retrieve, list, delete, stream
@@ -366,8 +399,9 @@ API behaviour with several style inputs: views beside a prompt or an image -> 40
 beside one image -> v1 "clears a prompt ... and textures from the image alone".
 Meshy N1 (`"meshy-n1"`): 2K base color only, reference images only, 10 credits; 400 for a text
 prompt without image, `enable_pbr: true`, 4k/8k, `hd_texture: true`, `remove_lighting` (any
-value). Face limit for N1: "5,000,000 faces at launch" (CLI D-090) vs "over 7,999,999 triangles
-fails" (AGENT pipelines.md) — **DISAGREE**, newer text is the AGENT one for the limit value.
+value). Face limit for N1: "5,000,000 faces at launch, to be raised" (CLI D-090) vs "a model
+over 7,999,999 triangles fails" (AGENT pipelines.md) — **DISAGREE**; the limit was announced as
+rising, so treat the exact number as unverified.
 
 ### 5.3 Related one-credit endpoints (relevant to "origin at bottom")
 
@@ -469,6 +503,13 @@ the CLI reads `message`, falling back to `error`; a 402 body may carry
 `"code": "plan_upgrade_required"`.
 Sources: `meshy-cli/src/client/errors.ts` (`codeForStatus`, `extractMessage`),
 `meshy-mcp-server/src/services/error-handler.ts`, AGENT `references/troubleshooting.md`, HIST.
+
+Cross-reference (NOT from the repos): the sibling file `assets-src/meshy_api_probe.md`, written
+separately from live zero-cost 400 probes on 2026-12-02, records the HTTP error body as
+`{"type":"invalid_input","code":"parameter_invalid_value","message":"...","doc_url":null}` —
+i.e. the same four keys the repos document for `task_error`. The repos only guarantee
+`message`; read `message` first and treat `type` / `code` / `doc_url` as optional. That file's
+`ai_model` enum for text-to-3d also lists no `meshy-n1`, consistent with section 10.
 
 | Status | Meaning in the sources |
 |---|---|

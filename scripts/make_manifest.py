@@ -14,7 +14,7 @@ Rules the list follows (see REPORT.md, "Style bible"):
 import json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PROMPT_MAX = 600          # Meshy's prompt length limit (characters)
+PROMPT_MAX = 600          # we stay under 600 characters (Meshy accepts 800 today, 600 earlier this year)
 
 STYLE_PREFIX = ("Single isolated {asset}, stylized hand-painted fantasy game asset, premium quality, chunky readable "
                 "shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting "
@@ -184,6 +184,11 @@ add("campfire_base_A", "props", 5, "campfire base without flames",
     "Lavender-grey stones blackened with soot on the inside, charred black and brown logs with grey ash.",
     1500, 512, 0.4, "flat", 1, scale_axis="width", width=1.2, keep_parts=True)
 
+TIERS = {
+    "hero": dict(credits=30, api=dict(ai_model="meshy-7.1", model_type="standard", should_remesh=True, topology="triangle")),
+    "prop": dict(credits=15, api=dict(ai_model="meshy-t2.5", model_type="smart-topology")),
+}
+
 # ---- not generated (decisions in REPORT.md) ----------------------------------------------------------------------
 NOT_FROM_MESHY = [
     dict(id="terrain_planet", category="terrain", source="code",
@@ -207,6 +212,13 @@ def build():
         cat = a["category"]
         lods = a["id"].startswith(("tree_", "rock_boulder", "rock_medium"))
         e = dict(a["extra"])
+        # two quality tiers (prices checked against Meshy's official clients, Nov 2026):
+        #   hero — trees and large boulders: the newest model at full detail (20-credit preview + 10-credit texture);
+        #          we ask for ~3x the final triangle count, our own simplifier then keeps the silhouette and the
+        #          normal map keeps the detail
+        #   prop — everything small: Meshy's "smart topology" game-asset model (5-credit preview + 10-credit texture)
+        tier = e.pop("tier", "hero" if a["id"].startswith(("tree_", "rock_boulder")) else "prop")
+        poly = max(6000, a["tris"] * 3) if tier == "hero" else min(30000, max(1500, a["tris"] * 2))
         entry = dict(
             id=a["id"], category=cat, priority=a["priority"],
             prompt=prompt, texture_prompt=tex,
@@ -219,9 +231,8 @@ def build():
             keep_parts=bool(e.pop("keep_parts", False)),
             scale_axis=e.pop("scale_axis", "height"),
             expect=dict(aspect=a["aspect"], min_tris=400),
-            # ask Meshy for ~3x the final triangle count: our own simplifier then keeps the silhouette and the
-            # normal map keeps the detail
-            api=dict(target_polycount=max(6000, a["tris"] * 3)),
+            tier=tier, est_credits=TIERS[tier]["credits"],
+            api=dict(TIERS[tier]["api"], target_polycount=poly),
         )
         if "width" in e: entry["real_width_m"] = e.pop("width")
         entry.update(e)
@@ -232,7 +243,9 @@ def build():
         ai_model="latest",
         credit_cap=3000,
         style_prefix=STYLE_PREFIX, palette=PALETTE,
-        defaults=dict(),
+        defaults=dict(target_formats=["glb"], origin_at="bottom"),
+        refine_defaults=dict(enable_pbr=True, texture_resolution="2k", target_formats=["glb"], origin_at="bottom"),
+        tiers=TIERS,
         assets=assets, not_from_meshy=NOT_FROM_MESHY,
     )
 
