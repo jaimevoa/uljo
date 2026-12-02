@@ -14,7 +14,7 @@
        at the lowest vertex and centres x / z on the base; the variants want their origin at the trunk base instead.
    node scripts/extract_old_firs_helper.mjs render <job.json>
        pictures from a fixed camera with three.js in headless Chromium (software GL), the same lights for every model:
-       job = { out: [png, ...] (one per view), width, height, views: [{ eye, target, up, fov, bg, models: [{ file, look: 'texture'|'grey'|'tint'|'flat', tint }] }] }
+       job = { out: [png, ...] (one per view), width, height, views: [{ eye, target, up, fov, bg, models: [{ file, look: 'texture'|'grey'|'tint'|'solid'|'flat', tint }] }] }
 */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -55,6 +55,7 @@ window.stage = { ready: true, async render(o) {
       x.castShadow = x.receiveShadow = true;
       if (m.look === 'grey') x.material = new THREE.MeshStandardMaterial({ color: 0x8a8a8a, roughness: 1, metalness: 0, side: THREE.DoubleSide });
       else if (m.look === 'tint') { const mt = x.material.clone(); mt.color = new THREE.Color(...(m.tint || [1, .55, .55])); x.material = mt; }
+      else if (m.look === 'solid') x.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(...(m.tint || [1, 0, 0])), roughness: .9, metalness: 0, side: THREE.DoubleSide });
       else if (m.look === 'flat') { x.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(...(m.tint || [1, 0, 0])), side: THREE.DoubleSide }); x.castShadow = false; }
     });
     scene.add(obj);

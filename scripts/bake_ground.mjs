@@ -7,8 +7,9 @@
                                          assets-src/work/ground_albedo.png             the 4096 map, for inspection
                                          assets-src/qc/ground_bake.png                 the camp: map | map on the new terrain | old mesh
                                          assets-src/qc/ground_bake_view.png            the new terrain with the map, title camera
-     options: --no-ktx (skip the KTX2 encode)   --no-qc (skip the renders)   --debug <dir> (masks and steps as PNGs)
-     the renders are made by scripts/bake/view.html in headless Chromium (software GL)
+     options: --no-ktx (skip the KTX2 encode)   --uastc (UASTC + zstd instead of ETC1S: sharper, ~8 MB)
+              --no-qc (skip the pictures; node scripts/bake/qc.mjs makes them on its own)   --debug <dir> (masks and steps as PNGs)
+     the pictures are rendered by scripts/bake/view.html in headless Chromium (software GL); about 2 min in all
 
    Texture coordinate (the same mapping as planet.bin's grid; the poles are on +-X, the camp (0,1,0) is the image centre):
        d = normalize(worldPos);  u = (atan(d.z, d.y) + PI) / (2 PI);  v = acos(d.x) / PI      (v = 0 at d.x = +1: the top row)
@@ -35,8 +36,10 @@
    3. The lakes (lakeAt(d) > 0) had painted water. From LAKE_BAND[0] metres outside the rim inward the paint becomes the bank's
       colour continued (the same push-pull), darkening and turning blue-green toward the water (a damp band at the waterline),
       then toward BED_DEEP with the true distance to the shore; fine silt and pebbles are a 3-D noise in world space.
-   4. Mip levels are made here (2 x 2 box in linear light: nothing crosses the u = 0/1 seam or a pole) and handed to the
-      KTX CLI (tools/ktx) as the levels of an sRGB (R8G8B8_SRGB) texture.                                                   */
+   4. The rows within POLE_FADE of each pole fade to one colour (no pinwheel where every u meets).
+   5. Mip levels are made here, with the map's columns wrapped round on both sides first (lanczos3 in ~linear light down to
+      64 rows, then 2 x 2 linear-light means), so the u = 0/1 seam filters like any other place and the poles never mix;
+      they are handed to the KTX CLI (tools/ktx) as the levels of an sRGB (R8G8B8_SRGB) texture.                          */
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -58,22 +61,27 @@ const GROW = 3;                          // texels: every hole is widened by thi
 const SMUDGE_E = .022;                   // local detail energy (luma 0..1, 6-texel window) under which paint is a smudge
 const SMUDGE_REGION = .028;              // ...looked for in a footprint, where the paint round it (3 m) is crisp, or where it is
 const SMUDGE_REL = .45;                  //    less than this share of the energy round it (the far side is soft all over)
-const SMEAR_C = .62;                     // structure-tensor coherence over which paint is smeared one way: such texels never give detail
-const MIN_SMUDGE = 700;                  // texels: smudged / smeared patches smaller than this are left alone
+const SMEAR_C = .62;                     // structure-tensor coherence over which paint is smeared one way: such texels are poor donors
+const MIN_SMUDGE = 700;                  // texels: smudged patches smaller than this are left alone
 const MAX_SPECK = 2500;                  // texels: orange leaf specks up to this size are taken out anywhere
 const MIN_ISLAND = 600;                  // texels: ground islands smaller than this inside a hole go with it
-const SIG_LF = 10;                       // texels: the low-frequency / detail split of the fill
+const SIG_LF = 18;                       // texels: the low-frequency / detail split of the fill
 const BLOCK = 32;                        // texels: clone blocks (half-overlapping)
 const POLE_CAP = 24;                     // rows at each pole that never give detail (stretched texels)
+const POLE_FADE = 48;                    // rows at each pole that fade to one colour (4.2 degrees, 0.7 m; T itself is unreliable there)
 const LAKE_BAND = [-.22, -.12];          // m inside the rim (negative = on the bank): the old paint fades into the lake paint here
 const BED_SAND = .4;                     // how much of the old painted dirt's colour the bed takes (the rest is the bank's)
 const BED_TINT = [.76, .9, .92];         // multiplies the bed's colour under the water (blue-green)
 const BED_WET = .74;                     // the bank's brightness at the waterline (damp)
-const BED_DEEP = [.075, .118, .118];     // the bed's colour in the middle (sRGB 0..1)
-const BED_RUN = [.05, 1.3];              // m from the shore: the bed darkens to BED_DEEP over this run
+const BED_DEEP = [.09, .135, .135];      // the bed's colour in the middle (sRGB 0..1)
+const BED_RUN = [.2, 1.6];               // m from the shore: the bed darkens to BED_DEEP over this run
 const BED_GRAIN = .2;                    // relative strength of the silt's grain
+/* ETC1S at its highest quality: 1.6 MB. UASTC + RDO + zstd keeps the painted strokes sharper up close but this map is noisy
+   paint (grass strokes everywhere), so it stays near 7.5-8.5 MB even at RDO lambda 3 (measured); --uastc picks it anyway. */
+const KTX_ENCODE = flag('--uastc') ? ['--encode', 'uastc', '--uastc-quality', '2', '--uastc-rdo', '--uastc-rdo-l', '3', '--zstd', '19']
+  : ['--encode', 'basis-lz', '--clevel', '4', '--qlevel', '255'];
 /* places on the lawn (world.js at(x, z): metres east / south of the fire) */
-const HATCH = { x0: 3.80, x1: 5.58, z0: .78, z1: 2.68, yaw: .03 };     // the painted planks and their stone frame (world.js HATCHQ, widened)
+const HATCH = { x0: 3.80, x1: 5.58, z0: .78, z1: 2.68, yaw: .03 };     // the painted planks and their stone frame (world.js HATCHQ 4.09..5.28 x 1.04..2.39, widened)
 const CHAIR = { x: 2.56, z: 1.18, r: .98 };                             // world.js CHAIRQ: the chair's lump in the old model
 
 const L = loadLand();
@@ -331,7 +339,7 @@ for (let k = 0; k < N; k++) if (!hit[k] || (S[k] > DEPTH_TOL && LK[k] < OUT_OF_L
     if (hole[k] || LK[k] >= OUT_OF_LAKE) continue;
     if (foot[k] && (isLeaf(k) || isRock(k))) { hole[k] = 1; continue; }
     if (isLeaf(k)) speck[k] = 1;
-    if (LK[k] > -1.5 && isWater(k)) { hole[k] = 1; continue; }                     // the old water's paint beyond the rim table
+    if (isWater(k)) { hole[k] = 1; continue; }                                      // the old water's paint beyond the rim table, puddles
     if (E[k] < SMUDGE_E && isGreen(k) && (foot[k] || ER[k] > SMUDGE_REGION || E[k] < SMUDGE_REL * ER[k])) smudge[k] = 1;
   }
   const sp = bySize(speck, (n) => n <= MAX_SPECK), su = bySize(smudge, (n) => n >= MIN_SMUDGE);
@@ -482,9 +490,65 @@ log('holes filled');
   }
 }
 log('lake beds painted');
-/* the poles: the last rows fade to their ring's mean, so no pinwheel meets at a pole */
+/* the poles: the last POLE_FADE rows fade to their ring's mean, so no pinwheel meets at a pole (in any mip level) */
 for (const top of [true, false]) {
-  const CAP = 10, ring = top ? CAP : H - 1 - CAP, mean = [0, 1, 2].map((ch) => { let s = 0; for (let i = 0; i < W; i++) s += IMG[ch][ring * W + i]; return s / W; });
-  for (let r = 0; r < CAP; r++) { const j = top ? r : H - 1 - r, t = r / CAP; for (let i = 0; i < W; i++) for (let ch = 0; ch < 3; ch++) IMG[ch][j * W + i] = IMG[ch][j * W + i] * t + mean[ch] * (1 - t); }
+  const ring = top ? POLE_FADE : H - 1 - POLE_FADE, mean = [0, 1, 2].map((ch) => { let s = 0; for (let i = 0; i < W; i++) s += IMG[ch][ring * W + i]; return s / W; });
+  for (let r = 0; r < POLE_FADE; r++) { const j = top ? r : H - 1 - r, t = sm(.15, 1, r / POLE_FADE); for (let i = 0; i < W; i++) for (let ch = 0; ch < 3; ch++) IMG[ch][j * W + i] = IMG[ch][j * W + i] * t + mean[ch] * (1 - t); }
 }
 if (DEBUG) await savePng(IMG, path.join(DEBUG, 'out.png'));
+
+/* ---------- 5. the files ---------- */
+const OUT = {
+  png: path.join(ROOT, 'assets-src/work/ground_albedo.png'),
+  ktx: path.join(ROOT, 'public/models/terrain/ground_albedo.ktx2'),
+  ktx2k: path.join(ROOT, 'public/models/terrain/ground_albedo_2k.ktx2'),
+};
+const base = rgb8(IMG, W, H);
+for (const p of IMG) p.fill(0);                               // (the planes are no longer needed)
+await sharp(base, { raw: { width: W, height: H, channels: 3 } }).png({ compressionLevel: 9 }).toFile(OUT.png);
+log('wrote', path.relative(ROOT, OUT.png));
+/* mip levels: down to 64 texels high each is a lanczos3 resize of the full map in (roughly) linear light, with the map's
+   columns wrapped round on both sides first so the seam at u = 0/1 is filtered like any other place; the smaller ones are
+   2 x 2 means of the level above (in linear light). Rows are never wrapped (the poles are not neighbours). */
+async function level(L) {
+  const w = W >> L, h = Math.max(1, H >> L), pad = Math.min(W, 4 << L);
+  const wrapped = Buffer.alloc((W + 2 * pad) * H * 3);
+  for (let j = 0; j < H; j++) { const row = j * W * 3, o = j * (W + 2 * pad) * 3;
+    base.copy(wrapped, o, row + (W - pad) * 3, row + W * 3); base.copy(wrapped, o + pad * 3, row, row + W * 3); base.copy(wrapped, o + (pad + W) * 3, row, row + pad * 3); }
+  const big = await sharp(wrapped, { raw: { width: W + 2 * pad, height: H, channels: 3 } }).gamma(2.2).resize((W + 2 * pad) >> L, h, { kernel: 'lanczos3', fit: 'fill' }).raw().toBuffer();
+  const out = Buffer.alloc(w * h * 3), bw = (W + 2 * pad) >> L, p0 = pad >> L;
+  for (let j = 0; j < h; j++) big.copy(out, j * w * 3, (j * bw + p0) * 3, (j * bw + p0 + w) * 3);
+  return { w, h, data: out };
+}
+const toLin = new Float32Array(256).map((_, i) => { const c = i / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
+const toSrgb = (x) => Math.round(255 * Math.max(0, Math.min(1, x <= .0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - .055)));
+function half({ w, h, data }) {
+  const w2 = Math.max(1, w >> 1), h2 = Math.max(1, h >> 1), out = Buffer.alloc(w2 * h2 * 3);
+  for (let j = 0; j < h2; j++) for (let i = 0; i < w2; i++) for (let ch = 0; ch < 3; ch++) {
+    let s = 0, n = 0;
+    for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const x = Math.min(w - 1, 2 * i + di), y = Math.min(h - 1, 2 * j + dj); s += toLin[data[(y * w + x) * 3 + ch]]; n++; }
+    out[(j * w2 + i) * 3 + ch] = toSrgb(s / n);
+  }
+  return { w: w2, h: h2, data: out };
+}
+const levels = [{ w: W, h: H, data: base }];
+for (let L = 1; (W >> L) >= 1; L++) levels.push((H >> L) >= 64 ? await level(L) : half(levels[L - 1]));
+log('mip levels', levels.map((l) => l.w + 'x' + l.h).join(' '));
+if (DEBUG) await sharp(levels[1].data, { raw: { width: levels[1].w, height: levels[1].h, channels: 3 } }).png().toFile(path.join(DEBUG, 'level1.png'));
+
+if (!flag('--no-ktx')) {
+  const KTX = path.join(ROOT, 'tools/ktx/bin/ktx'), env = { ...process.env, LD_LIBRARY_PATH: path.join(ROOT, 'tools/ktx/lib') };
+  const tmp = fs.mkdtempSync(path.join((await import('node:os')).tmpdir(), 'groundbake-'));
+  const files = [];
+  for (let L = 0; L < levels.length; L++) { const f = path.join(tmp, `level${L}.png`); await sharp(levels[L].data, { raw: { width: levels[L].w, height: levels[L].h, channels: 3 } }).png({ compressionLevel: 1 }).toFile(f); files.push(f); }
+  const encode = (inputs, out) => {
+    execFileSync(KTX, ['create', '--format', 'R8G8B8_SRGB', '--assign-tf', 'srgb', '--levels', String(inputs.length), ...KTX_ENCODE, '--threads', '3', ...inputs, out], { env, stdio: ['ignore', 'pipe', 'inherit'] });
+    log('wrote', path.relative(ROOT, out), (fs.statSync(out).size / 1048576).toFixed(2), 'MB');
+  };
+  encode(files, OUT.ktx);
+  encode(files.slice(1), OUT.ktx2k);
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+/* ---------- 6. the pictures to judge it by: scripts/bake/qc.mjs (also runs on its own, from the files written above) ---------- */
+if (!flag('--no-qc')) await (await import('./bake/qc.mjs')).renderQC({ map: flag('--no-ktx') ? 'png' : 'ktx2', log });
