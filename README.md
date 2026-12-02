@@ -2686,3 +2686,12 @@ the other videos for the television; the vinyl sleeves' pictures; the cut-off bu
 - **Contact me** stands at the top right of every page (it was top left); the bar keeps room for it on that side, and on a
   phone the menu button sits just left of it.
 - **Fireflies** are blue and fewer: 50 in the game (were 84), 20 over the lab's title (were 34).
+
+## Hundred-and-seventh pass (2026-12-02) — "the music" in the lab's blue, a slight glow, a lower camera
+
+- **"the music"** (behind the gate) is written as the lab's name is: the same blue gradient and thin outline, drawn across and
+  then filled, a 1.7 s run of its own begun as the words come (`musRun` in `main.js`, `.lab__music` in `system.css`).
+- **Underground Lab** has a very slight, wide glow of its own blue round the letters (a soft `text-shadow` on the two words,
+  coming with the fill); "the music" carries the same.
+- **Title camera**: a little further and much lower (`REST` +2.2, 15.4; it was +6.6, 13.2): he is seen from in front, nearly
+  at his own height.

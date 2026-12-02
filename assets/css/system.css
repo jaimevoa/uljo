@@ -3065,3 +3065,19 @@ html.only-journal .jbook{visibility:visible!important}
 .contact-fab{left:auto;right:clamp(.75rem,1.6vw,1.4rem)}
 .topbar{padding-left:clamp(1rem,2.5vw,2rem);padding-right:calc(clamp(.75rem,1.6vw,1.4rem) + 8.4rem)}
 @media (max-width:48em){.topbar{padding-left:clamp(1rem,2.5vw,2rem);padding-right:calc(.75rem + 7rem)}}
+
+/* ============================================================
+   PASS 107 — "the music" written as the lab's name is; a very slight wide glow round the lab's name
+   ============================================================ */
+/* "the music": the lab's blue and its thin outline, drawn across and then filled (main.js sets --draw and --fill) */
+.lab__why-text .lab__music{display:inline-block;white-space:nowrap;padding:.1em .08em .14em;margin:-.1em -.08em -.14em;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(var(--draw,110%) - 8%),transparent calc(var(--draw,110%) + 2%));mask-image:linear-gradient(90deg,#000 calc(var(--draw,110%) - 8%),transparent calc(var(--draw,110%) + 2%));
+  background:
+    radial-gradient(closest-side,color-mix(in srgb,rgba(255,255,255,.85) calc(var(--fill,1) * 100%),transparent),transparent) 0 0/55% 120% no-repeat,
+    radial-gradient(closest-side,color-mix(in srgb,rgba(214,242,255,.6) calc(var(--fill,1) * 100%),transparent),transparent) 100% 100%/45% 110% no-repeat,
+    linear-gradient(to bottom,color-mix(in srgb,#e6f6ff calc(var(--fill,1) * 100%),transparent) 6%,color-mix(in srgb,#9bdcff calc(var(--fill,1) * 100%),transparent) 40%,color-mix(in srgb,#2f8fff calc(var(--fill,1) * 100%),transparent) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:clamp(.8px,.07vw,1.4px) rgba(214,240,255,calc(1 - var(--fill,1) * .9));
+  text-shadow:0 0 .5em rgba(110,180,255,calc(.16 * var(--fill,1))),0 0 1.3em rgba(70,140,255,calc(.12 * var(--fill,1)))}
+/* the lab's name: a very slight, wide glow of its own blue round the letters, coming with the fill */
+.lab.lab--descent .lab__name > span{text-shadow:0 0 .22em rgba(120,190,255,calc(.14 * var(--fill,1))),0 0 .7em rgba(70,140,255,calc(.13 * var(--fill,1)))}

@@ -1614,7 +1614,7 @@ async function start() {
   /* At rest: across the lake, a little above the lawn — the fire, the guitarist before his door, the house
      and its lit windows behind, the water in front. On a narrow screen it turns to keep the fire and the
      guitarist in the middle. */
-  const REST = { pos: V(0, FIRE.y + 6.6, 13.2), fov: 22.5 };      // pass 105: closer, and from higher: the horizon stands higher in the picture (it was +5.0, 14.6, 26.5)      // pass 101: a little closer (it was 31)
+  const REST = { pos: V(0, FIRE.y + 2.2, 15.4), fov: 22.5 };      // pass 107: a little further and much lower: he is seen from in front, nearly at his own height (it was +6.6, 13.2)      // pass 105: closer, and from higher: the horizon stands higher in the picture (it was +5.0, 14.6, 26.5)      // pass 101: a little closer (it was 31)
   const restCam = new THREE.PerspectiveCamera(30, 1.4, .1, 500);
   const REST_AIM = FIRE.clone().lerp(SEAT.clone().multiplyScalar(FIRE.length()), .55);
   let fix = null;                                          // set while walking: how the full screen relates to the hero's frame

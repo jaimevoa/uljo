@@ -1991,6 +1991,21 @@
     var whyFrame = why && why.querySelector('[data-why-frame]'), WHY = { morph0: .28, morph1: .86, words0: .78, words: 1.02 };
         var whyPicImg = whyFrame && why.querySelector('.lab__why-pic img'), whyWords = whyFrame && why.querySelector('.lab__why-words'), whyCap = whyFrame && why.querySelector('.lab__why-pic figcaption');
     if (whyFrame) why.classList.add('is-anim');
+    /* pass 107: "the music" is written as the lab's name is: a thin outline drawn across, then its blue fills it (a run of
+       its own, 1.7 s, begun as the words come; put back when the words are gone again) */
+    var whyMusic = whyFrame && why.querySelector('[data-why-music]'), mus = { on: false, k: 0, raf: 0, t0: 0 };
+    function musPaint() {
+      var k = mus.k, sm = function (t) { return t * t * (3 - 2 * t); };
+      var draw = sm(Math.min(1, k / .55)), fill = sm(Math.max(0, Math.min(1, (k - .45) / .55)));
+      whyMusic.style.setProperty('--draw', (draw * 120 - 10).toFixed(2) + '%');
+      whyMusic.style.setProperty('--fill', fill.toFixed(3));
+    }
+    function musRun(now) {
+      mus.k = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : Math.min(1, (now - mus.t0) / 1700);
+      musPaint();
+      mus.raf = mus.k < 1 && mus.on ? requestAnimationFrame(musRun) : 0;
+    }
+    if (whyMusic) musPaint();
     function whyPhoto(s, wi) {
       var m = ease(ramp(s, T3 + WHY.morph0, T3 + WHY.morph1)), t = ease(ramp(s, T3 + WHY.words0, T3 + WHY.words));
       var k = .94 + .06 * wi, wr = why.getBoundingClientRect(), ir = whyPicImg.getBoundingClientRect();
@@ -2004,6 +2019,10 @@
       whyFrame.style.setProperty('--m', m.toFixed(3));
       whyWords.style.opacity = t.toFixed(3); whyWords.style.transform = 'translate3d(0,' + ((1 - t) * 1.6).toFixed(2) + 'rem,0)';
       whyCap.style.opacity = t.toFixed(3);
+      if (whyMusic) {
+        if (!mus.on && t > .5) { mus.on = true; mus.t0 = performance.now(); if (!mus.raf) mus.raf = requestAnimationFrame(musRun); }
+        else if (mus.on && t < .02) { mus.on = false; mus.k = 0; musPaint(); }
+      }
     }
     var P0 = T4 - .22;
     /* pass 76: the Manic GT takes longer than the others — the car stands a moment, then the scroll itself takes the eye
