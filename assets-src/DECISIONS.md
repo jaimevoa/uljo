@@ -1,0 +1,9 @@
+# Running log of decisions (overnight scene rebuild) — folded into REPORT.md at the end
+
+- **Credits**: the brief allows 3000 credits; the Meshy account holds **412** (checked with the balance endpoint before anything was generated). The manifest lists all 33 assets with a priority; generation goes in priority order and stops when the credits end. Trees and boulders first; small props last.
+- **Meshy docs**: docs.meshy.ai is not reachable from this cloud session (network allow-list: api.meshy.ai + assets.meshy.ai only). Parameter names were taken from Meshy's official GitHub repos (meshy-dev/meshy-mcp-server, meshy-cli, game-asset-pipeline) and from search-engine summaries of the official pricing/changelog pages, then checked against the live API.
+- **Terrain is not from Meshy**: the world is a small walkable planet (Playground game, My Universe); ground heights/shores/trail/collision live in assets/models/planet.bin. The terrain is rebuilt in code from that grid; a generated island could not match it and would break walking.
+- **Paths**: the brief names `public/models/...`; the site is static and served from the repo root, so those files live at `/public/models/...` exactly as named.
+- **Blender**: there is no apt package and blender.org is not on the allow-list, but the official `bpy` 5.3 wheel installs from PyPI and runs headless (checked). Blender is used where it is the stronger tool (splitting the cabin out of the fused mesh, cleaning its cut edges); the per-asset clean/decimate/LOD/compress steps run in Node (gltf-transform + meshoptimizer, scripts/process_asset.mjs), see the pipeline notes.
+- **reference/current_scene.png** did not exist in the repo: it is the title screen captured from `main` (same as reference/before_desktop.png).
+- **Raw Meshy files** (assets-src/raw/**.glb, textures) are git-ignored (size); task ids, prompts and thumbnails' ids are kept so they can be fetched again.
