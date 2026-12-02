@@ -10,7 +10,7 @@ export const LIFE = {
   ripple: { speed: 1.25, life: 3.4, gap: .42 },             // rings from the pointer: metres/second, seconds, metres moved between two rings
   cursor: { radius: 1.15, hold: 1.4 },                      // grass leans away within this many metres; seconds the push lasts after the pointer stops
   pollen: 44, chimney: 14, dippers: 2,                      // counts: glowing motes, smoke puffs, fireflies that touch the pond
-  moon: { dir: [.19, -.02, -.98], size: 4.0, glow: .5 },     // where it stands in the title picture (a thin crescent by the last of the sunset)
+  moon: { dir: [.105, .012, -.994], size: 4.0, glow: .5 },     // where it stands in the title picture (a thin crescent by the last of the sunset)
   intro: { seconds: 3.6, back: 5.2, up: .9 },                // the camera glides in from this far behind and above while the picture comes out of the dark
   breathe: { pos: .03, rot: .0014, period: 11 },             // the idle drift of the camera
   tilt: { yaw: .016, pitch: .010 },                          // how much the camera turns toward the pointer (radians at the edge of the screen)

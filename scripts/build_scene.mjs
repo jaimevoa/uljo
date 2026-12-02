@@ -102,7 +102,7 @@ for (const lake of L.lakes) {
   }
 }
 const STEP = L.at(.95, 3.15);                                        // the stepping stone, in the camp's pond where the title camera sees it
-put('stone_pond_A', STEP, { width: .7, sink: .88, r: .4, jitter: 0, yaw: 1.1 });      // its top just clears the water
+put('stone_pond_A', STEP, { width: .74, sink: .7, r: .4, jitter: 0, yaw: 1.1 });      // its top just clears the water
 
 /* ---------------- bushes, ferns, flowers, mushrooms ---------------- */
 const treeSpots = placed.filter((p) => p.id.startsWith('tree_'));
@@ -154,5 +154,7 @@ const out = { version: 1, generator: 'scripts/build_scene.mjs', seed: SEED, form
   anchors: { stepping_stone: STEP.map((v) => +v.toFixed(5)), log_seat: SEAT_LOG.map((v) => +v.toFixed(5)), stump: STUMP.map((v) => +v.toFixed(5)), fallen_log: LOG.map((v) => +v.toFixed(5)), pond_stones: stones.slice(0, 40).map((d) => d.map((v) => +v.toFixed(4))) },
   assets, instances: inst };
 fs.writeFileSync(path.join(ROOT, 'public/models/scene.json'), JSON.stringify(out));
+/* the cabin's placement travels with the models (the scene reads public/models/hero/cabin.json) */
+{ const src = path.join(ROOT, 'assets-src/cabin_placement.json'); if (fs.existsSync(src)) fs.writeFileSync(path.join(ROOT, 'public/models/hero/cabin.json'), JSON.stringify(JSON.parse(fs.readFileSync(src, 'utf8')))); }
 let total = 0, tris0 = 0; for (const [id, a] of Object.entries(inst)) { total += a.length; tris0 += a.length * stats[id].triangles[0]; console.log(' ', id.padEnd(22), String(a.length).padStart(3), 'instances'); }
 console.log(total, 'instances of', Object.keys(inst).length, 'assets;', tris0.toLocaleString(), 'triangles if everything were LOD0;', (fs.statSync(path.join(ROOT, 'public/models/scene.json')).size / 1024).toFixed(1), 'KB');

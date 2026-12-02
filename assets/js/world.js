@@ -37,7 +37,13 @@ if (hero && canvas) {
 }
 
 /* no WebGL2, no model: the campfire clip plays, as before */
+/* scene-rebuild: while the scene's models arrive, a quiet line says so (it fills as they come) */
+const loadEl = hero ? hero.appendChild(Object.assign(document.createElement('div'), { className: 'hero-load', innerHTML: '<span>Lighting the fire</span><i><b></b></i>' })) : null;
+if (loadEl) loadEl.setAttribute('aria-hidden', 'true');
+const loadSet = (k) => { if (loadEl) loadEl.style.setProperty('--k', Math.max(0, Math.min(1, k)).toFixed(3)); };
+const loadDone = () => { if (loadEl && !loadEl.classList.contains('is-done')) { loadEl.classList.add('is-done'); setTimeout(() => loadEl.remove(), 900); } };
 function fallback() {
+  loadDone();
   if (hero) hero.classList.add('no-world');                // only now may the painted picture be seen (pass 75: it used to flash while the planet loaded)
   const v = document.querySelector('[data-hero-clip]');
   if (!v) return;
@@ -88,7 +94,7 @@ async function start() {
   /* pass 80: while the logo writes itself, nothing heavy happens here: the files are fetched (that is off the page's thread),
      but nothing is parsed, built or compiled until the intro is over (it froze half-way, at 0.9 s) */
   if (document.querySelector('[data-intro]') && !calm) {
-    ['../models/world.bin?v=10', '../models/props.glb?v=4', '../models/character-hq.glb?v=1', lite ? '../models/planet.glb?v=8' : '../models/planet-hq.glb?v=3', '../models/planet.bin?v=8', '../models/chair.glb?v=1']
+    ['../models/world.bin?v=10', '../models/props.glb?v=4', '../models/character-hq.glb?v=1', '../../public/models/terrain/terrain.glb', '../../public/models/scene.json', '../../public/models/hero/cabin.glb', '../models/planet.bin?v=8', '../models/chair.glb?v=1']      // scene-rebuild: the new ground and cabin instead of the old fused planet
       .forEach((f) => fetch(new URL(f, import.meta.url)).catch(() => {}));
     await new Promise((ok) => setTimeout(ok, 1150));      // pass 84: once the star has landed (1.05 s): the rest of the intro runs on the compositor, so the build cannot freeze it, and the menu then appears with the world ready
   }
@@ -376,7 +382,7 @@ async function start() {
   /* scene-rebuild: the planet is no longer one fused model. The ground is a mesh built from the land data, the cabin is
      its own model (split out of the old one), and every tree, rock, bush, fern, flower and mushroom is its own model,
      instanced where public/models/scene.json says. See assets/js/scene/kit.js and REPORT.md. */
-  const kit = await buildKit({ renderer, scene, ground, lakeAt, R, lite, time: uTime, focus: CAMP });
+  const kit = await buildKit({ renderer, scene, ground, lakeAt, R, lite, time: uTime, focus: CAMP, onProgress: (k) => loadSet(.15 + .8 * k) });
   kit.parts.forEach((m) => planetParts.push(m));
   cutMat = kit.terrain.material;                           // (the old model's painted door, hatch and chair were cut out of it; the new ground has none)
   window.__kit = kit;
@@ -1594,7 +1600,7 @@ async function start() {
       gl_FragColor = vec4(c / 12., 1.); }`, { tex: { value: null }, texel: { value: new THREE.Vector2() } }, { blending: THREE.AdditiveBlending, transparent: true });
   /* pass 97: in the game, a PlayStation 2 look: the picture drawn at about 448 lines (blocky, no smoothing), its colours
      cut to the PS2's 15 bits with an ordered dither, every other line a little darker (the interlace), a touch more colour */
-  const film = pass(`varying vec2 vUv; uniform sampler2D tScene, tBloom; uniform float bloom, exposure, time, dim, ps2; uniform vec2 psRes;
+  const film = pass(`varying vec2 vUv; uniform sampler2D tScene, tBloom; uniform float bloom, exposure, time, dim, ps2, grade; uniform vec2 psRes;
     float bayer4(vec2 p){ p = mod(floor(p), 4.); float x = p.x, y = p.y;
       return (mod(x, 2.) * 2. + mod(y, 2.) * 3. - 4. * mod(x, 2.) * mod(y, 2.)) * 4. + (step(2., x) * 2. + step(2., y) * 3. - 4. * step(2., x) * step(2., y)); }
     vec3 fit(vec3 v){ vec3 a = v * (v + .0245786) - .000090537; vec3 b = v * (.983729 * v + .4329510) + .238081; return a / b; }
@@ -1606,6 +1612,7 @@ async function start() {
       vec2 q = vUv - .5; c *= (1. - dot(q, q) * .62) * exposure;
       c = clamp((c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14), 0., 1.);     // a film curve: deep shadows, a long warm shoulder
       float l_ = dot(c, vec3(.2126, .7152, .0722)); c = clamp(mix(vec3(l_), c, 1.1), 0., 1.);
+      c = clamp(c * mix(vec3(1.), vec3(.93, 1.02, 1.07), (1. - smoothstep(.0, .32, l_)) * grade) * mix(vec3(1.), vec3(1.05, 1.0, .93), smoothstep(.42, 1., l_) * grade), 0., 1.);      // scene-rebuild: a light grade — the shadows a little teal, the lights a little warm
       c = mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c));
       if (ps2 > .001) {
         float l2 = dot(c, vec3(.2126, .7152, .0722)); vec3 p = clamp(mix(vec3(l2), c, 1.12), 0., 1.);
@@ -1615,7 +1622,7 @@ async function start() {
       }
       c += (hash(gl_FragCoord.xy + fract(time) * 61.) - .5) * (1.8 / 255.);
       gl_FragColor = vec4(c * dim, 1.); }`,
-    { tScene: { value: rtScene.texture }, tBloom: { value: rtB[0].texture }, bloom: { value: .085 }, exposure: { value: 1.18 }, time: uTime, dim: { value: 1 }, ps2: { value: 0 }, psRes: { value: new THREE.Vector2(640, 448) } });
+    { tScene: { value: rtScene.texture }, tBloom: { value: rtB[0].texture }, bloom: { value: .085 }, exposure: { value: 1.18 }, time: uTime, dim: { value: 1 }, ps2: { value: 0 }, grade: { value: .7 }, psRes: { value: new THREE.Vector2(640, 448) } });
   renderer.autoClear = false;
   function blit(mat, target) { fsMesh.material = mat; renderer.setRenderTarget(target); renderer.render(fsScene, fsCam); }
   function develop() {
@@ -2095,8 +2102,7 @@ async function start() {
   function prefetchAbout() {
     if (prefetched) return; prefetched = true;
     const im = new Image(); im.src = new URL('../img/about-face.webp', import.meta.url).href;
-    ['../../about.html', './about-world.js?v=25', './den.js?v=17', './about.js?v=18', '../models/character-hq.glb?v=1', '../models/journal.glb?v=1', '../models/tv.glb?v=1',
-     (window.matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700 ? '../models/planet.glb?v=8' : '../models/planet-hq.glb?v=3')].forEach((u) => {
+    ['../../about.html', './about-world.js?v=25', './den.js?v=17', './about.js?v=18', '../models/character-hq.glb?v=1', '../models/journal.glb?v=1', '../models/tv.glb?v=1'].forEach((u) => {      // scene-rebuild: the old planet is no longer fetched from the home page (My Universe loads it itself)
       const l = document.createElement('link'); l.rel = 'prefetch'; l.href = new URL(u, import.meta.url).href; document.head.appendChild(l);
     });
   }
@@ -2785,7 +2791,11 @@ async function start() {
     key.shadow.autoUpdate = false; key.shadow.needsUpdate = frameNo < 4 || frameNo % (walking ? 2 : 3) === 0;      // the planet does not move: the sun's shadows are redrawn every other frame
     const nearFire = player.n.y > .55;
     fireLight.shadow.autoUpdate = false;
-    fireLight.shadow.needsUpdate = frameNo < 4 || (nearFire && frameNo % (walking ? 2 : 4) === 0) || (!nearFire && wasNear);
+    fireLight.shadow.needsUpdate = frameNo < 4 || (nearFire && frameNo % (walking ? 2 : 4) === 1) || (!nearFire && wasNear);
+    /* scene-rebuild: the fire's shadows are drawn six times over (a cube). The instanced trees and rocks stay out of them:
+       they take the low sun's shadows only, which are drawn on other frames. */
+    if (fireLight.shadow.needsUpdate && key.shadow.needsUpdate && frameNo >= 4) key.shadow.needsUpdate = false;
+    kit.cast(!fireLight.shadow.needsUpdate);
     wasNear = nearFire;
     kit.focus(mode === 'walk' ? player.n : CAMP, (lite ? 1 : 0) + (gov.level >= 2 ? 1 : 0));      // scene-rebuild: which level of detail each model is drawn at
     kit.U.lift.value = KIT.lift * landU.uGlow.value;
@@ -2834,7 +2844,7 @@ async function start() {
     Q.after();                                               // (a photograph taken with his phone is this very picture)
     eviFace(t);
     perf.ms += (performance.now() - t0 - perf.ms) * .05; perf.n++;
-    if (!ready) { ready = true; hero.classList.add('has-world'); if (wantPlay) { wantPlay = false; setTimeout(() => { if (mode === 'rest') { window.scrollTo({ top: 0, behavior: 'instant' }); enter(); } }, 60); } }
+    if (!ready) { ready = true; loadSet(1); loadDone(); hero.classList.add('has-world'); if (wantPlay) { wantPlay = false; setTimeout(() => { if (mode === 'rest') { window.scrollTo({ top: 0, behavior: 'instant' }); enter(); } }, 60); } }
     loop();
   }
   function loop() { if (!raf && (visible || mode === 'walk') && !document.hidden) raf = requestAnimationFrame(frame); }

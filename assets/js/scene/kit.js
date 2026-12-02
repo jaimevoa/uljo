@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { makeLoader, MODELS } from './loaders.js';
 
 export const KIT = {
-  lodNear: 10.5, lodMid: 17,          // metres from the focus (the camp, or the walker): LOD0 inside, LOD1, then LOD2
+  lodNear: 8.5, lodMid: 15,          // metres from the focus (the camp, or the walker): LOD0 inside, LOD1, then LOD2
   smallLod: .34,                      // instances smaller than this (metres) always use the lightest level
   plantFar: 21,                       // plants further than this from the focus are not drawn (they are behind the planet)
   sway: { tree: .014, plant: .02 },   // wind: how far a tip moves, as a share of the asset's height
@@ -106,11 +106,12 @@ function patchProp(mat, U, { kind, glow = 0, height = 1, sway = 0 }) {
   mat.customProgramCacheKey = () => 'prop:' + kind + ':' + (sway > 0);
 }
 
-export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = false, time, glow, focus }) {
+export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = false, time, glow, focus, onProgress }) {
   const loader = makeLoader(renderer);
   const U = { time, lift: { value: KIT.lift }, pulse: { value: 1 }, fire: { value: new THREE.Vector4(0, R, 0, 0) }, water: { value: 1 }, noise: { value: noiseTexture() } };
   const kit = { U, parts: [], obstacles: [], sets: [], cabin: null, terrain: null, anchors: {}, info: {} };
-  const model = (rel) => loader.loadAsync(MODELS + rel);
+  let got = 0, all = 3; const tick = (x) => { got++; if (onProgress) onProgress(got / all); return x; };
+  const model = (rel) => loader.loadAsync(MODELS + rel).then(tick);
   const json = (rel) => fetch(MODELS + rel).then((r) => { if (!r.ok) throw new Error(rel + ' ' + r.status); return r.json(); });
 
   /* the ground */
@@ -145,7 +146,8 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
   }
 
   /* the props */
-  const ids = Object.keys(plan.instances), files = await Promise.all(ids.map((id) => model(plan.assets[id].file).catch((e) => { console.warn('prop', id, e); return null; })));
+  const ids = Object.keys(plan.instances); all += ids.length;
+  const files = await Promise.all(ids.map((id) => model(plan.assets[id].file).catch((e) => { console.warn('prop', id, e); return null; })));
   const o3 = new THREE.Object3D(), up = V(0, 1, 0), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), col = new THREE.Color();
   const contact = [];
   ids.forEach((id, n) => {
@@ -163,7 +165,7 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
     const meshes = geos.map((g, k) => {
       if (k > 0 && g === geos[k - 1]) return null;
       const im = new THREE.InstancedMesh(g, mat, list.length); im.count = 0; im.frustumCulled = false; im.name = id + ':LOD' + k;
-      im.castShadow = cast && k < 2; im.receiveShadow = true; im.matrixAutoUpdate = false; scene.add(im); return im;
+      im.castShadow = cast && k < 1; im.userData.cast = im.castShadow; im.receiveShadow = true; im.matrixAutoUpdate = false; scene.add(im); return im;
     });
     const items = list.map(([dx, dy, dz, yaw, s, sink]) => {
       const dir = V(dx, dy, dz).normalize(), r = ground(dir) - sink;
@@ -209,6 +211,8 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
     kit.info = { instances: shown, triangles: Math.round(tris), terrain: kit.terrain.geometry.index.count / 3 };
     return true;
   };
+  /* the instanced models cast shadows only when asked (world.js keeps them out of the fire's six-sided shadow pass) */
+  kit.cast = (on) => { if (kit.casting === on) return; kit.casting = on; for (const set of kit.sets) for (const im of set.meshes) if (im && im.userData.cast) im.castShadow = on; };
   kit.focus(focus || V(0, 1, 0), lite ? 1 : 0, true);
   return kit;
 }

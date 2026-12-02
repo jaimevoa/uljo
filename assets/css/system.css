@@ -3107,3 +3107,13 @@ html.only-journal .jbook{visibility:visible!important}
 @keyframes flyX{from{transform:translate3d(calc(var(--dx) * -1),0,0)}to{transform:translate3d(var(--dx),0,0)}}
 @keyframes flyY{from{transform:translate3d(0,calc(var(--dy) * -1),0)}to{transform:translate3d(0,var(--dy),0)}}
 @keyframes flyGlow{from{opacity:.3}to{opacity:1}}
+
+/* ============================================================
+   SCENE REBUILD — the loading line over the hero while the scene's models arrive
+   ============================================================ */
+.hero-load{position:absolute;left:50%;bottom:clamp(4.2rem,9vh,6rem);transform:translateX(-50%);z-index:6;display:grid;justify-items:center;gap:.6rem;pointer-events:none;
+  font:500 .7rem/1 var(--font-body,inherit);letter-spacing:.22em;text-transform:uppercase;color:rgba(255,226,190,.72);opacity:1;transition:opacity .7s ease}
+.hero-load i{display:block;width:8.5rem;height:2px;border-radius:2px;background:rgba(255,226,190,.16);overflow:hidden}
+.hero-load b{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(var(--k,0));background:linear-gradient(90deg,#ff9a4a,#ffd9a0);transition:transform .35s ease}
+.hero-load.is-done{opacity:0}
+.hero.no-world .hero-load{display:none}
