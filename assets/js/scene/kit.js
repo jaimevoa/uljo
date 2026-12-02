@@ -7,7 +7,7 @@
 
    SETTINGS at the top are the ones worth tweaking.                                                                      */
 import * as THREE from 'three';
-import { makeLoader, MODELS } from './loaders.js';
+import { makeLoader, MODELS, loadTexture } from './loaders.js';
 
 export const KIT = {
   lodNear: 6, lodMid: 13,            // metres from the focus (the camp, or the walker): LOD0 inside, LOD1, then LOD2
@@ -51,10 +51,15 @@ function noiseTexture(size = 128) {
 function terrainMaterial(U) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .96, metalness: 0 });
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uNoise: U.noise, uTime: U.time, uLift: U.lift, uFire: U.fire, uWater: U.water });
+    Object.assign(sh.uniforms, { uNoise: U.noise, uTime: U.time, uLift: U.lift, uFire: U.fire, uWater: U.water, uGround: U.ground, uHasGround: U.hasGround });
     sh.vertexShader = 'attribute vec4 aSplat; attribute vec2 aShore; varying vec4 vSplat; varying vec2 vShore; varying vec3 vWp;\n' + sh.vertexShader
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vSplat = aSplat; vShore = aShore; vWp = (modelMatrix * vec4(transformed, 1.)).xyz;');
-    sh.fragmentShader = `varying vec4 vSplat; varying vec2 vShore; varying vec3 vWp; uniform sampler2D uNoise; uniform float uTime, uLift, uWater; uniform vec4 uFire;
+    sh.fragmentShader = `varying vec4 vSplat; varying vec2 vShore; varying vec3 vWp; uniform sampler2D uNoise, uGround; uniform float uTime, uLift, uWater, uHasGround; uniform vec4 uFire;
+      /* scene-rebuild pass 2: the old ground's own paint, baked into one map (scripts/bake_ground.mjs): u round the planet, v from +X to -X — the land grid's mapping, so the camp sits on its equator. Sampled with continuous derivatives across the u seam. */
+      vec4 groundPaint(vec3 d) { float u = (atan(d.z, d.y) + 3.14159265) / 6.2831853, v = acos(clamp(d.x, -1., 1.)) / 3.14159265; float u2 = fract(u + .5) - .5;
+        vec2 dx = vec2(dFdx(u), dFdx(v)), dy = vec2(dFdy(u), dFdy(v)), dx2 = vec2(dFdx(u2), dFdx(v)), dy2 = vec2(dFdy(u2), dFdy(v));
+        if (dot(dx2, dx2) + dot(dy2, dy2) < dot(dx, dx) + dot(dy, dy)) { dx = dx2; dy = dy2; }
+        return textureGrad(uGround, vec2(u, v), dx, dy); }
       vec4 triN(vec3 p) { vec3 n = abs(normalize(vWp)); n *= n; n /= (n.x + n.y + n.z); return texture2D(uNoise, p.yz) * n.x + texture2D(uNoise, p.zx) * n.y + texture2D(uNoise, p.xy) * n.z; }
       float caust(vec2 p, float t) { vec2 q = p; float c = 0.; for (int i = 0; i < 3; i++) { float f = float(i) + 1.; q = p * (1.3 + .5 * f) + vec2(cos(t * .6 + q.y * 1.7 + f), sin(t * .5 + q.x * 1.9 - f)) * .55; c += 1. / (.35 + 14. * abs(sin(q.x * 3.1) * sin(q.y * 3.1))); } return c / 3.; }
       vec4 tA, tB; float tWet, tBed;\n` + sh.fragmentShader
@@ -79,9 +84,14 @@ function terrainMaterial(U) {
         float ca = caust(vWp.xz * 1.6, uTime) * smoothstep(.02, .18, depth) * (1. - smoothstep(.25, .75, depth));
         bedC += vec3(.25, .62, .7) * ca * .26 * uWater;
         c = mix(c, bedC, tBed);
+        if (uHasGround > .5) {                                                  // the painted ground; the lake bed and its light patterns stay as above
+          vec3 gp = groundPaint(normalize(vWp)).rgb;
+          c = mix(gp, c, tBed * .55);
+          c += vec3(.25, .62, .7) * ca * .2 * uWater * tBed;
+        }
         diffuseColor.rgb *= c;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { vec3 bump = (vec3(tB.r, tB.g, tB.b) - .5) * (.55 * vSplat.b + .3 * vSplat.r) * (1. - tBed); normal = normalize(normal + bump); }`)
+        { vec3 bump = (vec3(tB.r, tB.g, tB.b) - .5) * (.55 * vSplat.b + .3 * vSplat.r) * (1. - tBed) * (1. - .7 * uHasGround); normal = normalize(normal + bump); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += diffuseColor.rgb * uLift;`);
   };
@@ -110,14 +120,19 @@ function patchProp(mat, U, { kind, glow = 0, height = 1, sway = 0 }) {
 
 export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = false, time, glow, focus, onProgress }) {
   const loader = makeLoader(renderer);
-  const U = { time, lift: { value: KIT.lift }, pulse: { value: 1 }, fire: { value: new THREE.Vector4(0, R, 0, 0) }, water: { value: 1 }, noise: { value: noiseTexture() } };
+  const U = { time, lift: { value: KIT.lift }, pulse: { value: 1 }, fire: { value: new THREE.Vector4(0, R, 0, 0) }, water: { value: 1 }, noise: { value: noiseTexture() }, ground: { value: null }, hasGround: { value: 0 } };
   const kit = { U, parts: [], obstacles: [], sets: [], lib: {}, cabin: null, terrain: null, anchors: {}, info: {} };
   let got = 0, all = 3; const tick = (x) => { got++; if (onProgress) onProgress(got / all); return x; };
   const model = (rel) => loader.loadAsync(MODELS + rel).then(tick);
   const json = (rel) => fetch(MODELS + rel).then((r) => { if (!r.ok) throw new Error(rel + ' ' + r.status); return r.json(); });
 
   /* the ground */
-  const [terrainFile, plan, cabinInfo] = await Promise.all([model('terrain/terrain.glb'), json('scene.json'), json('hero/cabin.json').catch(() => null)]);
+  const [terrainFile, plan, cabinInfo, groundTex] = await Promise.all([model('terrain/terrain.glb'), json('scene.json'), json('hero/cabin.json').catch(() => null),
+    loadTexture(renderer, lite ? 'terrain/ground_albedo_2k.ktx2' : 'terrain/ground_albedo.ktx2').catch(() => null)]);
+  if (groundTex) {
+    groundTex.colorSpace = THREE.SRGBColorSpace; groundTex.wrapS = THREE.RepeatWrapping; groundTex.wrapT = THREE.ClampToEdgeWrapping;
+    groundTex.anisotropy = lite ? 4 : 8; groundTex.needsUpdate = true; U.ground.value = groundTex; U.hasGround.value = 1;
+  } else U.ground.value = U.noise.value;
   {
     let pick = null; terrainFile.scene.traverse((o) => { if (o.isMesh && (!pick || o.name === (lite ? 'LOD1' : 'LOD0'))) pick = o; });
     const g = pick.geometry;
@@ -145,6 +160,23 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
       });
       scene.add(cab); kit.cabin = cab; kit.cabinInfo = cabinInfo;
     } catch (e) { console.warn('cabin', e); }
+  }
+
+  /* scene-rebuild pass 2: the camp's OLD firs, lifted out of the old model with their painted texture, standing exactly
+     where they stood (world coordinates; scripts/extract_old_firs.py). Lit the way the old model was. */
+  const [oldFile, oldInfo] = await Promise.all([model('trees/old_firs_camp.glb').catch(() => null), json('trees/old_firs.json').catch(() => null)]);
+  if (oldFile) {
+    oldFile.scene.updateMatrixWorld(true);
+    oldFile.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = true; o.receiveShadow = true; o.geometry.computeBoundingSphere();
+      const mt = o.material; mt.metalness = 0; mt.roughness = .9; mt.envMapIntensity = .5; if (mt.normalScale) mt.normalScale.set(.45, .45); if (mt.map) mt.map.anisotropy = lite ? 4 : 8;
+      if (!mt.userData.lit) { mt.userData.lit = true; mt.onBeforeCompile = (sh) => { sh.uniforms.uLift = U.lift; sh.fragmentShader = 'uniform float uLift;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uLift;'); }; }
+      kit.parts.push(o);
+    });
+    scene.add(oldFile.scene); kit.oldFirs = oldFile.scene;
+    const list = oldInfo && (oldInfo.camp || oldInfo.trees) || [];
+    list.forEach((t) => { if (t.dir) kit.obstacles.push({ dir: V(t.dir[0], t.dir[1], t.dir[2]).normalize(), rad: Math.max(.18, (t.trunk_radius_m || .2) * 1.3) }); });
   }
 
   /* the props */

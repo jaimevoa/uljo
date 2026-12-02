@@ -3126,6 +3126,7 @@ html.only-journal .jbook{visibility:visible!important}
 .lab__halo{position:absolute;z-index:0;margin:0;pointer-events:none;color:#fff;-webkit-text-stroke:0 transparent;background:none;
   filter:blur(.1em);opacity:0;will-change:opacity;white-space:nowrap}
 .lab__halo > span{display:block;-webkit-text-stroke:0 transparent;background:none;color:inherit}
+html .lab__halo,html .lab__halo *{font-family:var(--hf,inherit)!important;letter-spacing:var(--hl,normal)!important;font-weight:var(--hw,inherit)!important}
 .lab__halo > span + span{margin-left:calc(2 * var(--lab-dx,0px))}
 .lab__halo .lab__gb{display:none}
 .lab__title.is-thru .lab__halo{display:none}

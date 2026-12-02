@@ -2083,6 +2083,8 @@
       ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight', 'textAlign', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'textTransform'].forEach(function (k) { halo.style[k] = cs[k]; });
       halo.style.left = nameEl.offsetLeft + 'px'; halo.style.top = nameEl.offsetTop + 'px'; halo.style.width = nameEl.offsetWidth + 'px'; halo.style.height = nameEl.offsetHeight + 'px';
       halo.style.setProperty('--lab-dx', nameEl.style.getPropertyValue('--lab-dx') || '0px');
+      var sp = nameEl.querySelector('span'), cs2 = sp ? getComputedStyle(sp) : cs;      // (the name's letters take their face from a rule on its children: copy theirs)
+      halo.style.setProperty('--hf', cs2.fontFamily); halo.style.setProperty('--hl', cs2.letterSpacing); halo.style.setProperty('--hw', cs2.fontWeight);
     }
     var fliesEl = null;
     (function () {

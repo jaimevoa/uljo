@@ -18,3 +18,5 @@ export function makeLoader(renderer) {
 /* model(path) resolves a path under /public/models/ from wherever the page is */
 export const MODELS = new URL('../../../public/models/', import.meta.url).href;
 export function loadModel(renderer, rel) { return makeLoader(renderer).loadAsync(MODELS + rel); }
+/* a KTX2 texture on its own (the terrain's painted ground) */
+export function loadTexture(renderer, rel) { makeLoader(renderer); return shared.ktx2.loadAsync(MODELS + rel); }

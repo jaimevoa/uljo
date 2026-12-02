@@ -539,7 +539,7 @@ async function encodeTextures(doc, cfg, log, notes) {
         const png = path.join(tmp, `t${k}.png`), dst = path.join(tmp, `t${k}.ktx2`);
         await raw.png({ compressionLevel: 1 }).toFile(png);
         const args = ['create', '--format', `R8G8B8${alpha ? 'A8' : ''}_${srgb ? 'SRGB' : 'UNORM'}`, '--assign-tf', srgb ? 'srgb' : 'linear', '--assign-primaries', srgb ? 'bt709' : 'none', '--generate-mipmap'];
-        if (isNormal) {
+        if (isNormal || (cfg.colorUastc && slots.some((sl) => /baseColor|emissive/i.test(sl)))) {      // (--color-uastc / manifest color_codec "uastc": the colour keeps its painted detail, at about 3x the bytes)
           // glTF normal maps are 3-channel XYZ: ktx's own --normal-mode would store X in RGB and Y in alpha, which no glTF viewer reads
           codec = 'uastc';
           args.push('--encode', 'uastc', '--uastc-quality', cfg.fast ? '2' : '3', '--uastc-rdo', '--uastc-rdo-l', '0.75', '--uastc-rdo-d', '32768', '--zstd', cfg.fast ? '12' : '20');
@@ -779,6 +779,7 @@ function config(o, entry) {
     scaleAxis: o['scale-axis'] || entry?.scale_axis || 'height',
     lods: o['no-lods'] ? false : o.lods ? true : typeof entry?.lods === 'boolean' ? entry.lods : entry ? lodsByDefault(id) : false,
     keepParts: !!(o['keep-parts'] || entry?.keep_parts),
+    colorUastc: !!(o['color-uastc'] || entry?.color_codec === 'uastc'),
     compressOnly: !!o['compress-only'], quantPos: !!o['quantize-position'], keepMetal: !!o['keep-metal'], fast: !!o.fast, quiet: !!o.quiet,
     statsFile: o.stats ? path.resolve(o.stats) : entry ? STATS : null,
   };

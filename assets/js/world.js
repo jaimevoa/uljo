@@ -736,7 +736,7 @@ async function start() {
       const s = rr(.2, .34) * (top ? 1 : 1.3); d.scale.set(s * 1.45, s * rr(.75, 1.2), s * 1.45);
       d.updateMatrix();
       const k = rnd(), dry = rnd() < .12 ? .5 : 0;
-      c.setRGB(.17 + .1 * k + .16 * dry, .42 + .16 * k + .04 * dry, .12 + .06 * k);      // scene-rebuild pass 2: a deeper, more natural green (it was a bright lime)
+      c.setRGB(.11 + .07 * k + .14 * dry, .43 + .15 * k + .03 * dry, .15 + .07 * k);      // scene-rebuild pass 2: a deeper, more natural green (it was a bright lime)
       let best = centres[0], bd = -2;
       centres.forEach((ch) => { const q = ch.c.dot(dir); if (q > bd) { bd = q; best = ch; } });
       best.m.push(d.matrix.clone()); best.col.push(c.clone()); best.a = Math.max(best.a, Math.acos(Math.min(1, bd)));
@@ -805,7 +805,7 @@ async function start() {
       const s = rr(.2, .36); d.scale.set(s, s * rr(.8, 1.25), s);
       d.updateMatrix();
       const k = rnd(), dry = rnd() < .1 ? 1 : 0;
-      const hue = rnd(); c.setRGB(.08 + .07 * k + .08 * dry + .03 * hue, .22 + .13 * k + .03 * dry, .055 + .05 * k + .03 * (1 - hue));      // scene-rebuild pass 2: deeper greens, some olive, some blue-green
+      const hue = rnd(); c.setRGB(.05 + .05 * k + .07 * dry + .025 * hue, .21 + .12 * k + .03 * dry, .07 + .05 * k + .035 * (1 - hue));      // scene-rebuild pass 2: deeper greens, some olive, some blue-green
       let best = centres[0], bd = -2;
       centres.forEach((ch) => { const q = ch.c.dot(dir); if (q > bd) { bd = q; best = ch; } });
       best.m.push(d.matrix.clone()); best.col.push(c.clone()); best.a = Math.max(best.a, Math.acos(Math.min(1, bd)));

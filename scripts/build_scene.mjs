@@ -12,12 +12,35 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadLand, ROOT, arc, norm } from './lib/land.mjs';
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { getBounds } from '@gltf-transform/functions';
+import { MeshoptDecoder } from 'meshoptimizer';
 
 const SEED = 20261202, FLOWERS = 46, MUSHROOMS = 12, POND_STONE_GAP = 1.5;
 const L = loadLand(), { R } = L;
 const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets-src/scene_layout.json'), 'utf8'));
 const stats = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'assets-src/qc/stats.json'), 'utf8')).map((s) => [s.id, s]));
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets-src/manifest.json'), 'utf8'));
+/* scene-rebuild pass 2: the OLD firs are back (the owner liked them; the generated trees looked plastic). They were lifted
+   out of the old model by scripts/extract_old_firs.py: the camp's own trees stand where they stood (old_firs_camp.glb,
+   placed as is by kit.js), and three of them (old_fir_A/B/C) are planted at the yard and forest spots. Their sizes are
+   read from the files themselves. */
+const OLD = (() => {
+  const j = path.join(ROOT, 'assets-src/old_firs.json'); if (!fs.existsSync(j)) return null;
+  const info = JSON.parse(fs.readFileSync(j, 'utf8')), ids = ['old_fir_A', 'old_fir_B', 'old_fir_C'].filter((id) => fs.existsSync(path.join(ROOT, 'public/models/trees', id + '.glb')));
+  return ids.length ? { info, ids, camp: fs.existsSync(path.join(ROOT, 'public/models/trees/old_firs_camp.glb')) } : null;
+})();
+if (OLD) {
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+  await MeshoptDecoder.ready;
+  for (const id of OLD.ids) {
+    const doc = await io.read(path.join(ROOT, 'public/models/trees', id + '.glb')); let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; const tris = [];
+    for (const node of doc.getRoot().listNodes()) { const m = node.getMesh(); if (!m) continue; let t = 0; for (const pr of m.listPrimitives()) { const b = getBounds(node); const a = pr.getAttribute('POSITION'); t += (pr.getIndices() ? pr.getIndices().getCount() : a.getCount()) / 3; if (/LOD0/.test(node.getName()) || !/LOD/.test(node.getName())) { mn = mn.map((v, i) => Math.min(v, b.min[i])); mx = mx.map((v, i) => Math.max(v, b.max[i])); } } tris[+(/LOD(\d)/.exec(node.getName()) || [0, 0])[1]] = t; }
+    stats[id] = { id, bbox: [mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]], triangles: tris.filter((x) => x != null) };
+    manifest.assets.push({ id, category: 'trees' });
+  }
+}
 const have = (id) => !!stats[id] && fs.existsSync(path.join(ROOT, 'public/models', manifest.assets.find((a) => a.id === id).category, id + '.glb'));
 let seed = SEED; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const rr = (a, b) => a + (b - a) * rnd(), pick = (a) => a[Math.floor(rnd() * a.length)];
@@ -39,7 +62,7 @@ const inst = {};                                                     // asset id
 const placed = [];                                                   // {d, id, r} — for "never next to itself" and spacing
 function put(id, d, { height, width, yaw = rr(0, 6.283), sink = 0, jitter = .12, r = .3, group } = {}) {
   if (!have(id)) return false;
-  if (id.startsWith('tree_') && !portalClear(d)) return false;
+  if (/^(tree_|old_fir)/.test(id) && !portalClear(d)) return false;
   let s = height ? height / H(id) : width ? width / Wd(id) : 1; s *= 1 + rr(-jitter, jitter);
   (inst[id] ||= []).push([+d[0].toFixed(5), +d[1].toFixed(5), +d[2].toFixed(5), +yaw.toFixed(3), +s.toFixed(4), +(sink * H(id) * s).toFixed(3)]);      // sink = a share of the instance's height
   placed.push({ d, id, r: r * s, group: group || id });
@@ -59,18 +82,31 @@ const clear = (d, r) => !placed.some((p) => arc(p.d, d, R) < p.r + r);
 const DARK = ['tree_pine_dark_A', 'tree_pine_dark_B', 'tree_pine_dark_C'], WARM = ['tree_conifer_warm_A', 'tree_conifer_warm_B', 'tree_conifer_warm_C'];
 const treeH = { tree_pine_dark_A: [4.6, 6.4], tree_pine_dark_B: [4.2, 5.6], tree_pine_dark_C: [2.0, 3.3], tree_conifer_warm_A: [3.4, 4.9], tree_conifer_warm_B: [2.2, 3.6], tree_conifer_warm_C: [3.8, 5.6] };
 const fit = (id, h) => Math.min(treeH[id][1], Math.max(treeH[id][0], h));
-// the old mesh's own dark firs: same spots, tall narrow / old broad / young by how tall each was
+const isTree = (id) => /^(tree_|old_fir)/.test(id);
+/* the old camp trees, standing as they stood: their spots are taken (nothing else is planted on them) */
+const oldCamp = OLD && OLD.camp ? (OLD.info.camp || OLD.info.trees || []).filter((t) => t.dir) : [];
+for (const t of oldCamp) placed.push({ d: t.dir, id: 'old_fir_camp', r: Math.max(.3, t.trunk_radius_m || .3), group: 'old_fir_camp' });
+const OLDV = OLD ? OLD.ids : null;
+const oldHas = (d) => oldCamp.some((t) => arc(t.dir, d, R) < 1.4);
+// the old mesh's own dark firs: same spots, tall narrow / old broad / young by how tall each was (scene-rebuild pass 2:
+// the ones near the camp are the old trees themselves now; further out, the old firs' three variants)
 for (const o of layout.objects.filter((o) => o.kind === 'tree_dark')) {
+  if (OLDV) { if (oldHas(o.dir)) continue; const id = variant(OLDV, o.dir, 5); if (id) put(id, o.dir, { height: Math.max(2.4, o.height * 1.05), sink: .02, r: .34 }); continue; }
   const opts = o.height >= 4.6 ? ['tree_pine_dark_A', 'tree_pine_dark_B'] : o.height >= 3.4 ? DARK : ['tree_pine_dark_C', 'tree_pine_dark_B'];
   const id = variant(opts, o.dir, 4.5); if (id) put(id, o.dir, { height: fit(id, o.height * 1.08), sink: .022, r: .34 });
 }
 // the camp's ten trees (where the old yellow trees stood): the warm conifers, amber in their own colour
 for (const y of layout.planted_firs.yard) {
+  if (OLDV) {                                         // as on the live site: the old fir, at the old size (3.9 m x its scale)
+    if (oldHas(y.dir)) continue; const yid = OLD.info.yard_variant && OLDV.includes(OLD.info.yard_variant) ? OLD.info.yard_variant : variant(OLDV, y.dir, 4.5);
+    put(yid, y.dir, { height: 3.9 * y.scale, yaw: y.yaw, sink: .04, r: .34, jitter: 0 }); continue;
+  }
   const want = 3.9 * y.scale * 1.12, opts = want < 2.6 ? ['tree_conifer_warm_B', 'tree_pine_dark_C'] : want > 3.7 ? ['tree_conifer_warm_A', 'tree_conifer_warm_C'] : ['tree_conifer_warm_A', 'tree_conifer_warm_B'];
   const id = variant(opts, y.dir, 4.5) || variant(DARK, y.dir, 4.5); if (id) put(id, y.dir, { height: fit(id, want), yaw: y.yaw, sink: .022, r: .34 });
 }
 // the forest round the planet
 for (const f of layout.planted_firs.forest) {
+  if (OLDV) { if (oldHas(f.dir)) continue; const id = variant(OLDV, f.dir, 5); put(id, f.dir, { height: 3.9 * f.scale * (f.sink || 1), yaw: f.yaw, sink: .04, r: .34, jitter: .06 }); continue; }
   const want = 3.9 * f.scale, id = variant(rnd() < .3 ? WARM : want < 3.6 ? DARK : ['tree_pine_dark_A', 'tree_pine_dark_B'], f.dir, 5);
   if (id) put(id, f.dir, { height: fit(id, want), yaw: f.yaw, sink: .028, r: .34 });
 }
@@ -109,7 +145,7 @@ const STEP = L.at(.95, 3.15);                                        // the step
 put('stone_pond_A', STEP, { width: .74, sink: .7, r: .4, jitter: 0, yaw: 1.1 });      // its top just clears the water
 
 /* ---------------- bushes, ferns, flowers, mushrooms ---------------- */
-const treeSpots = placed.filter((p) => p.id.startsWith('tree_'));
+const treeSpots = placed.filter((p) => /^(tree_|old_fir)/.test(p.id));
 const nearTree = (d, m) => treeSpots.some((t) => arc(t.d, d, R) < m);
 for (const o of layout.objects.filter((o) => o.kind === 'bush')) {
   const id = variant(['bush_leafy_A', 'bush_leafy_B'], o.dir, 5); if (id && !inHouse(o.dir) && clear(o.dir, .3)) put(id, o.dir, id === 'bush_leafy_A' ? { height: rr(.8, 1.05), sink: .05, r: .45 } : { height: rr(.55, .72), sink: .05, r: .5 });
@@ -120,7 +156,7 @@ for (const o of layout.objects.filter((o) => o.kind === 'bush_orange_old' || o.k
   else put('fern_A', o.dir, { height: rr(.42, .62), sink: .05, r: .2 });
 }
 // ferns against boulders and trunks
-for (const p of placed.filter((p) => /rock_boulder|tree_pine_dark/.test(p.id))) {
+for (const p of placed.filter((p) => /rock_boulder|tree_pine_dark|old_fir/.test(p.id))) {
   if (rnd() > (p.id.startsWith('rock') ? .9 : .45)) continue;
   for (let k = 0, n = p.id.startsWith('rock') ? 2 : 1; k < n; k++) { const d = around(p.d, p.r + rr(.18, .4), rr(0, 6.283)); if (L.lakeAt(d) < -.15 && !inHouse(d) && !onTrail(d, .55) && L.kind(d) !== 2 && clear(d, .15)) put('fern_A', d, { height: rr(.36, .6), sink: .05, r: .18 }); }
 }
@@ -150,9 +186,9 @@ const assets = {};
 for (const id of Object.keys(inst)) {
   const m = manifest.assets.find((a) => a.id === id), s = stats[id];
   assets[id] = { file: `${m.category}/${id}.glb`, size: s.bbox.map((v) => +v.toFixed(3)), tris: s.triangles,
-    kind: id.startsWith('tree_') ? 'tree' : /^(bush|fern|flowers|mushrooms)/.test(id) ? 'plant' : /^(rock|stone|pebbles)/.test(id) ? 'rock' : 'prop',
+    kind: /^(tree_|old_fir)/.test(id) ? 'tree' : /^(bush|fern|flowers|mushrooms)/.test(id) ? 'plant' : /^(rock|stone|pebbles)/.test(id) ? 'rock' : 'prop',
     glow: id.startsWith('mushrooms') ? 1.6 : id.startsWith('flowers') ? .55 : 0,
-    collide: id.startsWith('tree_') ? .3 : /rock_boulder/.test(id) ? .8 : /^(stump|log_seat)/.test(id) ? .9 : 0 };
+    collide: /^(tree_|old_fir)/.test(id) ? .3 : /rock_boulder/.test(id) ? .8 : /^(stump|log_seat)/.test(id) ? .9 : 0 };
 }
 const out = { version: 1, generator: 'scripts/build_scene.mjs', seed: SEED, format: 'instances[id] = [dirX, dirY, dirZ, yaw, scale, sink_m]; position = dir * (ground(dir) - sink); +Y of the asset = dir',
   anchors: { stepping_stone: STEP.map((v) => +v.toFixed(5)), log_seat: SEAT_LOG.map((v) => +v.toFixed(5)), stump: STUMP.map((v) => +v.toFixed(5)), fallen_log: LOG.map((v) => +v.toFixed(5)), pond_stones: stones.slice(0, 40).map((d) => d.map((v) => +v.toFixed(4))) },
@@ -160,5 +196,6 @@ const out = { version: 1, generator: 'scripts/build_scene.mjs', seed: SEED, form
 fs.writeFileSync(path.join(ROOT, 'public/models/scene.json'), JSON.stringify(out));
 /* the cabin's placement travels with the models (the scene reads public/models/hero/cabin.json) */
 { const src = path.join(ROOT, 'assets-src/cabin_placement.json'); if (fs.existsSync(src)) fs.writeFileSync(path.join(ROOT, 'public/models/hero/cabin.json'), JSON.stringify(JSON.parse(fs.readFileSync(src, 'utf8')))); }
+{ const src = path.join(ROOT, 'assets-src/old_firs.json'); if (fs.existsSync(src)) fs.writeFileSync(path.join(ROOT, 'public/models/trees/old_firs.json'), JSON.stringify(JSON.parse(fs.readFileSync(src, 'utf8')))); }
 let total = 0, tris0 = 0; for (const [id, a] of Object.entries(inst)) { total += a.length; tris0 += a.length * stats[id].triangles[0]; console.log(' ', id.padEnd(22), String(a.length).padStart(3), 'instances'); }
 console.log(total, 'instances of', Object.keys(inst).length, 'assets;', tris0.toLocaleString(), 'triangles if everything were LOD0;', (fs.statSync(path.join(ROOT, 'public/models/scene.json')).size / 1024).toFixed(1), 'KB');
