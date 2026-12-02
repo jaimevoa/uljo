@@ -47,14 +47,162 @@ function noiseTexture(size = 128) {
   return t;
 }
 
+/* ---------- crisp surfaces: real photographed detail on everything (texture pass) ----------
+   Why it was soft: the old firs and the cabin were cut out of one 4096 px atlas (about 48 texels a metre, in hundreds of
+   tiny charts), the ground's paint is about 68 texels a metre, and the generated models carry 1024 px maps of mostly
+   flat colour. Seen from a metre away, one texel covers 10-20 pixels: a smear, whatever the compression.
+   Over them, one real photo texture per kind of surface (Poly Haven, CC0: credits.txt), tiled in metres, is laid on by
+   biplanar mapping (the two best of the three axis projections, in the model's own frame: no UVs, no seams, bark and
+   wood grain run up the trunk and the planks). It adds the real surface's relief (its normal map) and its fine light
+   and shade, as a ratio, so the painted colours keep their hue. One packed JPEG per surface (scripts/pack_detail.py):
+   R, G = normal X, Y; B = light and shade (0.5 = none). Mipmapped with full anisotropy: far away it averages out to
+   nothing instead of shimmering. Two to four extra texture reads per pixel.
+   DETAIL: tile = metres one repeat covers, nrm = how much relief, shade = how much light and shade, oct = a second,
+   3.7 times larger layer of the same photo (what still reads from a few metres away, and no visible repeats); far =
+   what is left of it all at 45 m and beyond. Other materials (world.js) can use it with crispen(material, options). */
+export const DETAIL = {
+  bark:    { tile: .9, nrm: 1.3, shade: .85, oct: .6 },      // Pine Bark            trunks, the bark of logs and the stump
+  needles: { tile: .55, nrm: 1.3, shade: .95, oct: .7 },     // Forest Ground 03     (pine needles) the firs' branches
+  rock:    { tile: 1.3, nrm: 1.1, shade: .7, oct: .55 },     // Mossy Rock           boulders, stones, the cabin's slate roof
+  wood:    { tile: .55, nrm: 1.2, shade: .7, oct: .5 },      // Fine Grained Wood    the cabin's planks, split and cut wood
+  grass:   { tile: 1.0, nrm: 1.0, shade: .7, oct: .6 },      // Forest Ground 01     (grass, twigs) the lawn
+  soil:    { tile: 1.4, nrm: 1.0, shade: .7, oct: .6 },      // Forest Ground 04     paths, banks, the lake bed
+  leaves:  { tile: .7, nrm: .9, shade: .65, oct: .5 },       // Leafy Grass          bushes, ferns, flowers
+  far: .6,
+};
+const DETAIL_URL = new URL('../../../public/textures/detail/', import.meta.url).href;
+const detailTex = {}; let detailAniso = 8, detailLite = false;      // lite (phones): the larger layer is left out (half the reads)
+/* each photo is one shared uniform: a neutral grey pixel (no effect) until the JPEG has arrived, so nothing waits for it */
+function detailUniform(name) {
+  if (detailTex[name]) return detailTex[name];
+  const n = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); n.needsUpdate = true;
+  const u = detailTex[name] = { value: n }, url = DETAIL_URL + name + '.jpg';
+  const done = (img) => {
+    const t = new THREE.Texture(img); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = detailAniso; t.needsUpdate = true;
+    u.value = t;
+  };
+  const viaImage = () => new THREE.ImageLoader().load(url, done, undefined, () => console.warn('detail texture', name));
+  if (typeof createImageBitmap === 'function') {                     // decoded off the main thread where it can be
+    fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then(done).catch(viaImage);
+  } else viaImage();
+  return u;
+}
+const DETAIL_GLSL = `
+  vec3 dP, dPx, dPy, dQ0p, dQ1p; int dMa, dMe; vec2 dW; float dShade = 0.;
+  vec2 dSel(vec3 v, int a) { return a == 0 ? v.zy : a == 1 ? v.xz : v.xy; }
+  float dAx(vec3 v, int a) { return a == 0 ? v.x : a == 1 ? v.y : v.z; }
+  /* p: where, in metres, in the frame the photo is laid in; n: the surface's normal in that frame; nv: the view-space normal */
+  void dBegin(vec3 p, vec3 n, vec3 nv, vec3 eye) {
+    dP = p; dPx = dFdx(p); dPy = dFdy(p);
+    vec3 q0 = dFdx(eye), q1 = dFdy(eye); dQ1p = cross(q1, nv); dQ0p = cross(nv, q0);
+    vec3 a = abs(n);
+    dMa = a.x >= a.y && a.x >= a.z ? 0 : a.y >= a.z ? 1 : 2;
+    int mi = a.x < a.y && a.x < a.z ? 0 : a.y < a.z ? 1 : 2; dMe = 3 - dMa - mi;
+    dW = clamp((vec2(dAx(a, dMa), dAx(a, dMe)) - .5) * 2., 0., 1.); dW *= dW; dW /= dW.x + dW.y + 1e-6;
+  }
+  /* one projection: the photo's normal turned into view space by the frame its own coordinates make on screen */
+  vec4 dProj(sampler2D t, vec2 uv, vec2 gx, vec2 gy) {
+    vec3 s = textureGrad(t, uv, gx, gy).rgb;
+    vec3 T = dQ1p * gx.x + dQ0p * gy.x, B = dQ1p * gx.y + dQ0p * gy.y;
+    float det = max(dot(T, T), dot(B, B)); float sc = det > 0. ? inversesqrt(det) : 0.;
+    return vec4((T * (s.r * 2. - 1.) + B * (s.g * 2. - 1.)) * sc, s.b * 2. - 1.);
+  }
+  /* xyz: view-space normal offset, w: light and shade (-1..1); k = repeats per metre */
+  vec4 dTex(sampler2D t, float k) {
+    vec4 r = dProj(t, dSel(dP, dMa) * k, dSel(dPx, dMa) * k, dSel(dPy, dMa) * k) * dW.x;
+    if (dW.y > .02) r += dProj(t, dSel(dP, dMe) * k, dSel(dPx, dMe) * k, dSel(dPy, dMe) * k) * dW.y;      // facing one axis: one read
+    return r;
+  }
+  /* a DETAIL entry as (repeats per metre, relief, shade, larger layer): both layers, weighted. A layer whose photo
+     texels are much smaller than a pixel (far away) would only read its own blurred average: it is left out. */
+  vec4 dLayer(sampler2D t, vec4 u) {
+    float px = 1024. * u.x * sqrt(min(dot(dPx, dPx), dot(dPy, dPy)));          // photo texels per pixel, fine layer
+    float kf = 1. - smoothstep(4., 8., px), kc = u.w * (1. - smoothstep(4., 8., px * .27));
+    vec4 r = vec4(0.);
+    if (kf > 0.) r += dTex(t, u.x) * kf;
+    if (kc > 0.) r += dTex(t, u.x * .27) * kc;
+    return r * vec4(u.yyy, u.z);
+  }
+  float dFade() { return mix(1., uDM.w, smoothstep(10., 45., length(vViewPosition))); }
+`;
+/* which share of a surface takes the second photo (b), from its painted colour dC */
+const DETAIL_MASK = {
+  brown: 'dC.r / (dC.g + .004)',                                    // reddish brown against green: the firs' bark
+  blue: 'dC.b / (dC.r + .004)',                                     // blue-grey slate against warm planks: the cabin
+  light: 'dot(dC, vec3(.2126, .7152, .0722))',                      // light cut wood against dark bark: logs, stump
+  grey: '1. - (max(dC.r, max(dC.g, dC.b)) - min(dC.r, min(dC.g, dC.b))) / (max(dC.r, max(dC.g, dC.b)) + .004)',   // low saturation: the generated conifers' trunks
+};
+/* crispen(material, { a, b, mask, lo, hi, tile, strength, oct, scale, frame })
+     a, b      DETAIL names (either may be null); mask: a DETAIL_MASK name; b covers smoothstep(lo, hi, mask) of the surface
+     tile      multiplies every tile size; strength multiplies relief and shade; oct overrides the larger layer's weight
+     scale     metres per model unit (a scaled model)
+     frame     a Matrix3 that turns the model's coordinates so that its "up" is +Y (the grain runs along it)
+   Works on any MeshStandardMaterial with or without its own onBeforeCompile (it is kept, and runs first); instanced
+   models get each instance's scale and a different patch of the photo. Returns the material. */
+const MAT3 = new THREE.Matrix3(), crispU = new WeakMap(), key0 = (o) => [o.a, o.b, o.mask].join(',');
+export function crispen(mat, o = {}) {
+  if (!mat || crispU.has(mat)) return mat;
+  const A = o.a && DETAIL[o.a], B = o.b && DETAIL[o.b]; if (!A && !B) return mat;
+  const k = o.strength ?? 1, tile = o.tile ?? 1;
+  const v4 = (D) => new THREE.Vector4(1 / (D.tile * tile), D.nrm * k, D.shade * k, detailLite ? 0 : o.oct ?? D.oct ?? 0);
+  const un = { uDM: { value: new THREE.Vector4(o.lo ?? 1, o.hi ?? 1.5, 0, DETAIL.far) }, uDF: { value: (o.frame || MAT3).clone() }, uDS: { value: o.scale ?? 1 } };
+  if (A) Object.assign(un, { tDA: detailUniform(o.a), uDA: { value: v4(A) } });
+  if (B) Object.assign(un, { tDB: detailUniform(o.b), uDB: { value: v4(B) } });
+  mat.userData.crisp = key0(o); crispU.set(mat, un);            // (a plain string in userData: a cloned material copies it as JSON)
+  const mask = o.mask && DETAIL_MASK[o.mask] ? `smoothstep(uDM.x, uDM.y, ${DETAIL_MASK[o.mask]})` : A ? '0.' : '1.';
+  const key = key0(o);
+  const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey;
+  const prevSrc = prevKey === THREE.Material.prototype.customProgramCacheKey ? prev.toString() : null;
+  mat.onBeforeCompile = function (sh, r) {
+    prev.call(this, sh, r);
+    Object.assign(sh.uniforms, un);
+    sh.vertexShader = 'uniform mat3 uDF; uniform float uDS;\nvarying vec3 vDp, vDn;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+        vDp = uDF * (position * vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)) * uDS) + fract(instanceMatrix[3].xyz * .173) * 7.;
+      #else
+        vDp = uDF * (position * uDS);
+      #endif
+      vDn = uDF * objectNormal;`);
+    sh.fragmentShader = `uniform vec4 uDM${A ? ', uDA' : ''}${B ? ', uDB' : ''};${A ? ' uniform sampler2D tDA;' : ''}${B ? ' uniform sampler2D tDB;' : ''}\nvarying vec3 vDp, vDn;\n`
+      + sh.fragmentShader.replace('void main() {', DETAIL_GLSL + '\nvoid main() {').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      {
+        #ifdef USE_MAP
+          vec3 dC = sampledDiffuseColor.rgb;
+        #else
+          vec3 dC = diffuseColor.rgb;
+        #endif
+        dBegin(vDp, normalize(vDn), normal, -vViewPosition);
+        float dm = ${mask}; vec4 dd = vec4(0.);
+        ${A ? 'if (dm < .995) dd += (1. - dm) * dLayer(tDA, uDA);' : ''}
+        ${B ? 'if (dm > .005) dd += dm * dLayer(tDB, uDB);' : ''}
+        float df = dFade();
+        normal = normalize(normal + dd.xyz * df);
+        dShade = dd.w * df; diffuseColor.rgb *= max(0., 1. + dShade);
+      }`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= max(0., 1. + dShade);');      // a self-lit map (the house) shows it too
+  };
+  mat.customProgramCacheKey = function () { return (prevSrc ?? prevKey.call(this)) + '|crisp:' + key; };
+  mat.needsUpdate = true;
+  return mat;
+}
+/* a frame whose +Y is `up` (for models standing on the round planet in world coordinates) */
+function upFrame(up) { return new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up.clone().normalize(), V(0, 1, 0)))); }
+
 /* ---------- the ground ---------- */
 function terrainMaterial(U) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .96, metalness: 0 });
+  /* texture pass: the real ground under the paint — grass where the paint is lawn, forest soil where it is earth, rock on
+     the rocks, soil faintly under the water (world space; DETAIL above) */
+  const dv = (D) => ({ value: new THREE.Vector4(1 / D.tile, D.nrm, D.shade, detailLite ? 0 : D.oct || 0) });
+  const DU = { tDGr: detailUniform('grass'), tDSo: detailUniform('soil'), tDRo: detailUniform('rock'), uDGr: dv(DETAIL.grass), uDSo: dv(DETAIL.soil), uDRo: dv(DETAIL.rock), uDM: { value: new THREE.Vector4(0, 0, 0, DETAIL.far) } };
+  m.userData.crisp = 'terrain';
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uNoise: U.noise, uTime: U.time, uLift: U.lift, uFire: U.fire, uWater: U.water, uGround: U.ground, uHasGround: U.hasGround });
+    Object.assign(sh.uniforms, { uNoise: U.noise, uTime: U.time, uLift: U.lift, uFire: U.fire, uWater: U.water, uGround: U.ground, uHasGround: U.hasGround }, DU);
     sh.vertexShader = 'attribute vec4 aSplat; attribute vec2 aShore; varying vec4 vSplat; varying vec2 vShore; varying vec3 vWp;\n' + sh.vertexShader
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vSplat = aSplat; vShore = aShore; vWp = (modelMatrix * vec4(transformed, 1.)).xyz;');
     sh.fragmentShader = `varying vec4 vSplat; varying vec2 vShore; varying vec3 vWp; uniform sampler2D uNoise, uGround; uniform float uTime, uLift, uWater, uHasGround; uniform vec4 uFire;
+      uniform sampler2D tDGr, tDSo, tDRo; uniform vec4 uDGr, uDSo, uDRo, uDM;
       /* scene-rebuild pass 2: the old ground's own paint, baked into one map (scripts/bake_ground.mjs): u round the planet, v from +X to -X — the land grid's mapping, so the camp sits on its equator. Sampled with continuous derivatives across the u seam. */
       vec4 groundPaint(vec3 d) { float u = (atan(d.z, d.y) + 3.14159265) / 6.2831853, v = acos(clamp(d.x, -1., 1.)) / 3.14159265; float u2 = fract(u + .5) - .5;
         vec2 dx = vec2(dFdx(u), dFdx(v)), dy = vec2(dFdy(u), dFdy(v)), dx2 = vec2(dFdx(u2), dFdx(v)), dy2 = vec2(dFdy(u2), dFdy(v));
@@ -63,6 +211,7 @@ function terrainMaterial(U) {
       vec4 triN(vec3 p) { vec3 n = abs(normalize(vWp)); n *= n; n /= (n.x + n.y + n.z); return texture2D(uNoise, p.yz) * n.x + texture2D(uNoise, p.zx) * n.y + texture2D(uNoise, p.xy) * n.z; }
       float caust(vec2 p, float t) { vec2 q = p; float c = 0.; for (int i = 0; i < 3; i++) { float f = float(i) + 1.; q = p * (1.3 + .5 * f) + vec2(cos(t * .6 + q.y * 1.7 + f), sin(t * .5 + q.x * 1.9 - f)) * .55; c += 1. / (.35 + 14. * abs(sin(q.x * 3.1) * sin(q.y * 3.1))); } return c / 3.; }
       vec4 tA, tB; float tWet, tBed;\n` + sh.fragmentShader
+      .replace('void main() {', DETAIL_GLSL + '\nvoid main() {')
       .replace('#include <map_fragment>', `
         tA = triN(vWp * .11); tB = triN(vWp * .47 + 3.7);
         float fine = triN(vWp * 1.9).g;
@@ -92,7 +241,17 @@ function terrainMaterial(U) {
         }
         diffuseColor.rgb *= c;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { vec3 bump = (vec3(tB.r, tB.g, tB.b) - .5) * (.55 * vSplat.b + .3 * vSplat.r) * (1. - tBed) * (1. - .7 * uHasGround); normal = normalize(normal + bump); }`)
+        { vec3 bump = (vec3(tB.r, tB.g, tB.b) - .5) * (.55 * vSplat.b + .3 * vSplat.r) * (1. - tBed) * (1. - .7 * uHasGround); normal = normalize(normal + bump); }
+        { dBegin(vWp, normalize(vWp), normal, -vViewPosition);
+          float kR = wr / max(.001, wd + wg + wr), green = smoothstep(.95, 1.35, c.g / (c.r + .002));      // the painted lawn against the painted earth
+          float kG = (1. - kR) * green * (1. - tBed), kS = (1. - kR) * (1. - green) * (1. - tBed) + .45 * tBed; kR *= 1. - tBed;
+          vec4 dd = vec4(0.);
+          if (kG > .01) dd += kG * dLayer(tDGr, uDGr);
+          if (kS > .01) dd += kS * dLayer(tDSo, uDSo);
+          if (kR > .01) dd += kR * dLayer(tDRo, uDRo);
+          float df = dFade();
+          normal = normalize(normal + dd.xyz * df);
+          diffuseColor.rgb *= max(0., 1. + dd.w * df); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += diffuseColor.rgb * uLift;`);
   };
@@ -136,9 +295,23 @@ function patchProp(mat, U, { kind, glow = 0, height = 1, sway = 0 }) {
   };
   mat.customProgramCacheKey = () => 'prop:' + kind + ':' + (sway > 0);
 }
+/* texture pass: which real photos each generated model wears (crispen options; DETAIL) */
+function propDetail(id, kind) {
+  if (id.startsWith('old_fir')) return { a: 'needles', b: 'bark', mask: 'brown', lo: 1.25, hi: 1.9 };      // the painted old firs: brown is bark
+  if (kind === 'tree') return { a: 'needles', b: 'bark', mask: 'grey', lo: .5, hi: .75 };                 // the generated conifers: their foliage is amber, their trunks grey
+  if (id.startsWith('log_seat')) return { a: 'wood' };                                                    // split wood all over (also the campfire's logs)
+  if (kind === 'prop') return { a: 'bark', b: 'wood', mask: 'light', lo: .12, hi: .3 };                  // fallen log, stump: grey bark, light cut ends
+  if (kind === 'rock') return { a: 'rock', tile: id.startsWith('pebbles') || id.startsWith('stone_') ? .35 : id.startsWith('rock_medium') ? .6 : 1 };
+  if (id.startsWith('mushrooms')) return { a: 'leaves', tile: .5, strength: .4 };
+  if (id.startsWith('flowers')) return { a: 'leaves', tile: .6, strength: .7 };
+  return { a: 'leaves' };                                                                                 // bushes, ferns
+}
 
 export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = false, time, glow, focus, onProgress }) {
   const loader = makeLoader(renderer);
+  /* texture pass: every map sharp at a slant — the most anisotropic filtering the graphics card has (16 on most) */
+  const aniso = Math.max(1, Math.min(lite ? 4 : 16, renderer.capabilities.getMaxAnisotropy())); detailAniso = aniso; detailLite = lite;
+  for (const u of Object.values(detailTex)) if (u.value.image && u.value.image.width > 1) { u.value.anisotropy = aniso; u.value.needsUpdate = true; }
   const U = { time, lift: { value: KIT.lift }, pulse: { value: 1 }, fire: { value: new THREE.Vector4(0, R, 0, 0) }, water: { value: 1 }, walk: { value: 0 }, me: { value: new THREE.Vector3(0, R, 0) }, noise: { value: noiseTexture() }, ground: { value: null }, hasGround: { value: 0 } };
   const kit = { U, parts: [], obstacles: [], sets: [], lib: {}, cabin: null, terrain: null, anchors: {}, info: {} };
   let got = 0, all = 3; const tick = (x) => { got++; if (onProgress) onProgress(got / all); return x; };
@@ -150,7 +323,7 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
     loadTexture(renderer, lite ? 'terrain/ground_albedo_2k.ktx2' : 'terrain/ground_albedo.ktx2').catch(() => null)]);
   if (groundTex) {
     groundTex.colorSpace = THREE.SRGBColorSpace; groundTex.wrapS = THREE.RepeatWrapping; groundTex.wrapT = THREE.ClampToEdgeWrapping;
-    groundTex.anisotropy = lite ? 4 : 8; groundTex.needsUpdate = true; U.ground.value = groundTex; U.hasGround.value = 1;
+    groundTex.anisotropy = aniso; groundTex.needsUpdate = true; U.ground.value = groundTex; U.hasGround.value = 1;
   } else U.ground.value = U.noise.value;
   {
     let pick = null; terrainFile.scene.traverse((o) => { if (o.isMesh && (!pick || o.name === (lite ? 'LOD1' : 'LOD0'))) pick = o; });
@@ -172,7 +345,10 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
         o.castShadow = true; o.receiveShadow = true; o.geometry.computeBoundingSphere();
         const mt = o.material; mt.envMapIntensity = .5;
         if (/window/i.test(mt.name)) { kit.windows = mt; mt.emissiveIntensity = 3.3; mt.toneMapped = true; }
-        else { mt.onBeforeCompile = (sh) => { sh.uniforms.uLift = U.lift; sh.fragmentShader = 'uniform float uLift;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uLift;'); }; }
+        else if (!crispU.has(mt)) { mt.onBeforeCompile = (sh) => { sh.uniforms.uLift = U.lift; sh.fragmentShader = 'uniform float uLift;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uLift;'); };
+          /* texture pass: real wood grain up the planks (in the house's own frame, straightened by its lean), slate on the blue-grey roof */
+          if (mt.map) mt.map.anisotropy = aniso;
+          crispen(mt, { a: 'wood', b: 'rock', mask: 'blue', lo: .95, hi: 1.3, frame: upFrame(V(...(cabinInfo.house_up_local || [0, 1, 0]))) }); }
         /* a world-space copy for clicks (the game's ray tests are not recursive) */
         const hit = new THREE.Mesh(o.geometry, mt); hit.matrixAutoUpdate = false; o.updateWorldMatrix(true, false); hit.matrix.copy(o.matrixWorld); hit.matrixWorld.copy(o.matrixWorld); hit.visible = false; hit.userData.cabin = true;
         kit.parts.push(hit);
@@ -186,16 +362,21 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
   const [oldFile, oldInfo] = await Promise.all([model('trees/old_firs_camp.glb').catch(() => null), json('trees/old_firs.json').catch(() => null)]);
   if (oldFile) {
     oldFile.scene.updateMatrixWorld(true);
+    const firDir = {}; (oldInfo && (oldInfo.camp || oldInfo.trees) || []).forEach((t) => { if (t.dir) firDir[t.id] = V(t.dir[0], t.dir[1], t.dir[2]); });
     oldFile.scene.traverse((o) => {
       if (!o.isMesh) return;
       o.castShadow = true; o.receiveShadow = true; o.geometry.computeBoundingSphere();
-      const mt = o.material; mt.metalness = 0; mt.roughness = .9; mt.envMapIntensity = .5; if (mt.normalScale) mt.normalScale.set(.45, .45); if (mt.map) mt.map.anisotropy = lite ? 4 : 8;
+      /* texture pass: each fir gets its own copy of the material (same shader), so the bark's grain can run up its own
+         trunk: real pine needles on the branches, real pine bark where the paint is brown */
+      o.material = o.material.clone();
+      const mt = o.material; mt.metalness = 0; mt.roughness = .9; mt.envMapIntensity = .5; if (mt.normalScale) mt.normalScale.set(.45, .45); if (mt.map) mt.map.anisotropy = aniso;
       if (!mt.userData.lit) { mt.userData.lit = true; mt.onBeforeCompile = (sh) => {
         Object.assign(sh.uniforms, { uLift: U.lift, uWalk: U.walk, uMe: U.me, uUpK: { value: UPK.tree }, uR: { value: R } });
         sh.vertexShader = 'uniform float uR;\nvarying float vUp, vPh;\nvarying vec3 vWq;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
           vWq = (modelMatrix * vec4(transformed, 1.)).xyz; vUp = clamp((length(vWq) - uR - .15) / 4.2, 0., 1.); vPh = dot(floor(normalize(vWq) * 9.), vec3(1.7, 2.3, 3.1));`);
         sh.fragmentShader = 'uniform float uLift, uWalk, uUpK;\nuniform vec3 uMe;\nvarying float vUp, vPh;\nvarying vec3 vWq;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uLift;' + WALK_GLSL); };
         mt.customProgramCacheKey = () => 'oldfir'; }
+      crispen(mt, { a: 'needles', b: 'bark', mask: 'brown', lo: 1.25, hi: 1.9, frame: upFrame(firDir[o.name] || o.geometry.boundingSphere.center) });
       kit.parts.push(o);
     });
     scene.add(oldFile.scene); kit.oldFirs = oldFile.scene;
@@ -217,9 +398,11 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
     /* scene-rebuild pass 2: they looked like plastic — the generated roughness maps are glossy in places, and the sky's
        reflection sat on every leaf. Matte everywhere, little reflection, more of the surface's relief. */
     mat.roughnessMap = null; mat.roughness = .94; mat.envMapIntensity = .16; if (mat.normalScale) mat.normalScale.set(1.25, 1.25);
-    if (mat.map) mat.map.anisotropy = lite ? 2 : 8;
+    if (mat.map) mat.map.anisotropy = aniso;
+    if (mat.normalMap) mat.normalMap.anisotropy = aniso;
     const tint = KIT.tint[id]; if (tint) mat.color.setRGB(tint[0], tint[1], tint[2]);
     patchProp(mat, U, { kind: glowKind, glow: A.glow || 0, height: A.size[1], sway: kind === 'tree' ? KIT.sway.tree : kind === 'plant' ? KIT.sway.plant : 0 });
+    crispen(mat, propDetail(id, kind));                    // texture pass: the real photo each one wears (DETAIL)
     const geos = [0, 1, 2].map((k) => (lods[k] || lods[k - 1] || lods[k - 2] || src).geometry);
     const cast = kind !== 'plant' && !id.startsWith('stone_') && !id.startsWith('pebbles');
     const meshes = geos.map((g, k) => {

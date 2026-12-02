@@ -19,7 +19,7 @@ import { MeshoptEncoder } from 'meshoptimizer';
 import { loadLand, ROOT, arc, norm } from './lib/land.mjs';
 
 const L = loadLand(), { R } = L;
-const CAMP = L.at(.7, -.2), POND = L.lakes[1].c;
+const CAMP = L.at(.7, -.2), POND = L.lakes.reduce((a, b) => (b.c[1] > a.c[1] ? b : a)).c;      // the pond by the camp (pass 4: the far lake is gone)
 const BED_DEPTH = .62, BED_RUN = 1.5;                   // the lake bed: how deep, and over how many metres from the rim it gets there
 const SP = { pond: .13, camp: .2, far: .36, rim: .12 };   // metres between points
 const cross = L.cross, dot = L.dot;

@@ -261,8 +261,7 @@ async function start() {
            stays the dark of space */
         float low = smoothstep(.2, -.05, d.y - sun.y);
         col = mix(col, vec3(.04, .018, .048), (1. - smoothstep(6., 30., g)) * .3);
-        col = mix(col, vec3(.17, .055, .05), (1. - smoothstep(3., 15., g)) * .3 * (.4 + .6 * low));
-        col = mix(col, vec3(.46, .19, .08), (1. - smoothstep(1., 7.5, g)) * low * .42);
+        col = mix(col, vec3(.085, .03, .1), (1. - smoothstep(3., 16., g)) * .32 * (.4 + .6 * low));      // pass 4: no orange — a soft violet where the sun went
         gl_FragColor = vec4(col, 1.);
       }`
   });
@@ -293,7 +292,7 @@ async function start() {
         float head = exp(-(1. - x) * (1. - x) * 900.) * exp(-y * y * 9.);
         gl_FragColor = vec4((vec3(.55, .8, 1.) * tail * 1.5 + vec3(1., .97, .9) * head * 4.) * k, 1.); }`
   });
-  const INTRO_EL = document.querySelector('[data-intro]'), INTRO_END = INTRO_EL ? (+INTRO_EL.dataset.t0 || 300) + 1900 : 0;      // pass 3: the intro's overlay is gone 1.9 s after its first frame (index.html stamps that frame's time as data-t0)
+  const INTRO_EL = document.querySelector('[data-intro]'), INTRO_END = INTRO_EL ? (+INTRO_EL.dataset.t0 || 300) + 2900 : 0;      // pass 3: the intro's overlay is gone 2.9 s after its first frame (pass 4: a second longer) (index.html stamps that frame's time as data-t0)
   const meteor = { first: INTRO_END + 750, next: 0, fired: false, pool: [] };
   for (let i = 0; i < 4; i++) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), meteorMat.clone());
@@ -501,7 +500,7 @@ async function start() {
      once he is under the ground the picture goes dark and the studio is there */
   function openHatch() {
     if (HATCH.want || HATCH.going) return;
-    HATCH.want = 1; travel = null; if (placeEl) placeEl.classList.remove('is-on');
+    HATCH.want = 1; travel = null; if (placeEl) placeEl.classList.remove('is-on'); sfx('hatch', .3);
     visit('studio'); Q.roomLoad();
     say('It\u2019s open! The steps go down to the Underground Studio.', false);
   }
@@ -872,7 +871,7 @@ async function start() {
      and a star falls). The names are matched in assets/js/scene/life.js (REACT): add one there to add a reaction. */
   const reactTo = (name) => { const r = life.react(name, uTime.value); if (r && r.star && mode === 'rest') meteor.next = 0; return !!r; };
   document.querySelectorAll('.hero-menu__item').forEach((a) => {
-    const name = a.hasAttribute('data-world-play') ? 'playground' : /about/.test(a.getAttribute('href') || '') ? 'universe' : 'projects';
+    const href = a.getAttribute('href') || '', name = a.hasAttribute('data-world-play') ? 'playground' : /about/.test(href) ? 'universe' : /blog/.test(href) ? 'blog' : /contact/.test(href) ? 'contact' : 'projects';
     a.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') reactTo(name); }); a.addEventListener('focus', () => reactTo(name));
   });
   /* a soft blue air round the whole planet */
@@ -918,12 +917,13 @@ async function start() {
     if (kit.campfire(fire)) logs.visible = false;          // scene-rebuild pass 2: real wood and stones (kit.js); the old smooth logs stay as a fallback
     const em = new THREE.Mesh(geo.embers, new THREE.MeshBasicMaterial({ color: hdr(1, .32, .05, 5), fog: false })); fire.add(em);
   }
+  const WIND = { u: { value: new THREE.Vector3() }, g: { value: 0 }, target: new THREE.Vector3(), mx: null, my: null };
   const flameMat = (seedv, gain) => new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
-    uniforms: { time: uTime, seed: { value: seedv }, gain: { value: gain } },
-    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    uniforms: { time: uTime, seed: { value: seedv }, gain: { value: gain }, wind: WIND.u, gust: WIND.g },
+    vertexShader: 'uniform vec3 wind;varying vec2 vUv;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);w.xyz+=wind*pow(uv.y,1.5);gl_Position=projectionMatrix*viewMatrix*w;}',      // pass 4: the cursor is the wind
     fragmentShader: `
-      varying vec2 vUv; uniform float time, seed, gain;
+      varying vec2 vUv; uniform float time, seed, gain, gust;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
         return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -933,7 +933,7 @@ async function start() {
         float t = time * 1.5 + seed;
         float n = fbm(vec2(p.x * 1.7 + seed, p.y * 2.3 - t * 1.25));
         float n2 = fbm(vec2(p.x * 3.4 - seed, p.y * 4.6 - t * 2.1));
-        p.x += (n - .5) * .75 * p.y;
+        p.x += (n - .5) * (.75 + .7 * gust) * p.y;
         float w = .7 * pow(max(0., 1. - p.y), .85) * (.8 + .34 * n2);
         float d = abs(p.x) / max(w, .001);
         float body = smoothstep(1., .12, d) * smoothstep(0., .07, p.y);
@@ -946,7 +946,7 @@ async function start() {
       }`
   });
   const flames = [[.62, .58, 0, 1.25], [.44, .42, 3.7, 1.0]].map((f) => {
-    const g = new THREE.PlaneGeometry(f[0], f[1]); g.translate(0, f[1] / 2, 0);
+    const g = new THREE.PlaneGeometry(f[0], f[1], 1, 10); g.translate(0, f[1] / 2, 0);
     const m = new THREE.Mesh(g, flameMat(f[2], f[3])); m.position.y = .045; m.renderOrder = 4; fire.add(m); return m;
   });
   const fireGlow = glow(hdr(1, .36, .08, .14), 2.2, 3.2);      // pass 104: a smaller, fainter halo (it was .3, 3.2 wide)
@@ -1318,6 +1318,8 @@ async function start() {
   const TT = V(VD.x + .4, 0, VD.z);                         // the record player, on top of it
   /* the records he loves, in the cabinet (the first stands on top, face out). A record is { title, artist, color }. */
   const HOME_ALBUMS = [{ title: 'Desiderium', artist: 'Jaime', color: '#d8572a' }];
+  /* pass 4: a letter on the record cabinet: the story of how he got her, in his words (to be filled in with his story) */
+  const HOME_LETTER = { title: 'How I got her', lines: ['Dear visitor,', 'This is where I\u2019ll tell you how I got her.', 'I\u2019m still writing it. Come back soon.'], sign: 'Jaime' };
   {
     const flatM = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .85 }, o));
     const add = (geo, mat, x, y, z, parent) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
@@ -1414,6 +1416,11 @@ async function start() {
     add(new THREE.BoxGeometry(.315, .3, .006), flatM(0x161210), -.56, H + .155, -.095, cab).rotation.x = -.16;
     add(new THREE.BoxGeometry(.24, .012, .06), walnut, -.56, H + .006, .0, cab);
     home.ttMount = new THREE.Group(); home.ttMount.position.set(TT.x - VD.x, H, 0); cab.add(home.ttMount);
+    { /* the letter: a cream envelope lying on the cabinet, sealed with red wax, the letter half out of it */
+      const lt = new THREE.Group(); lt.position.set(-.33, H + .004, .07); lt.rotation.y = .32; cab.add(lt); home.letter = lt;
+      add(new THREE.BoxGeometry(.22, .006, .13), flatM(0xe9dcc0, { roughness: .9, emissive: 0x2a2418 }), 0, 0, 0, lt);
+      const pg = add(new THREE.BoxGeometry(.19, .003, .15), flatM(0xf6efe0, { roughness: .95, emissive: 0x302b22 }), .03, .006, -.04, lt); pg.rotation.y = -.18;
+      add(new THREE.CylinderGeometry(.018, .018, .006, 16), flatM(0x9c1f1a, { roughness: .5, emissive: 0x2a0806 }), -.02, .006, .02, lt); }
     const recLamp = new THREE.PointLight(0xffd09a, 2.4, 2.6, 1.6); recLamp.position.set(-.2, 1.25, .55); cab.add(recLamp);
 
     /* pass 105: his journal lies on a small table by the open side. E there opens it: the same journal as on My Universe,
@@ -1495,6 +1502,7 @@ async function start() {
       if (h != null) { p.x = nx; p.z = nz; } else if ((h = homeStand(nx, p.z, p.y)) != null) p.x = nx; else if ((h = homeStand(p.x, nz, p.y)) != null) p.z = nz;
       v1.set(dx, 0, dz).normalize(); inside.fwd.lerp(v1, 1 - Math.pow(.001, dt)).normalize();
       player.speed = h != null ? sp : 0; player.phase += player.speed * dt * 3.1;
+      const sn = Math.floor(player.phase / Math.PI); if (sn !== home.step) { home.step = sn; if (player.speed > .5) footstep('wood'); }      // pass 4: his steps on the floorboards
     } else player.speed = 0;
     const g = homeH(p.x, p.z); if (g != null && g < .3) p.y += (g - p.y) * (1 - Math.pow(.0002, dt));
   }
@@ -1504,7 +1512,7 @@ async function start() {
     p.x += dx / d * st; p.z += dz / d * st; v1.set(dx / d, 0, dz / d); inside.fwd.lerp(v1, 1 - Math.pow(.002, dt)).normalize();
     player.speed = sp; player.phase += sp * dt * 3.1; return false;
   }
-  const HOME_CTA = { hatch: ['The hatch', 'Go down to the Lab'], tv: ['My TV', 'Watch my videos'], tt: ['My records', 'Play Desiderium'], journal: ['My journal', 'Open my journal'], out: ['', 'Go outside'] };
+  const HOME_CTA = { letter: ['A letter', 'Read the letter'], hatch: ['The hatch', 'Go down to the Lab'], tv: ['My TV', 'Watch my videos'], tt: ['My records', 'Play Desiderium'], journal: ['My journal', 'Open my journal'], out: ['', 'Go outside'] };
   function homeNear(kind) {
     if (kind === home.near) return; home.near = kind;
     if (!placeEl) return;
@@ -1513,9 +1521,10 @@ async function start() {
   }
   function homeAct() {                                     // E, or the button: what it does depends on where he stands
     if (!inside.on || inside.kind !== 'house' || inside.state !== 2) return;
-    if (home.near === 'hatch') { inside.state = 3; inside.t = 0; inside.path = [[TRAP.at.x, TRAP.at.z + TRAP.d / 2 + .34]]; homeNear(''); }
+    if (home.near === 'hatch') { setTimeout(() => sfx('hatch', .32), 380); inside.state = 3; inside.t = 0; inside.path = [[TRAP.at.x, TRAP.at.z + TRAP.d / 2 + .34]]; homeNear(''); }
     else if (home.near === 'tv') openTV();
-    else if (home.near === 'tt') { home.playing = !home.playing; musicTo(home.playing ? .8 : 0, 1.1); soundOn(); const k = home.near; home.near = ''; homeNear(k); }
+    else if (home.near === 'letter') openLetter();
+    else if (home.near === 'tt') { home.playing = !home.playing; musicTo(home.playing ? .8 : BG, 1.1); soundOn(); const k = home.near; home.near = ''; homeNear(k); }
     else if (home.near === 'journal') openJournal();
     else if (home.near === 'out') outside();
   }
@@ -1537,7 +1546,19 @@ async function start() {
   const TV_CH = [
     { yt: 'PSomwu9KssM', start: 6620, end: 6990, title: 'Live at C\u00e9geps en spectacle 2024', sub: 'Me, playing Ronroco \u00b7 C\u00e9gep du Vieux Montr\u00e9al' },
     { film: 'assets/video/tv-dolomites.mp4', poster: 'assets/img/about/tv-dolomites-cover.webp', title: 'The Dolomites, 2023', sub: 'Exploring the Dolomites \u00b7 Italy' }];
-  let tvEl = null;
+  let tvEl = null, letterEl = null;
+  function openLetter() {
+    if (letterEl) return;
+    for (const k in keys) keys[k] = false; player.speed = 0;
+    if (!document.querySelector('link[data-letter-font]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap'; l.setAttribute('data-letter-font', ''); document.head.appendChild(l); }
+    const o = letterEl = document.createElement('div'); o.className = 'world-letter'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', HOME_LETTER.title);
+    const esc = (x) => x.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    o.innerHTML = '<div class="world-letter__paper"><h2>' + esc(HOME_LETTER.title) + '</h2>' + HOME_LETTER.lines.map((l) => '<p>' + esc(l) + '</p>').join('') + '<p class="world-letter__sign">\u2014 ' + esc(HOME_LETTER.sign) + '</p></div><button type="button" class="world-letter__close" data-letter-close>Close</button>';
+    o.addEventListener('click', (e) => { if (e.target === o || e.target.closest('[data-letter-close]')) closeLetter(); });
+    document.body.appendChild(o); requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add('is-on')));
+    sfx('jump', .12, 1.3); if (placeEl) placeEl.classList.remove('is-on');      // (the rustle of paper)
+  }
+  function closeLetter() { if (!letterEl) return; const o = letterEl; letterEl = null; o.classList.remove('is-on'); setTimeout(() => o.remove(), 420); const k = home.near; home.near = ''; homeNear(k); }
   function openTV(ch = 0) {
     if (tvEl) return;
     for (const k in keys) keys[k] = false; player.speed = 0;
@@ -1569,6 +1590,7 @@ async function start() {
       inside.pos.set(1.7, 0, 2.5); inside.fwd.set(-.45, 0, -1).normalize(); player.speed = 0; home.near = ''; home.playing = false; home.spin = 0;
       elev.group.visible = true; TRAP.open = 0; for (const k in keys) keys[k] = false;
       if (home.video) home.video.play().catch(() => {});
+      musicTo(BG, 1.6);                                    // pass 4: the music goes on in the house
       travel = null; zoomSeq = null; nearP = null;
       if (mapEl) mapEl.hidden = true;
       if (placeEl) { placeEl.classList.remove('is-on'); placeEl.hidden = true; }
@@ -1590,7 +1612,7 @@ async function start() {
     const was = inside.kind;
     if (was !== 'house') Q.left(was);
     inside.on = false; inside.state = 0; inside.kind = 'house'; inside.base = ROOM; elev.group.visible = false; leavingTo = null; home.near = ''; home.playing = false;
-    if (home.video) home.video.pause(); closeTV(); closeJournal();
+    if (home.video) home.video.pause(); closeTV(); closeJournal(); closeLetter();
     if (mapEl && mode === 'walk') mapEl.hidden = false;
     if (placeEl) { placeEl.classList.remove('is-on'); placeEl.hidden = true; }
     DOOR.k = 0;
@@ -1614,7 +1636,7 @@ async function start() {
     else if (inside.state === 2) {
       homeRoam(dt);
       const near = Math.hypot(p.x - TVP.x, p.z - TVP.z - 1.15) < .72 ? 'tv' : Math.hypot(p.x - TRAP.at.x, p.z - TRAP.at.z) < 1.0 ? 'hatch'
-        : (Math.abs(p.x - VD.x) < VDL / 2 + .1 && p.z - VD.z > .2 && p.z - VD.z < 1.15) ? 'tt' : Math.hypot(p.x - JT.x + .5, p.z - JT.z) < .78 ? 'journal' : (p.z > 2.25 || p.x > 2.7) ? 'out' : '';
+        : (Math.abs(p.x - VD.x) < VDL / 2 + .1 && p.z - VD.z > .2 && p.z - VD.z < 1.15) ? (p.x < VD.x - .15 ? 'letter' : 'tt') : Math.hypot(p.x - JT.x + .5, p.z - JT.z) < .78 ? 'journal' : (p.z > 2.25 || p.x > 2.7) ? 'out' : '';
       homeNear(near);
       TRAP.open += ((near === 'hatch' ? .1 : 0) - TRAP.open) * (1 - Math.pow(.05, dt));      // it lifts a crack as he comes near: light under it
     }
@@ -1689,7 +1711,7 @@ async function start() {
   /* At rest: across the lake, a little above the lawn — the fire, the guitarist before his door, the house
      and its lit windows behind, the water in front. On a narrow screen it turns to keep the fire and the
      guitarist in the middle. */
-  const REST = { pos: V(0, FIRE.y + 2.45, 16.9), fov: 22.5 };      // pass 3: a little further back (it was +2.2, 15.4)      // pass 107: a little further and much lower: he is seen from in front, nearly at his own height (it was +6.6, 13.2)      // pass 105: closer, and from higher: the horizon stands higher in the picture (it was +5.0, 14.6, 26.5)      // pass 101: a little closer (it was 31)
+  const REST = { pos: V(0, FIRE.y + 2.52, 17.55), fov: 22.5 };      // pass 4: a touch further back again (it was +2.45, 16.9)      // pass 3: a little further back (it was +2.2, 15.4)      // pass 107: a little further and much lower: he is seen from in front, nearly at his own height (it was +6.6, 13.2)      // pass 105: closer, and from higher: the horizon stands higher in the picture (it was +5.0, 14.6, 26.5)      // pass 101: a little closer (it was 31)
   const restCam = new THREE.PerspectiveCamera(30, 1.4, .1, 500);
   const REST_AIM = FIRE.clone().lerp(SEAT.clone().multiplyScalar(FIRE.length()), .55);
   let fix = null;                                          // set while walking: how the full screen relates to the hero's frame
@@ -1760,7 +1782,7 @@ async function start() {
       vec2 q = vUv - .5; c *= (1. - dot(q, q) * .62) * exposure;
       c = clamp((c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14), 0., 1.);     // a film curve: deep shadows, a long warm shoulder
       float l_ = dot(c, vec3(.2126, .7152, .0722)); c = clamp(mix(vec3(l_), c, 1.1), 0., 1.);
-      c = clamp(c * mix(vec3(1.), vec3(.93, 1.02, 1.07), (1. - smoothstep(.0, .32, l_)) * grade) * mix(vec3(1.), vec3(1.05, 1.0, .93), smoothstep(.42, 1., l_) * grade), 0., 1.);      // scene-rebuild: a light grade — the shadows a little teal, the lights a little warm
+      c = clamp(c * mix(vec3(1.), vec3(1.02, .98, 1.03), (1. - smoothstep(.0, .32, l_)) * grade) * mix(vec3(1.), vec3(1.05, 1.0, .93), smoothstep(.42, 1., l_) * grade), 0., 1.);      // scene-rebuild: a light grade — the shadows a little teal, the lights a little warm
       c = mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c));
       if (ps2 > .001) {
         float l2 = dot(c, vec3(.2126, .7152, .0722)); vec3 p = clamp(mix(vec3(l2), c, 1.12), 0., 1.);
@@ -2000,6 +2022,7 @@ async function start() {
       const rl = v2.length(), air = rl - land.hull(v3.copy(v2).divideScalar(rl)) - Math.abs(turn) * .12;
       if (air > best) { best = air; end.copy(v2); if (air < .35) end.multiplyScalar((rl + .35 - air) / rl); }
     });
+    if (p.id === 'lab') setTimeout(() => sfx('door', .3), 650);      // pass 4: the cabin's door, as the picture closes on it
     zoomSeq = { t: 0, at: p.look, end, open: null, go:      /* pass 102: the house's door stays shut: the picture comes close, fades out, and he is inside (it was `p.id === 'lab' ? DOOR : null`) */
       p.id === 'lab' ? goInside : () => { window.location.href = p.href; } };
   }
@@ -2095,11 +2118,10 @@ async function start() {
     'Posters, a bike-shop brand, a car\u2019s screen\u2026 Jaime designs a bit of everything. Scroll the site to see.'
   ];
   const NUDGES = {
-    lab: 'See the little house? That\u2019s Jaime\u2019s home. Go in: the elevator inside goes down to his Underground Lab.',
+    lab: 'See the little house? That\u2019s Jaime\u2019s home. Go in: the hatch in the floor goes down to his Underground Lab.',
     about: 'Psst! The little lake by the camp. Look into it. Trust me.',
     contact: 'That old phone on the armchair really works. It\u2019s how you reach Jaime.',
-    portal: 'The violet portal is how we got here. Jump in if you want the story.',
-    race: 'You can run, you know. Hold Shift: the rings at the end of the lantern path are waiting.'
+    portal: 'The violet portal is how we got here. Jump in if you want the story.'
   };
   let factBag = [], chatAt = 0;
   function remark() {
@@ -2132,16 +2154,30 @@ async function start() {
     try {
       actx = new AC(); const n = Math.floor(actx.sampleRate * .3); noiseBuf = actx.createBuffer(1, n, actx.sampleRate);
       const d = noiseBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      sfxLoad();
     } catch (e) { actx = null; }
   }
-  function footstep(wet) {
-    if (NO_SFX) return;                                    // pass 81: no sound effects made in code
-    if (!actx || actx.state !== 'running') return;
-    const t = actx.currentTime, src = actx.createBufferSource(), bp = actx.createBiquadFilter(), g = actx.createGain();
-    src.buffer = noiseBuf; src.playbackRate.value = .7 + Math.random() * .5;
-    bp.type = 'bandpass'; bp.frequency.value = wet ? 650 + Math.random() * 300 : 1500 + Math.random() * 1500; bp.Q.value = .7;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.014 + Math.random() * .008, t + .014); g.gain.exponentialRampToValueAtTime(.0004, t + .13);      // pass 75: a third of what they were
-    src.connect(bp); bp.connect(g); g.connect(actx.destination); src.start(t); src.stop(t + .17);
+  /* pass 4: real recorded sounds (CC0, from OpenGameArt: credits.txt) — his steps on grass, on wood and on water, the
+     cabin's door, the hatch, a jump and its landing — all in one small file, cut at these times (seconds: start, length) */
+  const SFX = {grass1: [0.12, 0.4229], grass2: [0.6629, 0.327], grass3: [1.1098, 0.3013], grass4: [1.5312, 0.3261], wood1: [1.9772, 0.2343], wood2: [2.3315, 0.2272], wood3: [2.6787, 0.3017], water1: [3.1004, 0.38], water2: [3.6004, 0.38], door: [4.1004, 0.8096], hatch: [5.03, 0.736], jump: [5.8861, 0.4743], land: [6.4803, 0.2481]};
+  let sfxBuf = null, sfxLoading = false, stepAlt = 0;
+  function sfxLoad() {
+    if (sfxBuf || sfxLoading || !actx) return; sfxLoading = true;
+    fetch(new URL('../audio/sfx.mp3?v=1', import.meta.url)).then((r) => r.arrayBuffer())
+      .then((ab) => new Promise((ok, no) => { const pr = actx.decodeAudioData(ab, ok, no); if (pr && pr.then) pr.then(ok, no); }))
+      .then((b) => { sfxBuf = b; }).catch(() => { sfxLoading = false; });
+  }
+  function sfx(name, gain = .15, rate = 1) {
+    if (MUTE || !actx || actx.state !== 'running') return;
+    if (!sfxBuf) { sfxLoad(); return; }
+    const q = SFX[name]; if (!q) return;
+    const src = actx.createBufferSource(), g = actx.createGain(); src.buffer = sfxBuf; src.playbackRate.value = rate; g.gain.value = gain;
+    src.connect(g); g.connect(actx.destination); src.start(actx.currentTime, q[0], q[1]);
+  }
+  function footstep(surface) {                              // subtle: under the music, never over it
+    const pick = surface === 'water' ? ['water1', 'water2'] : surface === 'wood' ? ['wood1', 'wood2', 'wood3'] : ['grass1', 'grass2', 'grass3', 'grass4'];
+    stepAlt = (stepAlt + 1 + Math.floor(Math.random() * (pick.length - 1))) % pick.length;
+    sfx(pick[stepAlt], surface === 'water' ? .17 : surface === 'wood' ? .2 : .1, .92 + Math.random() * .16);
   }
 
   function chirp(ch) {                                     // Evi's voice: a small soft note now and then, low and round (pass 75: it was high and sharp)
@@ -2221,7 +2257,8 @@ async function start() {
     soundOff = !on; MUTE = URL_MUTE || soundOff; window.__uljoSoundOff = MUTE;
     try { localStorage.setItem('uljo-sound', soundOff ? 'off' : 'on'); } catch (e) {}
     if (songEl) { try { songEl.muted = MUTE; } catch (e) {} }
-    if (!MUTE) soundOn();
+    if (!MUTE) soundOn(); else if (actx) { try { actx.suspend(); } catch (e) {} }      // pass 4: muted: the steps, the doors, everything — not only the music
+    if (!MUTE && actx && actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
     musicTo(music.want, .7); soundPaint();
     window.dispatchEvent(new Event('uljo-sound'));          // (the campfire of main.js listens)
   }
@@ -2365,6 +2402,7 @@ async function start() {
     if (mode !== 'walk') return;
     if (journalEl) { if (e.code === 'Escape') closeJournal(); return; }      // the journal is open: the keys are its own
     if (tvEl) { if (e.code === 'Escape' || e.code === 'KeyE') closeTV(); return; }      // so is the television
+    if (letterEl) { if (e.code === 'Escape' || e.code === 'KeyE') closeLetter(); return; }      // and the letter
     if (Q.key(e)) { e.preventDefault(); return; }           // a quest has the keys: the studio's keyboard, the phone's shutter
     if (e.code === 'Escape') { if (mirror.state) exitMirror(); else leaveWalk(); return; }
     if (inside.on) {                                        // at home: he walks; E is the hatch, the television, the records, the way out
@@ -2516,10 +2554,13 @@ async function start() {
       }
     }
     const grounded = player.h <= sup + .001 && player.vy <= 0;
-    if (keys.Space && grounded && upNow && !mirror.state) player.vy = 5.4;      // a jump: about a metre and a third
+    if (keys.Space && grounded && upNow && !mirror.state) { player.vy = 5.4; sfx(player.wet ? 'water2' : 'jump', player.wet ? .12 : .09, 1.1); }      // a jump: about a metre and a third
     if (player.vy > 0 || player.h > sup + .001) {
       player.h += player.vy * dt; player.vy -= 11 * dt;
-      if (player.h <= sup && player.vy <= 0) { player.h = sup; player.vy = 0; }
+      if (player.h <= sup && player.vy <= 0) {
+        player.h = sup; player.vy = 0;
+        if (player.wet) { sfx('water1', .22, .9); life.ripple(v1.copy(player.n).multiplyScalar(player.wet + .01), uTime.value); } else sfx('land', .26, .95);      // pass 4: he lands
+      }
     } else { player.h = sup; player.vy = 0; }
     if (player.h < 1.0) for (let i = 0; i < obstacles.length; i++) {            // trunks, rocks and the fire are solid (not for someone up in the air)
       const o = obstacles[i], d = player.n.dot(o.dir);
@@ -2535,21 +2576,26 @@ async function start() {
     /* the planet's own things — trunks, walls, rocks, banks: he slides along them, and never goes in */
     const ghost = mirror.state === 2 || (travel && travel.ghost && travel.i >= travel.pts.length - 1) || player.h > 1.0 || onSteps;
     if (!ghost) {
-      let fr = land.free(player.n);
+      const fa = freeAt; let fr = fa(player.n);
       for (let it = 0; it < 4 && fr < BODY; it++) {
         const e1 = tangent(v1.copy(player.fwd), player.n), e2 = v3.crossVectors(player.n, e1), eps = .12 / R;
-        const g1 = land.free(v2.copy(player.n).addScaledVector(e1, eps).normalize()) - land.free(v2.copy(player.n).addScaledVector(e1, -eps).normalize());
-        const g2 = land.free(v2.copy(player.n).addScaledVector(e2, eps).normalize()) - land.free(v2.copy(player.n).addScaledVector(e2, -eps).normalize());
+        const g1 = fa(v2.copy(player.n).addScaledVector(e1, eps).normalize()) - fa(v2.copy(player.n).addScaledVector(e1, -eps).normalize());
+        const g2 = fa(v2.copy(player.n).addScaledVector(e2, eps).normalize()) - fa(v2.copy(player.n).addScaledVector(e2, -eps).normalize());
         const gl = Math.hypot(g1, g2); if (gl < 1e-4) break;
         const mv = (BODY - fr + .012) / R / gl;
         player.n.addScaledVector(e1, g1 * mv).addScaledVector(e2, g2 * mv).normalize();
-        fr = land.free(player.n);
+        fr = fa(player.n);
       }
-      if (fr < BODY - .1 && land.free(prevN) > fr) player.n.copy(prevN);       // nothing to slide along: he stays where he was
+      if (fr < BODY - .1 && fa(prevN) > fr) player.n.copy(prevN);       // nothing to slide along: he stays where he was
       tangent(cam.f, player.n); tangent(player.fwd, player.n);
     }
   }
   const BODY = .2, prevN = new THREE.Vector3(), v4m = new THREE.Matrix4();
+  /* pass 4: the land's "free" map was measured on the old island — its trees, rocks and walls, most of them no longer
+     there: invisible walls he bumped into. It only counts round the cabin now (its walls and porch); everything else that
+     stands is in obstacles (trunks, boulders, the fire), and the water can be walked on. */
+  const CABIN_N = kit.cabin ? kit.cabin.position.clone().normalize() : null, fv = new THREE.Vector3();
+  const freeAt = (n) => (!CABIN_N || Math.acos(clamp(n.dot(CABIN_N), -1, 1)) * R > 4.6 || lakeAt(fv.copy(n)) > -.6) ? 1 : land.free(n);
 
   /* ---------- the quests (pass 75): three things to do, each one a project of his — quests.js ---------- */
   const Q = makeQuests({
@@ -2564,7 +2610,7 @@ async function start() {
   /* ---------- the frame ---------- */
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   { const skip = () => { if (life.introK < 1 && life.introT0 !== undefined) life.introT0 = Math.min(life.introT0, uTime.value - LIFE.intro.seconds * .8); };      // scene-rebuild: a scroll, a click or a key ends the opening glide
-    ['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, skip, { passive: true })); }
+    ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, skip, { passive: true })); }      // pass 4: not a scroll (it made the camera jump)
   window.addEventListener('pointermove', (e) => { mouse.x = e.clientX / window.innerWidth * 2 - 1; mouse.y = e.clientY / window.innerHeight * 2 - 1; ptr.x = e.clientX; ptr.y = e.clientY; ptr.mouse = e.pointerType === 'mouse'; }, { passive: true });
   /* over the title screen Evi is the cursor: she flies where the hand points; Play sends her back to him */
   const ptr = { x: -1, y: -1, mouse: false, on: false, fine: window.matchMedia('(hover: hover) and (pointer: fine)').matches };
@@ -2595,7 +2641,9 @@ async function start() {
     blend = clamp(blend + (walking ? dt / 1.5 : -dt / .4), 0, 1);
     const st = player.stand * player.stand * (3 - 2 * player.stand);
     if (walking && inside.on) insideStep(dt); else if (walking && !Q.busy) walk(dt, t); else if (walking) { player.speed = 0; if (!Q.driving) keys.Space = false; }
-    { const d0 = player.dip; player.dip += (ground(player.n) - R - player.dip) * (1 - Math.pow(.002, dt)); if (player.h > 0) player.h = Math.max(0, player.h - (player.dip - d0)); }      // up in the air (or on a stone) he keeps his true height when the ground under him dips
+    { const d0 = player.dip, lk = lakeAt(player.n), gr = ground(player.n);      // pass 4: he walks on the water: inside the rim its surface holds him (the land grid there is not the bed)
+      player.wet = lk > 0 ? lakeAt.lake.level + .012 : 0;
+      player.dip += ((player.wet || gr) - R - player.dip) * (1 - Math.pow(.002, dt)); if (player.h > 0) player.h = Math.max(0, player.h - (player.dip - d0)); }      // up in the air (or on a stone) he keeps his true height when the ground under him dips
     /* pass 77: looking into the water was stiff — one short move, everything at once. Now it takes its time and is eased at
        both ends; the knees give first, then the back, then the head, and the eye only follows once he is leaning */
     mirror.k = clamp(mirror.k + (mirror.state === 2 ? dt / (mirror.go ? 1.05 : 2.5) : -dt / 1.15), 0, 1);      // (pass 90: asked for, the look is quick)
@@ -2659,6 +2707,17 @@ async function start() {
     waterMat.uniforms.uFlick.value = .8 + amp * .3 * fl; portalGlow.material.uniforms.k.value = 1 + amp * .22 * Math.sin(t * 1.1);
     const fy = Math.atan2(camera.position.x - fire.position.x, camera.position.z - fire.position.z);
     flames.forEach((f, i) => { f.rotation.y = fy + i * .5; });
+    { /* pass 4: the cursor is the wind — near the fire on screen, the flames lean away from it, and flicker harder as it moves */
+      v2.copy(FIRE).addScaledVector(UP, .3).project(camera);
+      const sxp = (v2.x - mouse.x) * innerWidth / 2, syp = (v2.y + mouse.y) * innerHeight / 2, px = Math.hypot(sxp, syp);
+      const near = ptr.mouse && !calm && v2.z < 1 && !inside.on ? sst(240, 40, px) : 0;
+      const mv = WIND.mx === null ? 0 : Math.hypot(mouse.x - WIND.mx, mouse.y - WIND.my) / Math.max(dt, .016); WIND.mx = mouse.x; WIND.my = mouse.y;
+      WIND.g.value += (Math.min(1, mv * .5) * near - WIND.g.value) * (1 - Math.pow(.03, dt));
+      v3.set(1, 0, 0).applyQuaternion(camera.quaternion); v3.addScaledVector(UP, -v3.dot(UP)).normalize();
+      const side = sxp / (Math.abs(sxp) + 35);
+      WIND.target.copy(v3).multiplyScalar(side * near * (.17 + .2 * WIND.g.value)).addScaledVector(UP, -near * .03);
+      if (Number.isFinite(WIND.target.x + WIND.target.y + WIND.target.z)) WIND.u.value.lerp(WIND.target, 1 - Math.pow(.015, dt));      // (the very first frame, before the camera is set, gives no number)
+      if (!Number.isFinite(WIND.u.value.x + WIND.u.value.y + WIND.u.value.z)) WIND.u.value.set(0, 0, 0); if (!Number.isFinite(WIND.g.value)) WIND.g.value = 0; }
     sparkSeed.forEach((s, i) => {
       const u = (t * s.w * .32 + s.o) % 1, y = FIRE.y - .05 + u * 2.1 * s.s, a = s.a + u * 3.2, r = s.r * (1 + u * 2.4);
       v1.set(Math.cos(a) * r + Math.sin(t * 1.3 + i) * .05 * u, y, Math.sin(a) * r);
@@ -2704,24 +2763,27 @@ async function start() {
     }
     if (life.introT0 === undefined) life.introT0 = t + INTRO_END / 1000 * .55;      // scene-rebuild: the opening glide (see below) and the picture coming up out of the dark
     { const u = clamp((t - life.introT0) / LIFE.intro.seconds, 0, 1); life.introK = calm ? 1 : Math.max(life.introK, 1 - Math.pow(1 - u, 3)); life.introU = calm ? 1 : Math.max(life.introU || 0, u); }
-    if (dive.state !== 1 && life.introU < 1) { dimK *= sst(0, .5, life.introU); film.uniforms.dim.value = Math.min(film.uniforms.dim.value, dimK + .02); }
+    /* pass 4: no coming up out of the dark at the opening any more (the fire seemed to be lit first, then the rest): the picture is there, whole, as the logo goes */
     film.uniforms.dim.value += (dimK - film.uniforms.dim.value) * (dive.state ? 1 : .2);
-    if (amp && blend < 1 && dive.state !== 1) {                                // a slight lean with the pointer: it is a place, not a picture
-      restCam.position.addScaledVector(v1.set(1, 0, 0).applyQuaternion(restCam.quaternion), mouse.sx * .22)
-        .addScaledVector(v2.set(0, 1, 0).applyQuaternion(restCam.quaternion), -mouse.sy * .1);
+    /* pass 4: the camera's own life (the lean, the breath, the slow swing) no longer stops dead at the first scrolled
+       pixel — that snap read as the scene restarting. It fades out over the first part of the scroll instead. */
+    const idle = dive.state === 1 ? 1 - sst(0, .12, clamp(window.scrollY / Math.max(1, dive.top), 0, 1)) : dive.state ? 0 : 1;
+    if (amp && blend < 1 && idle > 0) {                                // a slight lean with the pointer: it is a place, not a picture
+      restCam.position.addScaledVector(v1.set(1, 0, 0).applyQuaternion(restCam.quaternion), mouse.sx * .22 * idle)
+        .addScaledVector(v2.set(0, 1, 0).applyQuaternion(restCam.quaternion), -mouse.sy * .1 * idle);
     }
     /* scene-rebuild: the title camera breathes, turns a little toward the pointer, and at the start glides in from
        further out while the picture comes up out of the dark (skipped by a scroll, a click or a key; none of it with
        reduced motion) */
-    if (amp && blend < 1 && dive.state !== 1) {
-      const B = LIFE.breathe, w = t * 6.2832 / B.period, e = 1 - life.introK;
-      restCam.position.addScaledVector(v1.set(1, 0, 0).applyQuaternion(restCam.quaternion), Math.sin(w) * B.pos)
-        .addScaledVector(v2.set(0, 1, 0).applyQuaternion(restCam.quaternion), Math.sin(w * .63 + 1.3) * B.pos * .6 + LIFE.intro.up * e)
+    if (amp && blend < 1 && idle > 0) {
+      const B = LIFE.breathe, w = t * 6.2832 / B.period, e = (1 - life.introK) * idle;
+      restCam.position.addScaledVector(v1.set(1, 0, 0).applyQuaternion(restCam.quaternion), Math.sin(w) * B.pos * idle)
+        .addScaledVector(v2.set(0, 1, 0).applyQuaternion(restCam.quaternion), Math.sin(w * .63 + 1.3) * B.pos * .6 * idle + LIFE.intro.up * e)
         .addScaledVector(v3.set(0, 0, 1).applyQuaternion(restCam.quaternion), LIFE.intro.back * e);
-      restCam.rotateY(-mouse.sx * LIFE.tilt.yaw + Math.sin(w * .8) * B.rot); restCam.rotateX(-mouse.sy * LIFE.tilt.pitch + Math.cos(w * .55) * B.rot);
+      restCam.rotateY((-mouse.sx * LIFE.tilt.yaw + Math.sin(w * .8) * B.rot) * idle); restCam.rotateX((-mouse.sy * LIFE.tilt.pitch + Math.cos(w * .55) * B.rot) * idle);
       /* pass 3: a slight dynamic perspective — the eye swings a little round the camp (with the pointer, and slowly by
          itself), still looking at it, so the near trees slide past the far ones */
-      { const O = LIFE.orbit, wo = t * 6.2832 / O.period, yaw = -mouse.sx * O.yaw + Math.sin(wo) * O.drift, pitch = mouse.sy * O.pitch + Math.sin(wo * .7 + 1.1) * O.drift * .35;
+      { const O = LIFE.orbit, wo = t * 6.2832 / O.period, yaw = (-mouse.sx * O.yaw + Math.sin(wo) * O.drift) * idle, pitch = (mouse.sy * O.pitch + Math.sin(wo * .7 + 1.1) * O.drift * .35) * idle;
         qa.setFromAxisAngle(UP, yaw); v1.set(1, 0, 0).applyQuaternion(restCam.quaternion); qb.setFromAxisAngle(v1, pitch); qa.multiply(qb);
         v2.copy(restCam.position).sub(REST_AIM).applyQuaternion(qa); restCam.position.copy(REST_AIM).add(v2); restCam.quaternion.premultiply(qa); }
       restCam.updateMatrixWorld(true);
@@ -2887,7 +2949,14 @@ async function start() {
       }
       if (frameNo % 4 === 0) drawMap();
       const stepN = Math.floor(player.phase / Math.PI);
-      if (stepN !== lastStep) { lastStep = stepN; if (player.speed > .5 && player.h <= 0 && player.stand >= 1) footstep(lakeAt(player.n) > -.35); }
+      if (stepN !== lastStep) {
+        lastStep = stepN;
+        if (player.speed > .5 && player.h <= 0 && player.stand >= 1) {
+          footstep(player.wet ? 'water' : 'grass');
+          if (player.wet) life.ripple(v1.copy(player.n).multiplyScalar(player.wet + .01).addScaledVector(player.fwd, .12), uTime.value);      // pass 4: the water rings round each step
+        }
+      }
+      if (player.wet && player.speed < .3 && t - (player.wetRing || 0) > 1.3) { player.wetRing = t; life.ripple(v1.copy(player.n).multiplyScalar(player.wet + .01), uTime.value); }      // and slowly round him standing
     }
     for (let i = 0; i < PLACES.length; i++) { const g = PLACES[i].glow; g.material.uniforms.k.value = 0; }      // pass 104: no coloured auras over the places (it was ((nearP ? 1.5 : .8) + .25 sin) * blend)      // the little lights are for the walk: the picture at rest has none
     if (sayEl && !sayEl.hidden && sayUntil && t > sayUntil) sayDone();
@@ -3050,12 +3119,12 @@ async function start() {
   musicTo(menuVol(), 3); onScroll(); menuTalk(document.querySelector('[data-intro]') ? 5200 : 2200);
   if (location.hash === '#playground') {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}      // pass 77: the mark is taken off the address, so a reload opens the title screen and not the walk
-    setTimeout(() => { if (mode === 'rest') { window.scrollTo(0, 0); enter(); } }, document.querySelector('[data-intro]') ? 3400 : 700);
+    setTimeout(() => { if (mode === 'rest') { window.scrollTo(0, 0); enter(); } }, document.querySelector('[data-intro]') ? 4400 : 700);      // pass 4: the intro is a second longer
   }      // "Playground" on the other pages comes straight here
 
   window.__world = { dbg, player, me, bones, THREE, grassChunks, SITQ, GQ, guitar, CHORDS, PLACES, inside, openJournal, toMenu: () => { if (mode === 'walk') leaveWalk(); },      // pass 96: the logo in the bar brings him back to the title screen
     react: reactTo, life, kit, LIFE, KIT, mouse,      // scene-rebuild: the menu's hover reactions (main.js), and the knobs
-    setSound, get muted() { return MUTE; }, home, homeAct, homeLoad, TRAP, openTV, closeTV, openHatch, meteor, sitByFire, enterPlace, keys, ROOM, Q, STATIONQ, station, buildStation, GQ, CHORDS, DOORQ, HATCHQ, CHAIRQ, buildDoor, buildHatch, buildChair, gems, say, sayDone, dive, setDive, menuTalk, indoors, outside, reachArm, inside, goInside, takeLift, elev, acts, mixer, TUNE, PLACES, travelTo, enterPlace, music, DOOR, HATCH, phone, phoneSeat, ring, sitToPlay, standUp, SONGS, get sitting() { return sitting; }, get jump() { return jump; }, land, LAKES, lakeAt, route, go, planetParts, landU, waterMat, FIRE, at, mirror, toRiver, exitMirror, water, ground, POSE, guitar, bones, info, dbg, perf, gov, ease, me, bones, THREE, scene, camera, restCam, renderer, film, lights: { key, rim, hemi, fireLight, fireFill }, mats: M, player, cam, POSE, REST, enter, leave: leaveWalk, obstacles,
+    setSound, get muted() { return MUTE; }, home, homeAct, homeLoad, TRAP, openTV, closeTV, WIND, openLetter, openHatch, meteor, sitByFire, enterPlace, keys, ROOM, Q, STATIONQ, station, buildStation, GQ, CHORDS, DOORQ, HATCHQ, CHAIRQ, buildDoor, buildHatch, buildChair, gems, say, sayDone, dive, setDive, menuTalk, indoors, outside, reachArm, inside, goInside, takeLift, elev, acts, mixer, TUNE, PLACES, travelTo, enterPlace, music, DOOR, HATCH, phone, phoneSeat, ring, sitToPlay, standUp, SONGS, get sitting() { return sitting; }, get jump() { return jump; }, land, LAKES, lakeAt, route, go, planetParts, landU, waterMat, FIRE, at, mirror, toRiver, exitMirror, water, ground, POSE, guitar, bones, info, dbg, perf, gov, ease, me, bones, THREE, scene, camera, restCam, renderer, film, lights: { key, rim, hemi, fireLight, fireFill }, mats: M, player, cam, POSE, REST, enter, leave: leaveWalk, obstacles,
     get mode() { return mode; }, resize: () => { cssW = 0; resize(); },
     /* run frames by hand (a hidden tab gets no animation frames): n frames of dt seconds */
     step: (n = 1, dt = 1 / 60) => { dbg.dt = dt; for (let i = 0; i < n; i++) frame(); dbg.dt = 0; clock.getDelta(); } };

@@ -864,7 +864,7 @@
 
     function level() {
       if (window.__uljoSoundOff) return 0;
-      if (document.body.classList.contains('is-walking')) return .45;
+      if (document.body.classList.contains('is-walking')) return 1;      /* pass 4: walking, the fire is as loud as on the title screen (it was .45) */
       return window.scrollY < window.innerHeight * 0.9 ? 1 : 0;
     }
     function sync() {
@@ -898,6 +898,7 @@
     }
     window.addEventListener('scroll', sync, { passive: true });
     window.addEventListener('uljo-sound', sync);
+    window.addEventListener('uljo-sound', function () { if (!ctx) return; try { if (window.__uljoSoundOff) ctx.suspend(); else ctx.resume(); } catch (e) {} });      /* pass 4: muted means every sound here stops, not only the music */
     new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
     /* — the fire — */
@@ -2026,8 +2027,11 @@
       var W = why.offsetWidth, H = why.offsetHeight;
       var x = (ir.left - wr.left) / k, y = (ir.top - wr.top) / k, w = ir.width / k, h = ir.height / k;      // where the tall picture rests, in the section's own space
       /* pass 98: it starts wide (16:9 at most), with room round it: under the bar and away from the window's sides */
+      /* pass 4: its sides on the page's own margins (the section's padding: where his words start on the left, where the
+         tall picture ends on the right, pass3.css), so the right edge stays where it is while it closes in */
       var bar = document.querySelector('.topbar'), bh = bar ? bar.offsetHeight : 0, g = Math.max(16, Math.min(40, W * .028));
-      var w0 = W - 2 * g, avail = H - bh - 2 * g, h0 = Math.min(avail, w0 * 9 / 16), x0 = g, y0 = bh + g + (avail - h0) / 2;
+      var wcs = getComputedStyle(why), pl = parseFloat(wcs.paddingLeft) || g, pr = parseFloat(wcs.paddingRight) || g;
+      var w0 = W - pl - pr, avail = H - bh - 2 * g, h0 = Math.min(avail, w0 * 9 / 16), x0 = pl, y0 = bh + g + (avail - h0) / 2;
       whyFrame.style.left = (x0 + (x - x0) * m).toFixed(1) + 'px'; whyFrame.style.top = (y0 + (y - y0) * m).toFixed(1) + 'px';
       whyFrame.style.width = (w0 + (w - w0) * m).toFixed(1) + 'px'; whyFrame.style.height = (h0 + (h - h0) * m).toFixed(1) + 'px';
       whyFrame.style.setProperty('--m', m.toFixed(3));
@@ -2090,15 +2094,17 @@
     (function () {
       var pinEl = sec.querySelector('.lab__pin'); if (!pinEl || reduceMo) return;
       fliesEl = document.createElement('div'); fliesEl.className = 'lab__flies'; fliesEl.setAttribute('aria-hidden', 'true');
-      for (var fi = 0, h = ''; fi < 15; fi++) {      // scene-rebuild pass 2: 15 (it was 14), and easier to see
+      for (var fi = 0, h = ''; fi < 12; fi++) {      // scene-rebuild pass 2: 15 (it was 14), and easier to see · pass 4: 12, a few less
         var r = Math.random, sz = 20 + r() * 24;
         h += '<i style="--x:' + (4 + r() * 92).toFixed(1) + '%;--y:' + (12 + r() * 78).toFixed(1) + '%;--r:' + sz.toFixed(0) + 'px;--dx:' + ((r() < .5 ? -1 : 1) * (40 + r() * 70)).toFixed(0) + 'px;--dy:' + ((r() < .5 ? -1 : 1) * (26 + r() * 50)).toFixed(0) + 'px;--a:' + (9 + r() * 9).toFixed(1) + 's;--b:' + (6 + r() * 7).toFixed(1) + 's;--c:' + (2.2 + r() * 3.4).toFixed(1) + 's;--dl:-' + (r() * 12).toFixed(1) + 's"><b></b></i>';
       }
       fliesEl.innerHTML = h; pinEl.appendChild(fliesEl);
     })();
+    /* pass 4: once they have come they stay, fixed to the window (pass3.css), however far down the page goes: they used
+       to go as the page went on past the lab's name. They go only when the page goes back up to the title screen. */
     function fliesSync(s) {
       if (!fliesEl) return;
-      var on = pop.on && pop.k >= 1 && s > -1.05 && s < .7;
+      var on = pop.on && pop.k >= 1 && s > -1.05;
       if (on !== fliesEl.classList.contains('is-on')) fliesEl.classList.toggle('is-on', on);
     }
     var EXT = 0;                                           // pass 77: it no longer turns, so it needs no sides
@@ -2422,15 +2428,23 @@
     /* pass 90: inside the lab the wheel is slowed (about half) and capped (at most about one and a half screens a second), so
        a big throw of the wheel cannot carry the page past a project; the page follows the wheel smoothly. Keys and fingers
        are left as they are. The listener that can stop the wheel is there only while the lab is on screen. */
+    /* pass 4: it takes the wheel from the very top of the page, not only from a quarter of a screen down: the first scroll
+       from the title screen went at the browser's pace and then, part way down, was taken over and slowed to half, so the
+       page stalled and changed speed under the hand. Now one smooth motion from the first notch: as fast as the hand
+       above the lab's name, slowing gently to the lab's pace (x .55) while the name comes up. */
     var wq = { target: null, raf: 0, set: -1, on: false };
     function wheelLimit(e) {
       if (e.ctrlKey || cased || staged) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;                 // a sideways swipe stays the browser's
+      var W = window.__world, B = document.body.classList;
+      if (B.contains('is-walking') || B.contains('is-listening') || (W && W.mode && W.mode !== 'rest')) { wq.target = null; return; }      // (the game, the record: the page does not move)
       var s0 = sNow();
-      if (s0 < -.75 || s0 > TOTAL - .1) { wq.target = null; return; }
+      if (s0 > TOTAL - .1) { wq.target = null; return; }
       e.preventDefault();
       var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? vh : 1);
       if (holding() && dy > 0 && s0 >= T1 - .01) return;
-      dy = Math.max(-vh * .1, Math.min(vh * .1, dy * .55));
+      var pace = .55 + .45 * (1 - ramp(s0, -.75, -.2));
+      dy = Math.max(-vh * .1, Math.min(vh * .1, dy * pace));
       var y = window.scrollY, base = wq.target == null ? y : wq.target;
       var tg = Math.max(0, Math.min(base + dy, y + vh * .45, document.documentElement.scrollHeight - vh));
       tg = Math.max(tg, y - vh * .45);
@@ -2772,10 +2786,11 @@
 
   /* ---------- the intro: the mark drawn in outline, then filled ------- */
   /* pass 3: pass3.css plays all of it (transform and opacity only, so the browser runs it by itself whatever the page
-     is doing): the overlay has gone 1.9 s after its first frame. This only tidies up once it has, and is not what times
-     it. A click, a key, the wheel or a touch plays the rest of it five times quicker. The overlay stays in the page,
-     unseen, until 3.5 s, as before (world.js looks for it while it builds). The inline script after the markup already
-     skipped it when coming back from another page of the site. */
+     is doing): the overlay has gone 2.9 s after its first frame (pass 4: a second longer; it was 1.9 s). This only
+     tidies up once it has, and is not what times it. A click, a key, the wheel or a touch plays the rest of it five
+     times quicker. The overlay stays in the page, unseen, for 1.6 s more (world.js looks for it while it builds). The
+     inline script after the markup already skipped it when coming back from another page of the site. Pass 4: its mark
+     stands on the title screen's mark (index.html, window.__introPlace); measured again if the window changes size. */
   (function intro() {
     var el = document.querySelector('[data-intro]');
     if (!el) return;
@@ -2797,7 +2812,12 @@
     evs.forEach(function (ev) { window.addEventListener(ev, hurry, { capture: true, passive: true }); });
     el.addEventListener('animationend', function (e) { if (e.target === el) done(); });
     var t0 = +el.getAttribute('data-t0') || 0;      // when its first frame came (the inline script)
-    setTimeout(done, Math.max(0, t0 + 1950 - performance.now()));      // (in case the end of its fade is never heard)
+    setTimeout(done, Math.max(0, t0 + 2950 - performance.now()));      // (in case the end of its fade is never heard)
+    if (window.__introPlace) {
+      var place = function () { if (!over) window.__introPlace(); else window.removeEventListener('resize', place); };
+      window.addEventListener('resize', place);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);      // (the menu's height, and so its mark's place, can move once its face has come)
+    }
   })();
 
   /* ---------- every plate opens big, full screen ------------- */

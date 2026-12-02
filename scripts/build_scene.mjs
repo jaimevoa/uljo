@@ -44,7 +44,7 @@ if (OLD) {
 const have = (id) => !!stats[id] && fs.existsSync(path.join(ROOT, 'public/models', manifest.assets.find((a) => a.id === id).category, id + '.glb'));
 let seed = SEED; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const rr = (a, b) => a + (b - a) * rnd(), pick = (a) => a[Math.floor(rnd() * a.length)];
-const CAMP = L.at(.7, -.2), FIRE = [0, 1, 0], SEAT = L.at(1.06, .14), POND = L.lakes[1];
+const CAMP = L.at(.7, -.2), FIRE = [0, 1, 0], SEAT = L.at(1.06, .14), POND = L.lakes.reduce((a, b) => (b.c[1] > a.c[1] ? b : a));      // the pond by the camp (pass 4: the far lake is gone)
 const H = (id) => stats[id].bbox[1], Wd = (id) => Math.max(stats[id].bbox[0], stats[id].bbox[2]);
 const offset = (d, east, toward) => { const [x, z] = L.mapOf(d); return L.at(x + east, z + toward); };      // camp side only
 const around = (d, dist, ang) => {                                    // a direction dist metres from d (anywhere on the planet)

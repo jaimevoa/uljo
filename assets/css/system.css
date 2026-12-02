@@ -3173,3 +3173,18 @@ html .lab__halo,html .lab__halo *{font-family:var(--hf,inherit)!important;letter
 .world-tv__chs button.is-on,.world-tv__close{background:#e8dbc3;color:#17130d}
 .world-tv__close:hover{background:#f2e7d3}
 @media (max-width:40em){.world-tv{padding:1rem}.world-tv__bar{flex-wrap:wrap}.world-tv__info{flex-basis:100%}}
+/* ============================================================
+   SCENE REBUILD — PASS 4 (world): no how-to-play keys panel; the letter in the house
+   ============================================================ */
+.world-keys{display:none!important}
+.world-letter{position:fixed;inset:0;z-index:9600;display:grid;place-items:center;align-content:center;gap:1.1rem;padding:1.5rem;background:rgba(8,6,4,.8);opacity:0;transition:opacity .4s ease}
+.world-letter.is-on{opacity:1}
+.world-letter__paper{width:min(34rem,100%);max-height:calc(100vh - 8rem);overflow:auto;padding:2.4rem 2.6rem 2rem;border-radius:.4rem;color:#2b2118;
+  background:#f6eedd radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%);box-shadow:0 1.6rem 4rem rgba(0,0,0,.5),inset 0 0 3rem rgba(160,120,60,.18);
+  font:500 1.55rem/1.45 "Caveat","Segoe Script","Bradley Hand",cursive;transform:translateY(1rem) rotate(-.6deg);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.world-letter.is-on .world-letter__paper{transform:rotate(-.6deg)}
+.world-letter__paper h2{margin:0 0 1rem;font:600 2rem/1.1 "Caveat","Segoe Script",cursive;color:#5a2a14}
+.world-letter__paper p{margin:0 0 .7rem}
+.world-letter__sign{text-align:right;margin-top:1.2rem!important}
+.world-letter__close{height:2.6rem;padding:0 1.2rem;border:0;border-radius:99rem;background:#e8dbc3;color:#17130d;font:600 .95rem/1 var(--font);cursor:pointer}
+.world-letter__close:hover{background:#f2e7d3}

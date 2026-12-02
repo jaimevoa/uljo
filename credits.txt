@@ -7,3 +7,19 @@ Grass tufts: Quaternius — CC0 — https://poly.pizza/u/Quaternius
 Rotary phone: CC BY — https://poly.pizza/m/esa-gfuZgup
 Page turn (journal pages, and slower for its cover): "Turning a page" by planish — public domain — https://commons.wikimedia.org/wiki/File:Turning_a_page.ogg (cut to 1.6 s).
 Television zap: "Static B" by Oreocooke — CC0 — https://commons.wikimedia.org/wiki/File:Static_B.wav (a third of a second of it).
+
+Surface detail photos (public/textures/detail/, packed by scripts/pack_detail.py), all from Poly Haven — CC0 (public domain) — https://polyhaven.com/license:
+  bark.jpg     "Pine Bark" by Dimitrios Savva — https://polyhaven.com/a/pine_bark
+  needles.jpg  "Forest Ground 03" (pine needles) by Rob Tuytel — https://polyhaven.com/a/forrest_ground_03
+  rock.jpg     "Mossy Rock" by Rob Tuytel — https://polyhaven.com/a/mossy_rock
+  wood.jpg     "Fine Grained Wood" by Rob Tuytel — https://polyhaven.com/a/fine_grained_wood
+  grass.jpg    "Forest Ground 01" by Rob Tuytel — https://polyhaven.com/a/forrest_ground_01
+  soil.jpg     "Forest Ground 04" by Rob Tuytel and Rico Cilliers — https://polyhaven.com/a/forest_ground_04
+  leaves.jpg   "Leafy Grass" by Charlotte Baglioni — https://polyhaven.com/a/leafy_grass
+
+Sound effects (assets/audio/sfx.mp3: cut, levelled and packed into one file), all CC0 (public domain), from OpenGameArt:
+  steps on grass   "Fantozzi's Footsteps (Grass/Sand & Stone)" by Fantozzi — https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+  steps on wood, jump rustle, landing   "Different steps on wood, stone, leaves, gravel and mud" by kddekadenz — https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud
+  steps on water   "Water Splash and sand footsteps" — https://opengameart.org/content/water-splash-and-sand-footsteps
+  door             "Door open, door close" — https://opengameart.org/content/door-open-door-close
+  door creak, hatch   "100 CC0 metal and wood SFX" — https://opengameart.org/content/100-cc0-metal-and-wood-sfx

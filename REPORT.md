@@ -188,3 +188,42 @@ What was asked, and what changed:
   fade. This is in `index.html` and `assets/css/pass3.css`.
 - **Contact page:** `contact.html` is back with a fixed layout: his card with a copy button on the left, a note form on
   the right that opens the visitor's mail app, and one column on phones. Every "Contact me" links to it.
+
+## Pass 4 (2026-12-02 night)
+
+- **Sky:** the dark disc beside the moon is gone (only the crescent and its glow). The orange sunset glow is replaced by
+  a soft violet. The old purple is back: last pass's colour grade had pushed the dark tones towards blue
+  (`film` in world.js; the shadow tint is now slightly violet).
+- **The far lake is gone** (the big one on the far side; the pond in the menu view stays). It's moved to `lakes_gone`
+  in planet.json, and the terrain and prop layout were rebuilt.
+- **Walking:**
+  - No more invisible walls. The land's "free" map was measured on the old island, so he bumped into trees and rocks that
+    are no longer drawn. It now only counts around the cabin (`freeAt` in world.js), and everything else that stands
+    is in `obstacles`.
+  - He can walk on the pond. Its surface holds him, rings spread at each step and slowly while he stands, and there's a
+    splash when he lands.
+- **Sound:**
+  - Real recorded effects (CC0, OpenGameArt; credits.txt) in one small file, `assets/audio/sfx.mp3`: steps on grass,
+    wood (in the house) and water, the cabin door, the hatches, a jump and its landing. All are quiet under the music.
+  - Mute now stops every sound source.
+  - The campfire is as loud in the game as on the title screen.
+  - The music keeps playing in the house, and the record player goes back to it when the needle is lifted.
+- **Title screen:**
+  - The fire no longer seems to light up at the opening (the scene doesn't fade up from black any more).
+  - The camera is a touch further back.
+  - The flames lean away from the cursor like wind, and flicker harder when it moves (`WIND` in world.js).
+  - Blog and Contact are in the menu, with their own hover reactions.
+  - The first scroll no longer snaps the camera: its breathing, swing and lean fade out over the first part of the
+    scroll.
+  - The intro is about a second longer, "My personal, personal portfolio" sits under the logo, and the logo lands
+    exactly on the menu logo.
+- **Game:** the bottom-right arrow-keys panel is removed.
+- **House:** a sealed letter lies on the record cabinet. E reads it on a sheet of paper. Its text (`HOME_LETTER` in
+  world.js) is a placeholder until the owner sends the story of how he got her.
+- **Page:**
+  - All the fireflies stay on screen once they appear (12 now).
+  - The whole "I tend to look for the music in everything" sentence is blue.
+  - The forest photo keeps the page margins through its transition and has rounded corners.
+  - "Let's connect" is bigger, and "Nice to meet you" is closer to the posters.
+  - The top bar is a few pixels taller, and button hovers are snappy.
+  - The wheel is handled from the very top of the page, so the first scroll doesn't stall.

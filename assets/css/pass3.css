@@ -2,64 +2,76 @@
    PASS 3 — loaded after system.css on every page.
    1 · the intro: the ULJO mark drawn in outline, then filled
    2 · the contact page
+   3 · pass 4: the home page's polish (menu, fireflies, the blue sentence, his picture, Let's connect, the bar, hovers)
    ============================================================ */
 
 /* ============================================================
    1 · THE INTRO — the mark comes as a thin outline drawn across, left to right, and then fills white, as the
-   Underground Lab's name does (system.css PASS 81); "My personal portfolio" and his name come in under it. Every
-   step is a transform or an opacity, so the browser plays it by itself, whatever the page is doing (the 3D scene
-   starts building at about 1.15 s). The timings, from the first frame:
-       0.06 → 0.80 s  the outline is drawn across (a soft-edged wipe, as the lab's)
-       0.36 → 0.98 s  "My personal portfolio" rises into place
-       0.50 → 1.10 s  his name, small, after it
-       0.58 → 1.18 s  the outline fills white
-       1.40 → 1.76 s  the mark and its words fade (and grow 3 %)
-       1.40 → 1.90 s  the whole overlay fades away and the page behind it clears
-   Gone at 1.9 s (main.js tidies up then; world.js INTRO_END should match).
+   Underground Lab's name does (system.css PASS 81); "My personal, personal portfolio" and his name come in under it.
+   Every step is a transform or an opacity, so the browser plays it by itself, whatever the page is doing.
+   Pass 4: a second longer (every step stretched by the same share), and the mark stands exactly where the title
+   screen's mark stands, left-aligned, its words left-aligned under it (index.html measures that mark: --ix, --iy, --iu);
+   at the end only the words go first, and the mark clears with the dark onto its twin: no jump. The timings, from the
+   first frame:
+       0.09 → 1.22 s  the outline is drawn across (a soft-edged wipe, as the lab's)
+       0.55 → 1.50 s  "My personal, personal portfolio" rises into place
+       0.76 → 1.68 s  his name, small, after it
+       0.89 → 1.81 s  the outline fills white
+       2.14 → 2.69 s  the two lines of words fade
+       2.14 → 2.90 s  the whole overlay fades away (the mark with it, onto the title screen's own) and the page clears
+   Gone at 2.9 s (main.js tidies up then; world.js INTRO_END should match: t0 + 2900).
    ============================================================ */
 .intro.intro--draw{
   z-index:9700;                                        /* over the Contact me pill too, so that everything waits behind it */
   background:rgba(0,0,0,.5);
   -webkit-backdrop-filter:blur(1.5rem) brightness(.7);backdrop-filter:blur(1.5rem) brightness(.7);      /* the page waits behind it, blurred, and clears as it fades */
   transition:none;
-  animation:introDrawOut .5s cubic-bezier(.4,0,.2,1) 1.4s both;
+  animation:introDrawOut .76s cubic-bezier(.4,0,.2,1) 2.14s both;
 }
 @keyframes introDrawOut{from{opacity:1;visibility:visible}to{opacity:0;visibility:hidden}}
 body.is-arriving > :not(.intro){filter:none}             /* (the blur is the overlay's own now: nothing on the page is redrawn for it) */
 .intro--draw .intro__defs{position:absolute;width:0;height:0;overflow:hidden}
 
-.intro--draw .intro__lockup{display:grid;justify-items:center;text-align:center;margin-top:-1.5vh;
-  animation:introDrawAway .36s cubic-bezier(.4,0,.2,1) 1.4s both}      /* the words and the mark go a little ahead of the dark, so they are not seen over the title screen's own mark */
-@keyframes introDrawAway{to{opacity:0;transform:scale(1.03)}}
+/* (until it is placed — no script — it waits in the middle, as before) */
+.intro--draw .intro__lockup{display:grid;justify-items:center;text-align:center;margin-top:-1.5vh}
+/* placed: on the title screen's mark. --ix/--iy: the top left of the logo's picture there; --iu: one of its pixels */
+.intro--draw.is-placed .intro__lockup{position:absolute;left:var(--ix);top:var(--iy);margin:0;justify-items:start;text-align:left}
+/* the title screen's mark holds still (no float) while the intro is over it, so the two meet exactly; it floats on after */
+body.is-arriving .hero-menu__logo{animation:none}
 
 /* the mark: the logo's own shape (uljo-star-open.png, traced), once as a line and once filled */
 .intro--draw .intro__logo{position:relative;width:min(14.5rem,56vw);aspect-ratio:1030/602}
+.intro--draw.is-placed .intro__logo{width:calc(1030 * var(--iu));margin:calc(-8 * var(--iu)) 0 0 calc(-8 * var(--iu))}      /* (its drawing has 8 px of room round the picture) */
 /* the wipe: a box with a soft right edge slides across from the left; what it holds slides the other way at the same
    pace, so the mark stands still and is uncovered from left to right. The box is wider than the mark by its soft
    edge, so that at the end the edge has gone past the last letter. */
 .intro--draw .intro__wipe{position:absolute;top:0;bottom:0;left:0;width:116%;overflow:hidden;
   -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 15%),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 15%),transparent);
-  transform:translate3d(-100%,0,0);animation:introDrawWipe .74s cubic-bezier(.45,.05,.4,1) .06s forwards}
-.intro--draw .intro__wipe-in{position:absolute;inset:0;transform:translate3d(100%,0,0);animation:introDrawWipe .74s cubic-bezier(.45,.05,.4,1) .06s forwards}
+  transform:translate3d(-100%,0,0);animation:introDrawWipe 1.13s cubic-bezier(.45,.05,.4,1) .09s forwards}
+.intro--draw .intro__wipe-in{position:absolute;inset:0;transform:translate3d(100%,0,0);animation:introDrawWipe 1.13s cubic-bezier(.45,.05,.4,1) .09s forwards}
 @keyframes introDrawWipe{to{transform:translate3d(0,0,0)}}
 .intro--draw .intro__wipe-in svg{position:absolute;left:0;top:0;width:calc(100% / 1.16);height:100%;overflow:visible}
 /* the line: as thin as the lab's, its pale blue-white; it gives way as the white comes */
 .intro--draw .intro__line{fill:none;stroke:rgb(214,240,255);stroke-width:1.2px;stroke-linejoin:round;
-  animation:introDrawLine .6s cubic-bezier(.4,0,.2,1) .58s forwards}
+  animation:introDrawLine .92s cubic-bezier(.4,0,.2,1) .89s forwards}
 @keyframes introDrawLine{to{opacity:0}}
-.intro--draw .intro__fill{fill:#fff;stroke:none;opacity:0;animation:introDrawFill .6s cubic-bezier(.4,0,.2,1) .58s forwards}
+.intro--draw .intro__fill{fill:#fff;stroke:none;opacity:0;animation:introDrawFill .92s cubic-bezier(.4,0,.2,1) .89s forwards}
 @keyframes introDrawFill{to{opacity:1}}
 
-/* the words under it: a short line, then his name, small */
+/* the words under it: a short line, then his name, small; they go a little ahead of the dark (the mark stays to the end) */
 html .intro--draw .intro__tag{margin:clamp(1.1rem,2.6vh,1.6rem) 0 0;font-family:var(--font-head)!important;font-size:clamp(1.05rem,1.3vw,1.3rem);font-weight:400;line-height:1.2;
-  letter-spacing:-.035em!important;color:#fff;opacity:0;animation:introDrawRise .62s cubic-bezier(.2,.7,.2,1) .36s forwards}
+  letter-spacing:-.035em!important;color:#fff;opacity:0;
+  animation:introDrawRise .95s cubic-bezier(.2,.7,.2,1) .55s forwards,introDrawGo .55s cubic-bezier(.4,0,.2,1) 2.14s forwards}
 html .intro--draw .intro__name{margin:.6rem 0 0;padding-left:.3em;font-family:var(--font)!important;font-size:clamp(.7rem,.74vw,.76rem);font-weight:400;line-height:1;
-  letter-spacing:.3em!important;text-transform:uppercase;color:rgba(255,255,255,.56);opacity:0;animation:introDrawRise .6s cubic-bezier(.2,.7,.2,1) .5s forwards}
+  letter-spacing:.3em!important;text-transform:uppercase;color:rgba(255,255,255,.56);opacity:0;
+  animation:introDrawRise .92s cubic-bezier(.2,.7,.2,1) .76s forwards,introDrawGo .55s cubic-bezier(.4,0,.2,1) 2.14s forwards}
+html .intro--draw.is-placed .intro__name{padding-left:0}      /* (that room only balanced the letter-spacing when it was centred) */
 @keyframes introDrawRise{from{opacity:0;transform:translate3d(0,.5rem,0)}to{opacity:1;transform:none}}
+@keyframes introDrawGo{to{opacity:0}}
 
-/* less motion: no wipe, no rise: the finished mark and its words fade in, stay a moment and fade away (1.5 s) */
+/* less motion: no wipe, no rise: the finished mark and its words fade in, stay and fade away (gone at 2.9 s too) */
 @media (prefers-reduced-motion:reduce){
-  html .intro.intro--draw{animation:introDrawOut .4s ease 1.1s both;animation-duration:.4s!important}      /* (style.css cuts every animation to nothing here: these fades are kept) */
+  html .intro.intro--draw{animation:introDrawOut .4s ease 2.5s both;animation-duration:.4s!important}      /* (style.css cuts every animation to nothing here: these fades are kept) */
   html .intro--draw .intro__lockup{opacity:0;animation:introDrawCalm .35s ease .05s forwards;animation-duration:.35s!important}
   .intro--draw .intro__wipe,.intro--draw .intro__wipe-in{animation:none;transform:none;-webkit-mask-image:none;mask-image:none}
   .intro--draw .intro__line{display:none}
@@ -147,3 +159,71 @@ html .hello__h{grid-column:1/-1;margin:0 0 .15rem;font-size:max(22px,1.6rem);fon
   .hello__form{grid-template-columns:1fr;padding:20px 18px 22px}
   .hello__card{padding:18px}
 }
+
+/* ============================================================
+   3 · PASS 4 — the home page, polished from his notes
+   ============================================================ */
+/* ---------- the title screen's menu: five choices (Blog and Contact after My Universe). Each is the same beige pointed
+   pill on hover. On a phone the list sits a little tighter, so all five fit under the scene above the scroll sign. ---------- */
+@media (max-width:48em){
+  .hero-menu__list{gap:.2rem}
+  html .hero-menu__item{padding-top:.42rem;padding-bottom:.48rem}
+}
+/* a short window (a phone on its side, a small laptop window): the centred menu, now taller, would push the mark off the
+   top; mark, gaps and pills a little smaller there */
+@media (min-width:48.01em) and (max-height:600px){
+  .hero-menu{gap:1.6rem}
+  .hero-menu__mark{width:11rem;height:5.5rem;margin-top:-2rem}
+  .hero-menu__list{gap:0}
+  html .hero-menu__item{padding-top:.32rem;padding-bottom:.38rem}
+}
+
+/* ---------- the lab's fireflies: once they have come they stay, fixed to the window, wherever the page goes below the
+   lab's name (main.js keeps them on). Still in the lab's layer: the posters and his card pass in front of them. ---------- */
+.lab__flies{position:fixed;inset:0;width:auto;height:auto}
+
+/* ---------- "I tend to look for / the music in everything.": the whole sentence in the lab's blue and its thin outline,
+   drawn across and then filled, as "the music" alone was (main.js sets --draw and --fill on the sentence). The wipe
+   runs across both lines at once (the mask is the sentence's); each line holds its own gradient, as the word did. ---------- */
+.lab__why-text.lab__why-text--blue{width:fit-content;max-width:none;padding:.16em .12em .22em;margin:-.16em -.12em -.22em;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(var(--draw,110%) - 8%),transparent calc(var(--draw,110%) + 2%));mask-image:linear-gradient(90deg,#000 calc(var(--draw,110%) - 8%),transparent calc(var(--draw,110%) + 2%))}
+.lab__why-text--blue .lab__why-line{width:fit-content;padding:.1em .08em .14em;margin:-.1em -.08em -.14em;
+  background:
+    radial-gradient(closest-side,color-mix(in srgb,rgba(255,255,255,.85) calc(var(--fill,1) * 100%),transparent),transparent) 0 0/55% 120% no-repeat,
+    radial-gradient(closest-side,color-mix(in srgb,rgba(214,242,255,.6) calc(var(--fill,1) * 100%),transparent),transparent) 100% 100%/45% 110% no-repeat,
+    linear-gradient(to bottom,color-mix(in srgb,#e6f6ff calc(var(--fill,1) * 100%),transparent) 6%,color-mix(in srgb,#9bdcff calc(var(--fill,1) * 100%),transparent) 40%,color-mix(in srgb,#2f8fff calc(var(--fill,1) * 100%),transparent) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:clamp(.8px,.07vw,1.4px) rgba(214,240,255,calc(1 - var(--fill,1) * .9));
+  text-shadow:0 0 .45em rgba(110,180,255,calc(.2 * var(--fill,1)))}
+
+/* ---------- his picture behind the gate: the same margins all through. Wide, its sides are on the page's margins (main.js
+   whyPhoto); closed into the tall picture, it ends on the right margin, so its right edge never moves. A small radius,
+   as the site's other cards. (A phone: one column, the tall picture stays centred.) ---------- */
+.lab__why--photo .lab__why-pic{justify-self:end}
+@media (max-width:52em){.lab__why--photo .lab__why-pic{justify-self:center}}
+.lab__why--photo.is-anim .lab__why-frame,.lab__why--photo .lab__why-pic img{border-radius:clamp(12px,1.15vw,18px)}
+
+/* ---------- Nice to meet you: a third closer to the posters (16rem → 10.75rem: 288 → 194 px at 1440); "Let's connect."
+   a quarter bigger ---------- */
+.me{margin-top:10.75rem}
+.me .me__nice{font-size:clamp(1.3rem,1.62vw,1.7rem)}
+
+/* ---------- the bar a few pixels taller, so Contact me has room above and below it (on every page: the pill's place
+   follows --bar-h) ---------- */
+:root{--bar-h:77px}
+@media (max-width:48em){:root{--bar-h:64px}.contact-fab{top:calc((var(--bar-h) - 2rem) / 2)}}      /* (on a phone the pill is 2rem tall: centred on that) */
+
+/* ---------- hovers: quick and crisp (they were 0.35–0.5 s with a slow start) ---------- */
+:root{--snap:cubic-bezier(.2,.9,.3,1)}
+.hero-menu__item{transition:color .12s var(--snap),font-weight .12s var(--snap)}
+.hero-menu__item::before,.hero-menu__item::after{transition:opacity .13s var(--snap),transform .16s var(--snap)}
+html .btn{transition:box-shadow .18s var(--snap),filter .12s var(--snap),transform .16s var(--snap),background .16s var(--snap),border-color .16s var(--snap),color .16s var(--snap)}
+.reel__col{transition:transform .2s var(--snap)}
+.btn__arrow{transition:width .16s var(--snap),margin .16s var(--snap),opacity .12s var(--snap)}
+.btn__arrow svg{transition:transform .18s var(--snap)}
+.hello__btn{transition:transform .14s var(--snap)}
+.hello__btn::before{transition:background-color .14s var(--snap)}
+.hello__btn svg{transition:transform .16s var(--snap)}
+.hello__ghost{transition:background-color .15s var(--snap),border-color .15s var(--snap),transform .14s var(--snap)}
+.contact-fab{transition:transform .16s var(--snap),background .14s var(--snap),opacity .4s ease}
+.carousel__arrow{transition:transform .16s var(--snap),background .14s var(--snap),border-color .14s var(--snap),color .14s var(--snap)}

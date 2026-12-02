@@ -118,9 +118,9 @@ export function makeLife({ scene, kit, ground, lakeAt, LAKES, R, FIRE, at, lite,
     const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: M.glow } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
       fragmentShader: `varying vec2 vUv; uniform float k; void main(){ vec2 p = vUv * 3.2; float d = length(p), disc = smoothstep(1., .94, d);
-        float cut = smoothstep(.98, 1.04, length(p - vec2(.42, .2)));                       // the dark of the moon covers most of it
+        float cut = smoothstep(.98, 1.04, length(p - vec2(.42, .2)));                       // the crescent: what the dark of the moon leaves
         float cres = disc * cut, halo = exp(-d * d * .55) * .16 + exp(-d * 1.5) * .05;
-        vec3 c = vec3(1., .93, .8) * cres * 3.0 + vec3(.55, .68, 1.) * halo * k * (.35 + .65 * cut) + vec3(.2, .26, .4) * disc * (1. - cut) * .03;
+        vec3 c = vec3(1., .93, .8) * cres * 3.0 + vec3(.55, .68, 1.) * halo * k;      // pass 4: only the crescent and its glow — no dark disc beside it
         gl_FragColor = vec4(c * smoothstep(3.2, 2.2, d), 1.); }` });
     const moon = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); moon.position.copy(dir).multiplyScalar(262); moon.scale.setScalar(M.size * 6.4); moon.lookAt(0, 0, 0); moon.renderOrder = -9; moon.frustumCulled = false;
     scene.add(moon); life.moon = moon;
@@ -194,7 +194,7 @@ export function makeLife({ scene, kit, ground, lakeAt, LAKES, R, FIRE, at, lite,
   /* a firefly near the pointer is pushed aside (world.js runs its own fireflies and asks here) */
   life.shove = (p) => { const c = life.cursor; if (c.k < .02) return; const d = p.distanceTo(c.pos); if (d < 1.7) { v3.copy(p).sub(c.pos); const l = v3.length() || 1; p.addScaledVector(v3, (1 - d / 1.7) * 1.2 * c.k / l); } };
   /* the menu: hovering an entry makes the scene answer. Add a name here to add a reaction. */
-  const REACT = { playground: { fire: 1 }, projects: { windows: 1 }, universe: { swirl: 1, star: true } };
+  const REACT = { playground: { fire: 1 }, projects: { windows: 1 }, universe: { swirl: 1, star: true }, blog: { windows: 1, fire: 1 }, contact: { star: true } };      // pass 4: Blog and Contact too
   life.react = (name, t) => { const r = REACT[name]; if (!r) return null; life.reactAt = t; life.reactTo = r; return r; };
 
   life.update = (t, dt, { rest }) => {
