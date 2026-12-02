@@ -2001,7 +2001,7 @@
       whyMusic.style.setProperty('--fill', fill.toFixed(3));
     }
     function musRun(now) {
-      mus.k = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : Math.min(1, (now - mus.t0) / 1700);
+      mus.k = reduceMo ? 1 : Math.min(1, (now - mus.t0) / 1700);
       musPaint();
       mus.raf = mus.k < 1 && mus.on ? requestAnimationFrame(musRun) : 0;
     }
@@ -2053,6 +2053,23 @@
     }
     /* pass 75: the name is thick — fifteen copies of it stand behind the letters, a hair apart, so that when it
        turns its sides are really there */
+    /* pass 108: the fireflies over the title are a few small lights moved by CSS alone (they were a canvas the size of
+       the window, drawn again every frame); they come once the name has fully appeared */
+    var fliesEl = null;
+    (function () {
+      var pinEl = sec.querySelector('.lab__pin'); if (!pinEl || reduceMo) return;
+      fliesEl = document.createElement('div'); fliesEl.className = 'lab__flies'; fliesEl.setAttribute('aria-hidden', 'true');
+      for (var fi = 0, h = ''; fi < 14; fi++) {
+        var r = Math.random, sz = 16 + r() * 22;
+        h += '<i style="--x:' + (4 + r() * 92).toFixed(1) + '%;--y:' + (12 + r() * 78).toFixed(1) + '%;--r:' + sz.toFixed(0) + 'px;--dx:' + ((r() < .5 ? -1 : 1) * (40 + r() * 70)).toFixed(0) + 'px;--dy:' + ((r() < .5 ? -1 : 1) * (26 + r() * 50)).toFixed(0) + 'px;--a:' + (9 + r() * 9).toFixed(1) + 's;--b:' + (6 + r() * 7).toFixed(1) + 's;--c:' + (2.2 + r() * 3.4).toFixed(1) + 's;--dl:-' + (r() * 12).toFixed(1) + 's"><b></b></i>';
+      }
+      fliesEl.innerHTML = h; pinEl.appendChild(fliesEl);
+    })();
+    function fliesSync(s) {
+      if (!fliesEl) return;
+      var on = pop.on && pop.k >= 1 && s > -1.05 && s < .7;
+      if (on !== fliesEl.classList.contains('is-on')) fliesEl.classList.toggle('is-on', on);
+    }
     var EXT = 0;                                           // pass 77: it no longer turns, so it needs no sides
     if (nameEl && !reduceMo && EXT) {
       var face = nameEl.innerHTML;
@@ -2279,6 +2296,7 @@
         open0 = isOpen; document.body.classList.toggle('is-lab-open', isOpen);
         document.dispatchEvent(new Event('uljo:lab'));             // the fireflies wait for this
       }
+      fliesSync(s);
       // 4 · the devices, one at a time
       for (var i = 0; i < n; i++) fly(devs[i], i, s);
     }
@@ -2297,6 +2315,7 @@
       nameEl.style.setProperty('--draw', (draw * 120 - 10).toFixed(2) + '%');      // (pass 84: -10 to 110, so that at the end the wipe's soft edge is past the last letter: the d was left dimmed)
       nameEl.style.setProperty('--fill', fill.toFixed(3));
       if (kick) kick.style.opacity = String(draw);
+      title.style.setProperty('--glow', fill.toFixed(3));      // pass 108: the slight glow behind the name comes with its blue (a plain soft light: the shadow round every letter was the lag)
     }
     function popRun() {
       if (pop.raf) return;
@@ -2305,7 +2324,7 @@
         pop.k = reduceMo ? 1 : Math.min(1, (now - pop.t0) / 1700);      // (pass 82: a third quicker)
         popPaint();
         pop.raf = pop.k < 1 && pop.on ? requestAnimationFrame(go) : 0;
-        if (!pop.raf) holdOff();
+        if (!pop.raf) { holdOff(); fliesSync(-sec.getBoundingClientRect().top / (vh || window.innerHeight)); }
       })(performance.now());
     }
     /* pass 84: the name finishes coming (its outline, then its blue) before the page goes on down. While it is still
@@ -3179,12 +3198,13 @@
      smoothly (CSS reads --hx, --hy, --hxn and --hv, eased here) */
   (function labHover() {
     var el = document.querySelector('.lab--descent .lab__name'); if (!el) return;
-    var tx = .5, ty = .5, tv = 0, x = .5, y = .5, v = 0, raf = 0;
+    var tx = .5, ty = .5, tv = 0, x = .5, y = .5, v = 0, raf = 0, last = 0;
     function run() {
-      raf = 0; x += (tx - x) * .09; y += (ty - y) * .09; v += (tv - v) * .07;
+      raf = 0; var now = performance.now(), f = Math.min(4, (now - (last || now - 16.7)) / 16.7), k1 = 1 - Math.pow(.91, f), k2 = 1 - Math.pow(.93, f); last = now;      // pass 108: by the clock, so a screen at thirty a second is as quick
+      x += (tx - x) * k1; y += (ty - y) * k1; v += (tv - v) * k2;
       el.style.setProperty('--hx', (x * 100).toFixed(2) + '%'); el.style.setProperty('--hy', (y * 100).toFixed(2) + '%');
       el.style.setProperty('--hxn', x.toFixed(4)); el.style.setProperty('--hv', v.toFixed(4));
-      if (Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tv - v) > .002) raf = requestAnimationFrame(run);
+      if (Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tv - v) > .002) raf = requestAnimationFrame(run); else last = 0;
     }
     window.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch') return;
@@ -3194,36 +3214,6 @@
       tx = Math.max(0, Math.min(1, px)); ty = Math.max(0, Math.min(1, py)); tv = over ? 1 : 0;
       if (!raf) raf = requestAnimationFrame(run);
     }, { passive: true });
-  })();
-
-  /* pass 105: fireflies drift over "Welcome to my Underground Lab": a small canvas in the lab's pinned scene, only
-     drawn while that title is on screen */
-  (function labFlies() {
-    var sec = document.querySelector('[data-lab]'), pin = sec && sec.querySelector('.lab__pin');
-    if (!pin || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var cv = document.createElement('canvas'); cv.className = 'lab__flies'; cv.setAttribute('aria-hidden', 'true'); pin.appendChild(cv);
-    var x = cv.getContext('2d'), W = 0, H = 0, dpr = 1, raf = 0, t0 = performance.now(), N = 20, F = [];      /* pass 106: fewer (34), and blue */
-    for (var i = 0; i < N; i++) F.push({ x: Math.random(), y: .12 + Math.random() * .8, a: Math.random() * 6.28, s: .25 + Math.random() * .5, r: 1.6 + Math.random() * 2.2, p: Math.random() * 6.28, w: .6 + Math.random() * 1.3 });
-    function size() { dpr = Math.min(window.devicePixelRatio || 1, 2); W = pin.clientWidth; H = pin.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    function draw(now) {
-      raf = 0;
-      var r = sec.getBoundingClientRect(), vh = window.innerHeight, s = -r.top / vh;
-      var k = Math.max(0, Math.min(1, (s + 1.05) / .5)) * Math.max(0, Math.min(1, (1.0 - s) / .35));       // from just before the title comes until the way through the g
-      cv.style.opacity = k.toFixed(3);
-      if (k > 0) {
-        var t = (now - t0) / 1000; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
-        for (var i = 0; i < N; i++) {
-          var f = F[i], px = (f.x + Math.sin(t * .11 * f.w + f.a) * .06 + t * .004 * (i % 2 ? 1 : -1)) % 1; if (px < 0) px += 1;
-          var py = f.y + Math.sin(t * .17 * f.w + f.p) * .05, gl = .35 + .65 * Math.pow(.5 + .5 * Math.sin(t * f.s * 2.2 + f.p), 2);
-          var X = px * W, Y = py * H, R = f.r * 5;
-          var g = x.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, 'rgba(214,238,255,' + (.95 * gl).toFixed(3) + ')'); g.addColorStop(.22, 'rgba(110,180,255,' + (.5 * gl).toFixed(3) + ')'); g.addColorStop(1, 'rgba(60,130,255,0)');
-          x.fillStyle = g; x.beginPath(); x.arc(X, Y, R, 0, 6.283); x.fill();
-        }
-      }
-      if (r.bottom > 0 && r.top < vh * 1.2) raf = requestAnimationFrame(draw);
-    }
-    function kick() { if (!raf) raf = requestAnimationFrame(draw); }
-    size(); window.addEventListener('resize', size); window.addEventListener('scroll', kick, { passive: true }); kick();
   })();
 
   /* pass 96: on the home page the ULJO logo takes you back to the title screen where you are: no reload (so no intro
