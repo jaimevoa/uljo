@@ -1561,6 +1561,17 @@
         wl.style.cssText = 'width:' + q[1] + 'px;height:' + q[2] + 'px;left:' + q[3] + 'px;top:' + q[4] + 'px';
         dev.insertBefore(wl, first);
       });
+      /* scene-rebuild pass 2: real light on the device while it turns — each face darkens as it turns away from a soft
+         light up and to the left, and a highlight slides across the glass and the back; the metal band catches it edge-on.
+         Once it lands it is flat again (all of this fades out before it settles). */
+      var lit = {};
+      [['front', '.dev__front'], ['back', '.dev__back']].forEach(function (q) {
+        var face = dev.querySelector(q[1]); if (!face) return;
+        var sh = document.createElement('i'); sh.className = 'dev__shade'; sh.setAttribute('aria-hidden', 'true');
+        var sp = document.createElement('i'); sp.className = 'dev__spec'; sp.setAttribute('aria-hidden', 'true');
+        var band = document.createElement('b'); sp.appendChild(band); face.appendChild(sh); face.appendChild(sp);
+        lit[q[0]] = { sh: sh, sp: sp, band: band, o: -1, so: -1, x: 1e9 };
+      });
       var frame = item.querySelector('iframe');
       /* pass 76: no play button on the glass. The whole glass is the button (the pointer turns into "Try it" over it),
          and a point of light is the hand that shows the app at work. (Pass 77: nothing glows behind the device, and it does not breathe.) */
@@ -1571,7 +1582,7 @@
       if (glass) { glass.appendChild(finger); glass.appendChild(hit); }
       var d = { item: item, dev: dev, stage: item.querySelector('.show__stage'), frame: frame,
                 key: (item.className.match(/show__item--(\w+)/) || [])[1] || '', hit: hit, finger: finger, demo: null, dirty: false, demoT: 0,
-                w: w, h: h, k: 1, loaded: false, state: '',
+                w: w, h: h, k: 1, loaded: false, state: '', lit: lit, edgeK: -1,
                 mir: items.indexOf(item) % 2 ? -1 : 1,            // pass 75: back and forth — every other one stands on the left
                 car: !!item.querySelector('[data-car-show]') };     // the Manic GT comes as a car first (car-show.js)
       frame.addEventListener('load', function () {
@@ -1699,7 +1710,7 @@
     var glideRaf = 0;
     function toRest(d, done, from) {
       var i = devs.indexOf(d), at = (from || d.state) === 'out' ? landOf(i) + SEG.hold - .04 : landOf(i) + .04;
-      var y = sec.getBoundingClientRect().top + window.scrollY + at * vh, y0 = window.scrollY, t0 = performance.now();
+      var y = sec.getBoundingClientRect().top + window.scrollY + at * vh * SPAN, y0 = window.scrollY, t0 = performance.now();
       var dur = Math.min(700, 260 + Math.abs(y - y0) / vh * 420);
       cancelAnimationFrame(glideRaf);
       (function step(now) {
@@ -1984,6 +1995,9 @@
       return;
     }
 
+    /* scene-rebuild pass 2: SPAN — scroll pixels per screen of choreography. 1.15: the visitor swipes 15 % more for the same
+       sequence (it felt too fast). Every place that turns the scroll into "screens" and back goes through it. */
+    var SPAN = 1.15;
     var SEG = { title: .2, descent: .42, doors: .45, why: 1.7, enter: .78, hold: .3, exit: .22, tail: .35, carIn: .34, stand: .06, dive: .85 };   // the gate comes quick; behind it, a word before the work (pass 75) · pass 96: once the lab is open, about a quarter shorter (two screens less); the wheel's weight unchanged
     var T1 = SEG.title, T2 = T1 + SEG.descent, T3 = T2 + SEG.doors, T4 = T3 + (why ? SEG.why : 0);
     /* pass 97: behind the gate, the wide picture of him fills the window; with the scroll it closes into the tall one,
@@ -2001,7 +2015,7 @@
       whyMusic.style.setProperty('--fill', fill.toFixed(3));
     }
     function musRun(now) {
-      mus.k = reduceMo ? 1 : Math.min(1, (now - mus.t0) / 1700);
+      mus.k = reduceMo ? 1 : Math.min(1, (now - mus.t0) / 620);      // scene-rebuild pass 2: 0.6 s (it was 1.7 s)
       musPaint();
       mus.raf = mus.k < 1 && mus.on ? requestAnimationFrame(musRun) : 0;
     }
@@ -2020,7 +2034,7 @@
       whyWords.style.opacity = t.toFixed(3); whyWords.style.transform = 'translate3d(0,' + ((1 - t) * 1.6).toFixed(2) + 'rem,0)';
       whyCap.style.opacity = t.toFixed(3);
       if (whyMusic) {
-        if (!mus.on && t > .5) { mus.on = true; mus.t0 = performance.now(); if (!mus.raf) mus.raf = requestAnimationFrame(musRun); }
+        if (!mus.on && t > .02) { mus.on = true; mus.t0 = performance.now(); if (!mus.raf) mus.raf = requestAnimationFrame(musRun); }
         else if (mus.on && t < .02) { mus.on = false; mus.k = 0; musPaint(); }
       }
     }
@@ -2055,12 +2069,27 @@
        turns its sides are really there */
     /* pass 108: the fireflies over the title are a few small lights moved by CSS alone (they were a canvas the size of
        the window, drawn again every frame); they come once the name has fully appeared */
+    /* scene-rebuild pass 2: a very slight white glow round the lab's name. A blurred white copy of the name, behind it, drawn
+       once (it never changes: only its opacity moves, with the blue's fill), so it costs nothing per frame. It is a sibling
+       of the name, not a child: the name's own paint (its mask, its pointer-driven gradient) is redrawn often. */
+    var halo = null, HALO = .26;
+    if (nameEl && !reduceMo) {
+      halo = nameEl.cloneNode(true); halo.className = 'lab__halo'; halo.removeAttribute('style'); halo.setAttribute('aria-hidden', 'true');
+      nameEl.parentNode.insertBefore(halo, nameEl);
+    }
+    function syncHalo() {
+      if (!halo) return;
+      var cs = getComputedStyle(nameEl);
+      ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight', 'textAlign', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'textTransform'].forEach(function (k) { halo.style[k] = cs[k]; });
+      halo.style.left = nameEl.offsetLeft + 'px'; halo.style.top = nameEl.offsetTop + 'px'; halo.style.width = nameEl.offsetWidth + 'px'; halo.style.height = nameEl.offsetHeight + 'px';
+      halo.style.setProperty('--lab-dx', nameEl.style.getPropertyValue('--lab-dx') || '0px');
+    }
     var fliesEl = null;
     (function () {
       var pinEl = sec.querySelector('.lab__pin'); if (!pinEl || reduceMo) return;
       fliesEl = document.createElement('div'); fliesEl.className = 'lab__flies'; fliesEl.setAttribute('aria-hidden', 'true');
-      for (var fi = 0, h = ''; fi < 14; fi++) {
-        var r = Math.random, sz = 16 + r() * 22;
+      for (var fi = 0, h = ''; fi < 15; fi++) {      // scene-rebuild pass 2: 15 (it was 14), and easier to see
+        var r = Math.random, sz = 20 + r() * 24;
         h += '<i style="--x:' + (4 + r() * 92).toFixed(1) + '%;--y:' + (12 + r() * 78).toFixed(1) + '%;--r:' + sz.toFixed(0) + 'px;--dx:' + ((r() < .5 ? -1 : 1) * (40 + r() * 70)).toFixed(0) + 'px;--dy:' + ((r() < .5 ? -1 : 1) * (26 + r() * 50)).toFixed(0) + 'px;--a:' + (9 + r() * 9).toFixed(1) + 's;--b:' + (6 + r() * 7).toFixed(1) + 's;--c:' + (2.2 + r() * 3.4).toFixed(1) + 's;--dl:-' + (r() * 12).toFixed(1) + 's"><b></b></i>';
       }
       fliesEl.innerHTML = h; pinEl.appendChild(fliesEl);
@@ -2124,11 +2153,11 @@
       sec.querySelectorAll('.lab__stop').forEach(function (m) { m.remove(); });
       for (var i = 0; i < n; i++) {
         var m = document.createElement('i'); m.className = 'lab__stop'; m.setAttribute('aria-hidden', 'true');
-        m.style.top = ((landOf(i) + .1) * vh + pad) + 'px';     // snapping puts the stop `pad` below the top: the scene then rests just past the landing
+        m.style.top = ((landOf(i) + .1) * vh * SPAN + pad) + 'px';     // snapping puts the stop `pad` below the top: the scene then rests just past the landing
         if (i === 0) m.id = 'projects';
         sec.appendChild(m);
       }
-      if (why) { var mw = document.createElement('i'); mw.className = 'lab__stop'; mw.setAttribute('aria-hidden', 'true'); mw.style.top = ((T3 + (whyFrame ? WHY.words + .03 : SEG.why * .42)) * vh + pad) + 'px'; sec.appendChild(mw); }      // (pass 97: where the words have come)      // and on his words
+      if (why) { var mw = document.createElement('i'); mw.className = 'lab__stop'; mw.setAttribute('aria-hidden', 'true'); mw.style.top = ((T3 + (whyFrame ? WHY.words + .03 : SEG.why * .42)) * vh * SPAN + pad) + 'px'; sec.appendChild(mw); }      // (pass 97: where the words have come)      // and on his words
     }
 
     var lastW = 0, lastH = 0;
@@ -2137,11 +2166,30 @@
       var redo = vw !== lastW || Math.abs(vh - lastH) > 140;     // not for a phone's toolbar sliding
       if (!redo) return;
       lastW = vw; lastH = vh;
-      sec.style.height = ((TOTAL + 1) * vh) + 'px';
+      sec.style.height = ((TOTAL * SPAN + 1) * vh) + 'px';
       pin.style.height = vh + 'px';
       stopsAt(); fitDevs(); placeGate();
     }
 
+    /* the light on a turning device (see the build above): ay, ax = its turn about the vertical and the horizontal (degrees),
+       k = how much of the light shows (0 = flat) */
+    var LIGHT = [-.5, -.55, .67], LH = (function () { var h = [LIGHT[0], LIGHT[1], LIGHT[2] + 1], l = Math.hypot(h[0], h[1], h[2]); return [h[0] / l, h[1] / l, h[2] / l]; })();
+    (function () { var l = Math.hypot(LIGHT[0], LIGHT[1], LIGHT[2]); LIGHT = LIGHT.map(function (v) { return v / l; }); })();
+    function lightDev(d, ay, ax, k) {
+      var L = d.lit; if (!L || !L.front) return;
+      var a = ay * Math.PI / 180, b = ax * Math.PI / 180, nx = Math.sin(a) * Math.cos(b), ny = -Math.sin(b), nz = Math.cos(a) * Math.cos(b);
+      [['front', 1], ['back', -1]].forEach(function (q) {
+        var f = L[q[0]]; if (!f) return;
+        var x = nx * q[1], y = ny * q[1], z = nz * q[1];
+        var lam = Math.max(0, x * LIGHT[0] + y * LIGHT[1] + z * LIGHT[2]), spec = Math.pow(Math.max(0, x * LH[0] + y * LH[1] + z * LH[2]), 18);
+        var o = k * (1 - lam) * .62, so = k * spec * (q[1] > 0 ? .72 : .5), bx = (x - LH[0]) * -170;     // the highlight slides as the face turns
+        if (Math.abs(o - f.o) > .004) { f.o = o; f.sh.style.opacity = o.toFixed(3); }
+        if (Math.abs(so - f.so) > .004) { f.so = so; f.sp.style.opacity = so.toFixed(3); }
+        if (so > .004 && Math.abs(bx - f.x) > .3) { f.x = bx; f.band.style.transform = 'translate3d(' + bx.toFixed(1) + '%,0,0) skewX(-14deg)'; }
+      });
+      var edge = k > .004 ? 1 + k * (Math.pow(Math.abs(nx), 3) * .9 - .25 * (1 - Math.abs(nx))) : 1;      // edge-on, the band catches the light
+      if (Math.abs(edge - d.edgeK) > .01) { d.edgeK = edge; d.dev.style.setProperty('--edge-k', edge.toFixed(3)); }
+    }
     function fly(d, i, s) {
       if (d.toRest) return;                                // (pass 93: opened while it turned; the page is still gliding to its rest)
       var P = startOf(i), L = landOf(i), X = L + SEG.hold, last = i === n - 1;
@@ -2157,11 +2205,11 @@
         d.item.classList.toggle('is-on', on);
         if (on) wake(d);                                   // pass 105: it loads on its way in, so it can show itself the moment it is in place (it only loaded then, or under the pointer)
         d.item.classList.toggle('is-landed', state === 'down');
-        if (state === 'off') { d.dev.style.transform = ''; d.stage.style.opacity = ''; d.stage.style.filter = ''; }
+        if (state === 'off') { d.dev.style.transform = ''; d.stage.style.opacity = ''; d.stage.style.filter = ''; lightDev(d, 0, 0, 0); }
         if (state === 'down') {                          // flat: nothing left of the third dimension
           d.dev.style.transform = 'scale(' + d.k.toFixed(4) + ')';
           d.stage.style.opacity = ''; d.stage.style.filter = '';
-          d.dev.style.setProperty('--sheen-o', '0');
+          d.dev.style.setProperty('--sheen-o', '0'); lightDev(d, 0, 0, 0);      // flat once down: no light of its own
           demoSoon(d);                                   // …and it shows itself at work
         } else { demoStop(d); tipOff(); }
       }
@@ -2190,8 +2238,8 @@
         var lum = .1 + .9 * ramp(e, .03, .4);
         d.stage.style.filter = lum < .995 ? 'brightness(' + lum.toFixed(3) + ')' : '';
         var face = ((ang % 360) + 360) % 360;            // 0 = facing us
-        d.dev.style.setProperty('--sheen', (face / 360 * 1.6 - .3).toFixed(3));
-        d.dev.style.setProperty('--sheen-o', (.9 * (1 - ramp(e, .5, .62))).toFixed(3));
+        d.dev.style.setProperty('--sheen-o', '0');                 // (scene-rebuild pass 2: the turning light below replaces the old line of light)
+        lightDev(d, d.mir * ang, back * 16, 1 - ramp(e, .5, .62));
       } else if (state === 'out') {
         var q = inn(x);
         d.dev.style.transform =
@@ -2200,6 +2248,7 @@
           ' scale(' + d.k.toFixed(4) + ')';
         d.stage.style.opacity = (1 - ramp(x, .35, 1)).toFixed(3);
         d.stage.style.filter = 'brightness(' + (1 - .85 * ramp(x, .1, .9)).toFixed(3) + ')';
+        lightDev(d, d.mir * q * 115, -q * 8, ramp(x, 0, .12));
       }
     }
 
@@ -2244,7 +2293,7 @@
     var pending = false, open0 = null, gate0 = false, why0 = false;
     function paint() {
       pending = false;
-      var s = -sec.getBoundingClientRect().top / vh;        // screens into the scene
+      var s = -sec.getBoundingClientRect().top / (vh * SPAN);        // screens into the scene
 
       // 1 · the heading arrives, as the scene comes up under the hill
       var tin = ease(ramp(s, -.75, .15));
@@ -2302,7 +2351,7 @@
     }
     function update() { if (!pending) { pending = true; requestAnimationFrame(paint); } }
     size(); paint();
-    var gateUp = function () { alignLab(); findBowl(); placeGate(); update(); };
+    var gateUp = function () { alignLab(); syncHalo(); findBowl(); placeGate(); update(); };
     function popPaint() {
       if (!nameEl) return;
       /* pass 81: as vanschneider.com writes its quote: the name comes as a thin outline, drawn across, and then it fills with
@@ -2314,6 +2363,7 @@
       nameEl.style.transform = ''; nameEl.style.filter = '';
       nameEl.style.setProperty('--draw', (draw * 120 - 10).toFixed(2) + '%');      // (pass 84: -10 to 110, so that at the end the wipe's soft edge is past the last letter: the d was left dimmed)
       nameEl.style.setProperty('--fill', fill.toFixed(3));
+      if (halo) halo.style.opacity = (fill * HALO).toFixed(3);
       if (kick) kick.style.opacity = String(draw);
       title.style.setProperty('--glow', fill.toFixed(3));      // pass 108: the slight glow behind the name comes with its blue (a plain soft light: the shadow round every letter was the lag)
     }
@@ -2331,9 +2381,9 @@
        coming, a scroll by hand stops at the screen where it stands (T1, before the shaft); the moment it is whole, the
        scroll is free again. The listeners that can stop a scroll are only there for those 1.7 seconds. */
     var held = false, handAt = 0, touchY = 0;
-    function sNow() { return -sec.getBoundingClientRect().top / vh; }
+    function sNow() { return -sec.getBoundingClientRect().top / (vh * SPAN); }
     function holding() { return held && pop.on && pop.k < 1; }
-    function holdTop() { return sec.getBoundingClientRect().top + window.scrollY + T1 * vh; }
+    function holdTop() { return sec.getBoundingClientRect().top + window.scrollY + T1 * vh * SPAN; }
     function onWheel(e) {
       handAt = performance.now();
       if (holding() && e.deltaY > 0 && !e.ctrlKey && sNow() >= T1 - .01) e.preventDefault();      // (ctrl: a pinch, the page zooming)
@@ -2438,7 +2488,7 @@
       if (!lr.width || !gr.width || !k) return;
       var cur = parseFloat(nameEl.style.getPropertyValue('--lab-dx')) || 0, em = fs * k;
       var dx = cur + ((gr.left + tailC * em) - (lr.left + gapC * em)) / k;
-      nameEl.style.setProperty('--lab-dx', dx.toFixed(2) + 'px');
+      nameEl.style.setProperty('--lab-dx', dx.toFixed(2) + 'px'); syncHalo();
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(gateUp); else setTimeout(gateUp, 600);
     window.addEventListener('scroll', update, { passive: true });
@@ -2448,7 +2498,7 @@
       update();
     });
     /* window.__go(3.2) — jump to a point of the scene, in screens (for checking it) */
-    window.__go = function (at) { window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY + at * vh, behavior: 'instant' }); };
+    window.__go = function (at) { window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY + at * vh * SPAN, behavior: 'instant' }); };
     window.__lab = { startOf: startOf, landOf: landOf, total: TOTAL, devs: devs, stage: stage, unstage: unstage, T3: T3, T4: T4, SEG: SEG, DEMO: DEMO, demoStart: demoStart, demoStop: demoStop, sfx: sfx };
   })();
 

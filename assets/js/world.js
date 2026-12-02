@@ -23,11 +23,11 @@
 import * as THREE from 'three';                           // mapped to assets/vendor/three.module.min.js in index.html
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { DRACOLoader } from '../vendor/DRACOLoader.js';
-import { makeQuests } from './quests.js?v=19';
+import { makeQuests } from './quests.js?v=20';
 import { MeshoptSimplifier } from '../vendor/meshopt_simplifier.js';      // pass 104: a light copy of the fir
 import { swapTrees, liteFir, YARD } from './planet-trees.js?v=1';
-import { buildKit, KIT } from './scene/kit.js?v=1';
-import { makeWater, makeLife, LIFE } from './scene/life.js?v=1';      // scene-rebuild: the water, the moon, pollen, smoke, window light, and the scene's answers to the pointer and the menu       // scene-rebuild: the planet from separate pieces (terrain, cabin, instanced models)
+import { buildKit, KIT } from './scene/kit.js?v=2';
+import { makeWater, makeLife, LIFE } from './scene/life.js?v=2';      // scene-rebuild: the water, the moon, pollen, smoke, window light, and the scene's answers to the pointer and the menu       // scene-rebuild: the planet from separate pieces (terrain, cabin, instanced models)
 
 const hero = document.querySelector('[data-hero]');
 const canvas = document.querySelector('[data-world]');
@@ -736,7 +736,7 @@ async function start() {
       const s = rr(.2, .34) * (top ? 1 : 1.3); d.scale.set(s * 1.45, s * rr(.75, 1.2), s * 1.45);
       d.updateMatrix();
       const k = rnd(), dry = rnd() < .12 ? .5 : 0;
-      c.setRGB(.30 + .14 * k + .12 * dry, .62 + .2 * k, .16 + .08 * k);
+      c.setRGB(.17 + .1 * k + .16 * dry, .42 + .16 * k + .04 * dry, .12 + .06 * k);      // scene-rebuild pass 2: a deeper, more natural green (it was a bright lime)
       let best = centres[0], bd = -2;
       centres.forEach((ch) => { const q = ch.c.dot(dir); if (q > bd) { bd = q; best = ch; } });
       best.m.push(d.matrix.clone()); best.col.push(c.clone()); best.a = Math.max(best.a, Math.acos(Math.min(1, bd)));
@@ -755,14 +755,14 @@ async function start() {
   {
     const pos = [], col = [], nor = [], idx = [];
     [[0, 0, 1], [2.1, .5, .82], [4.3, -.4, .9]].forEach(([yaw, lean, hk], b) => {      // three blades to a plant, each its own way
-      const cx = Math.cos(yaw), sx = Math.sin(yaw), base = pos.length / 3, W = .075, ox = (b - 1) * .09;
+      const cx = Math.cos(yaw), sx = Math.sin(yaw), base = pos.length / 3, W = .06, ox = (b - 1) * .09;      // (scene-rebuild pass 2: slimmer blades; it was .075)
       [0, .34, .68, 1].forEach((h, r) => {
         const w = W * (1 - h * .92), y = h * hk, bow = h * h * .22 * lean;
         [-1, 1].forEach((sd) => {
           if (r === 3 && sd === 1) return;
           const lx = (r === 3 ? 0 : sd * w), lz = bow;
           pos.push(ox + lx * cx - lz * sx, y, lx * sx + lz * cx); nor.push(0, 1, 0);      // lit as the ground is: soft, never black on one side
-          const k = .3 + .7 * h; col.push(k, k, k);
+          const k = .18 + .82 * Math.pow(h, .8); col.push(k * .96, k, k * .9);      // dark at the root, light toward the tip
         });
       });
       for (let r = 0; r < 2; r++) { const a = base + r * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }      // scene-rebuild: each face once (they were stored twice, front and back): half the triangles, the material draws both sides
@@ -774,7 +774,7 @@ async function start() {
     const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, vertexColors: true, emissive: new THREE.Color(.012, .03, .01), envMapIntensity: .15, side: THREE.DoubleSide });
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.uTime = uTime; sh.uniforms.uCursor = life.U.cursor; sh.uniforms.uFireP = life.U.fireP;
-      sh.fragmentShader = 'varying float vWarm;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(.95, .36, .07) * vWarm * .085;')
+      sh.fragmentShader = 'varying float vWarm;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(.95, .36, .07) * vWarm * .05;')
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\n  normal *= faceDirection;\n#endif');      // (both sides lit alike, as before)
       sh.vertexShader = 'uniform float uTime; uniform vec4 uCursor; uniform vec3 uFireP; varying float vWarm;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         vWarm = 0.;
@@ -789,7 +789,7 @@ async function start() {
           transformed.y -= (.1 + gust * .3) * (.1 + gust * .3) * y2 * .35;                // bending, it comes down a little
           { vec3 toC = ip - uCursor.xyz; float cd = length(toC), push = uCursor.w * (1. - smoothstep(.0, 1.15, cd)); vec3 pl = normalize(transpose(mat3(instanceMatrix)) * (toC / max(cd, 1e-3)));
             transformed.xz += pl.xz * push * .62 * y2; transformed.y -= push * push * .2 * y2; }      // scene-rebuild: the blades lean away from the pointer
-          vWarm = (1. - smoothstep(.6, 6.5, distance(ip, uFireP))) * color.r;                     // …and their tips take the fire's light
+          vWarm = (1. - smoothstep(.5, 3.6, distance(ip, uFireP))) * color.r;                     // …and their tips take the fire's light
         #endif`);
     };
     const N = lite ? 5200 : 16000, near = Math.round(N * .72);
@@ -805,7 +805,7 @@ async function start() {
       const s = rr(.2, .36); d.scale.set(s, s * rr(.8, 1.25), s);
       d.updateMatrix();
       const k = rnd(), dry = rnd() < .1 ? 1 : 0;
-      c.setRGB(.12 + .07 * k + .1 * dry, .3 + .14 * k + .03 * dry, .06 + .04 * k);
+      const hue = rnd(); c.setRGB(.08 + .07 * k + .08 * dry + .03 * hue, .22 + .13 * k + .03 * dry, .055 + .05 * k + .03 * (1 - hue));      // scene-rebuild pass 2: deeper greens, some olive, some blue-green
       let best = centres[0], bd = -2;
       centres.forEach((ch) => { const q = ch.c.dot(dir); if (q > bd) { bd = q; best = ch; } });
       best.m.push(d.matrix.clone()); best.col.push(c.clone()); best.a = Math.max(best.a, Math.acos(Math.min(1, bd)));
@@ -912,6 +912,7 @@ async function start() {
   }
   {
     const logs = new THREE.Mesh(geo.fire, M.wood); logs.receiveShadow = true; fire.add(logs);
+    if (kit.campfire(fire)) logs.visible = false;          // scene-rebuild pass 2: real wood and stones (kit.js); the old smooth logs stay as a fallback
     const em = new THREE.Mesh(geo.embers, new THREE.MeshBasicMaterial({ color: hdr(1, .32, .05, 5), fog: false })); fire.add(em);
   }
   const flameMat = (seedv, gain) => new THREE.ShaderMaterial({

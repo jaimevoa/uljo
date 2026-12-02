@@ -31,11 +31,15 @@ const around = (d, dist, ang) => {                                    // a direc
 const inHouse = (d) => { if (d[1] < .3) return false; const [x, z] = L.mapOf(d); return x > .7 && x < 4.7 && z > -5.7 && z < -1.1; };
 const onTrail = (d, w) => L.trail.some((t) => arc(d, t, R) < w);
 const nearPortal = (d) => arc(d, L.portal.c, R) < 3.9;
+/* scene-rebuild pass 2: no tree in front of the portal (the owner asked): none within 4.8 m of it, and none in the
+   open approach to it from the camp side (the map strip x 6.5 .. 13.5, z 1.4 .. 6.1) */
+const portalClear = (d) => { if (arc(d, L.portal.c, R) < 4.8) return false; if (d[1] < .2) return true; const [x, z] = L.mapOf(d); return !(x > 6.5 && x < 13.5 && Math.abs(z - 3.75) < 2.35); };
 
 const inst = {};                                                     // asset id -> [[dx,dy,dz, yaw, scale, sink], ...]
 const placed = [];                                                   // {d, id, r} — for "never next to itself" and spacing
 function put(id, d, { height, width, yaw = rr(0, 6.283), sink = 0, jitter = .12, r = .3, group } = {}) {
   if (!have(id)) return false;
+  if (id.startsWith('tree_') && !portalClear(d)) return false;
   let s = height ? height / H(id) : width ? width / Wd(id) : 1; s *= 1 + rr(-jitter, jitter);
   (inst[id] ||= []).push([+d[0].toFixed(5), +d[1].toFixed(5), +d[2].toFixed(5), +yaw.toFixed(3), +s.toFixed(4), +(sink * H(id) * s).toFixed(3)]);      // sink = a share of the instance's height
   placed.push({ d, id, r: r * s, group: group || id });

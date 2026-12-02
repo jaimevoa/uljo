@@ -268,7 +268,11 @@ export function makeQuests(W) {
   const SU = station.userData, SQ = SU.q;
   const CAR = { obj: new THREE.Group(), rig: new THREE.Group(), loaded: false, loading: false, on: false, t: 0, phase: '', step: -1, dir: SU.dir.clone(), lamp: null, padTop: .0585, ob: null, beacon: null };      // padTop: the height of the station model's own platform, in its file (tools/ref/probe.html)
   const CAR_P = { quest: 'manic', id: 'car', name: 'Manic GT', verb: 'Get in', key: 'E' };
-  {
+  /* scene-rebuild pass 2: the Manic GT and its station are taken off the planet (the owner asked). Nothing of them is
+     built or loaded; the code stays, switched off by NO_CAR. */
+  const NO_CAR = true;
+  station.visible = !NO_CAR;
+  if (!NO_CAR) {
     /* the platform is there at once; the station itself — a canopy, a pump, a round sign: a model made in Meshy — and
        the car come when the walk begins */
     const sh = new THREE.Shape(), hx = SQ.hx, hz = SQ.hz, rr = .34;
@@ -287,7 +291,7 @@ export function makeQuests(W) {
     CAR.ob = { dir: SU.dir.clone(), rad: 0, car: true }; W.obstacles.push(CAR.ob);
   }
   function carLoad() {
-    if (CAR.loaded || CAR.loading) return; CAR.loading = true;
+    if (NO_CAR || CAR.loaded || CAR.loading) return; CAR.loading = true;
     W.loadGLB('../models/manic-gt.glb?v=3').then((g) => {
       const m = g.scene;
       m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; const mt = o.material; mt.metalness = 0; mt.roughness = .42; mt.envMapIntensity = 1.4; mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.09, .09, .09); if (mt.map) mt.map.anisotropy = 4; carPaint(mt); } });
@@ -787,7 +791,7 @@ export function makeQuests(W) {
      ============================================================ */
   return {
     get busy() { return busy; }, get hideMe() { return hideMe; }, get calling() { return calling; }, get driving() { return DRV.on; }, done, current, STUDIO, room, BULB, BAT, CAR, ST, DRV, COCK, driveStart, driveEnd,
-    dots() { return current() === 'manic' || done.has('manic') ? [{ dir: CAR.dir, col: '#ff8a3c' }] : []; },      // on the little map: where the car is
+    dots() { return !NO_CAR && (current() === 'manic' || done.has('manic')) ? [{ dir: CAR.dir, col: '#ff8a3c' }] : []; },      // on the little map: where the car is
     brief, complete, enterStudio, roomLoad, reveal,
     hint() { const q = current(); return q ? HINT[q]() : calling ? 'The phone is still ringing! It’s on the armchair, by the house.' : null; },
     show() { hud(); loadAt = W.time + 2.5; },      // (pass 90: no missions, and no gems either: they were the Recyco mission's reward)

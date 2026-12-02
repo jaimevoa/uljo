@@ -111,7 +111,7 @@ function patchProp(mat, U, { kind, glow = 0, height = 1, sway = 0 }) {
 export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = false, time, glow, focus, onProgress }) {
   const loader = makeLoader(renderer);
   const U = { time, lift: { value: KIT.lift }, pulse: { value: 1 }, fire: { value: new THREE.Vector4(0, R, 0, 0) }, water: { value: 1 }, noise: { value: noiseTexture() } };
-  const kit = { U, parts: [], obstacles: [], sets: [], cabin: null, terrain: null, anchors: {}, info: {} };
+  const kit = { U, parts: [], obstacles: [], sets: [], lib: {}, cabin: null, terrain: null, anchors: {}, info: {} };
   let got = 0, all = 3; const tick = (x) => { got++; if (onProgress) onProgress(got / all); return x; };
   const model = (rel) => loader.loadAsync(MODELS + rel).then(tick);
   const json = (rel) => fetch(MODELS + rel).then((r) => { if (!r.ok) throw new Error(rel + ' ' + r.status); return r.json(); });
@@ -158,7 +158,9 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
     file.scene.traverse((o) => { if (o.isMesh) { const k = /LOD(\d)/.exec(o.name) || /LOD(\d)/.exec(o.parent ? o.parent.name : ''); lods[k ? +k[1] : 0] = o; } });
     const src = lods.find(Boolean); if (!src) return;
     const mat = src.material, kind = A.kind, glowKind = id.startsWith('mushrooms') ? 'glowcap' : id.startsWith('flowers') ? 'glowpetal' : kind;
-    mat.envMapIntensity = .45; if (mat.normalScale) mat.normalScale.set(.8, .8);
+    /* scene-rebuild pass 2: they looked like plastic — the generated roughness maps are glossy in places, and the sky's
+       reflection sat on every leaf. Matte everywhere, little reflection, more of the surface's relief. */
+    mat.roughnessMap = null; mat.roughness = .94; mat.envMapIntensity = .16; if (mat.normalScale) mat.normalScale.set(1.25, 1.25);
     if (mat.map) mat.map.anisotropy = lite ? 2 : 8;
     const tint = KIT.tint[id]; if (tint) mat.color.setRGB(tint[0], tint[1], tint[2]);
     patchProp(mat, U, { kind: glowKind, glow: A.glow || 0, height: A.size[1], sway: kind === 'tree' ? KIT.sway.tree : kind === 'plant' ? KIT.sway.plant : 0 });
@@ -179,6 +181,7 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
       if (lakeAt(dir) < -.05 && (kind === 'tree' || kind === 'rock' && foot > .2 || kind === 'prop' || id.startsWith('bush'))) contact.push({ dir, r: (kind === 'tree' ? foot * .55 : foot * 1.25) });
       return it;
     });
+    kit.lib[id] = { geos, mat, size: A.size };
     kit.sets.push({ id, kind, meshes, items, lodCount: geos.filter((g, k) => k === 0 || g !== geos[k - 1]).length });
   });
   kit.anchors = plan.anchors || {};
@@ -212,6 +215,42 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
       set.meshes.forEach((im, k) => { if (!im) return; im.count = n[k]; im.visible = n[k] > 0; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; tris += n[k] * (im.geometry.index ? im.geometry.index.count : im.geometry.attributes.position.count) / 3; shown += n[k]; });
     }
     kit.info = { instances: shown, triangles: Math.round(tris), terrain: kit.terrain.geometry.index.count / 3 };
+    return true;
+  };
+  /* scene-rebuild pass 2: the campfire made of real wood and stones — split logs leaning in a cone over a star of
+     logs, charred toward the middle, inside a ring of stones. Built from the generated log and rock models, in the
+     frame of `group` (world.js's fire: +Y up, origin on the ground under the flames). Returns false if they are missing. */
+  kit.campfire = (group) => {
+    const W = kit.lib.log_seat_A, S = [kit.lib.rock_medium_A, kit.lib.rock_medium_B, kit.lib.stone_pond_A].filter(Boolean);
+    if (!W || !S.length) return false;
+    let fs = 77; const fr = () => { fs = (fs * 16807) % 2147483647; return fs / 2147483647; };
+    const Y = V(0, 1, 0), o = new THREE.Object3D(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), col = new THREE.Color();
+    const logs = [];                                   // [from, to, diameter, char]
+    for (let i = 0; i < 5; i++) {                      // the cone
+      const a = i / 5 * 6.2832 + .35 + (fr() - .5) * .3, r0 = .25 + fr() * .04;
+      logs.push([V(Math.cos(a) * r0, .01, Math.sin(a) * r0), V(Math.cos(a + .5) * .035, .29 + fr() * .04, Math.sin(a + .5) * .035), .095 + fr() * .02, .5]);
+    }
+    for (let i = 0; i < 4; i++) {                      // the star under it
+      const a = i / 4 * 6.2832 + .1 + (fr() - .5) * .2, r0 = .38;
+      logs.push([V(Math.cos(a) * r0, .04, Math.sin(a) * r0), V(Math.cos(a) * .05, .065, Math.sin(a) * .05), .11 + fr() * .02, .38]);
+    }
+    const lw = Math.max(W.size[0], W.size[2]), lh = W.size[1];
+    const li = new THREE.InstancedMesh(W.geos[0], W.mat, logs.length);
+    logs.forEach(([a, b, dia, ch], i) => {
+      const dir = b.clone().sub(a), len = dir.length(); dir.normalize();
+      qa.setFromUnitVectors(Y, dir); qb.setFromAxisAngle(Y, fr() * 6.2832);
+      o.position.copy(a); o.quaternion.copy(qa).multiply(qb); o.scale.set(dia / lw, len / lh, dia / lw); o.updateMatrix();
+      li.setMatrixAt(i, o.matrix); col.setRGB(ch * 1.05, ch * .95, ch * .9); li.setColorAt(i, col);
+    });
+    li.castShadow = true; li.receiveShadow = true; group.add(li);
+    const N = 11, si = S.map((m) => new THREE.InstancedMesh(m.geos[0], m.mat, N)), cnt = S.map(() => 0);
+    for (let i = 0; i < N; i++) {
+      const k = i % S.length, m = S[k], a = i / N * 6.2832 + (fr() - .5) * .18, r0 = .5 + (fr() - .5) * .05, w = .17 + fr() * .07;
+      const sw = w / Math.max(m.size[0], m.size[2]), sh = Math.min(sw, .13 / m.size[1]);
+      o.position.set(Math.cos(a) * r0, -.03, Math.sin(a) * r0); o.quaternion.setFromAxisAngle(Y, fr() * 6.2832); o.scale.set(sw, sh, sw); o.updateMatrix();
+      si[k].setMatrixAt(cnt[k], o.matrix); const v = .62 + fr() * .2; col.setRGB(v, v * .97, v * .95); si[k].setColorAt(cnt[k], col); cnt[k]++;
+    }
+    si.forEach((im, k) => { im.count = cnt[k]; im.castShadow = true; im.receiveShadow = true; group.add(im); });
     return true;
   };
   /* the instanced models cast shadows only when asked (world.js keeps them out of the fire's six-sided shadow pass) */

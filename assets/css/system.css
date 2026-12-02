@@ -3117,3 +3117,27 @@ html.only-journal .jbook{visibility:visible!important}
 .hero-load b{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(var(--k,0));background:linear-gradient(90deg,#ff9a4a,#ffd9a0);transition:transform .35s ease}
 .hero-load.is-done{opacity:0}
 .hero.no-world .hero-load{display:none}
+
+/* ============================================================
+   SCENE REBUILD, PASS 2 — the lab's name: a very slight white glow; fireflies a little easier to see; phones lit while they turn
+   ============================================================ */
+/* the glow: a blurred white copy of the name behind it (main.js places it and moves only its opacity) */
+.lab.lab--descent .lab__title::after{display:none}
+.lab__halo{position:absolute;z-index:0;margin:0;pointer-events:none;color:#fff;-webkit-text-stroke:0 transparent;background:none;
+  filter:blur(.1em);opacity:0;will-change:opacity;white-space:nowrap}
+.lab__halo > span{display:block;-webkit-text-stroke:0 transparent;background:none;color:inherit}
+.lab__halo > span + span{margin-left:calc(2 * var(--lab-dx,0px))}
+.lab__halo .lab__gb{display:none}
+.lab__title.is-thru .lab__halo{display:none}
+.lab.lab--descent .lab__name{z-index:1}
+/* fireflies: brighter cores, a wider glow */
+.lab__flies b{background:radial-gradient(closest-side,rgba(232,246,255,1),rgba(130,195,255,.62) 26%,rgba(70,140,255,0))}
+@keyframes flyGlow{from{opacity:.5}to{opacity:1}}
+/* the light on a turning device (main.js lightDev): a shade over each face, a soft highlight band sliding across it,
+   the metal band brighter edge-on. All at zero once the device has landed: flat. */
+.dev__shade,.dev__spec{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:6;opacity:0;will-change:opacity}
+.dev__shade{background:linear-gradient(160deg,rgba(0,0,0,.55),rgba(0,0,0,.85))}
+.dev__spec{overflow:hidden;mix-blend-mode:screen}
+.dev__spec b{position:absolute;top:-10%;bottom:-10%;left:25%;width:50%;will-change:transform;
+  background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.18) 30%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.18) 70%,rgba(255,255,255,0) 100%);filter:blur(6px)}
+.dev__wall,.dev__slice{filter:brightness(var(--edge-k,1))}
