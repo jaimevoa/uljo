@@ -95,7 +95,10 @@ TRUNK_SEP, TRUNK_MIN_VOTE, TRUNK_CANDIDATES = .4, .02, 80    # m between trunk c
 TRUNK_SLAB, TRUNK_SLICES = .25, np.arange(.25, 1.6, .25)     # a trunk's line: centres of these slices, tracked from the ground up
 TRUNK_HINTS = {                     # summit map (x, z) -> trunk candidate map (x, z), for firs whose trunk the matching gets wrong
     (-3.21, .55): (-4.34, .53),     # the fir left of the big one: its thick trunk leans 1.1 m (seen in a render of its column); the
-}                                   # weak vote at (-3.40, .79) under its top is a branch
+                                    # weak vote at (-3.40, .79) under its top is a branch
+    (2.06, -7.54): (1.88, -9.73),   # behind the cabin: both lean about 30 degrees (the far side of the dome), their trunk lines miss
+    (-4.69, -6.66): (-4.98, -8.79), # the top by more than TRUNK_MATCH; without the hint each comes out as a crown and a separate trunk
+}
 TRUNK_MATCH = .3                    # a trunk belongs to the summit its line misses by less than this share of the height (best pairs first)
 TRUNK_CORE = .22                    # m round the axis: sure trunk between TRUNK_CORE_Z and TRUNK_CORE_TOP (or 40 % of the height)
 TRUNK_CORE_Z, TRUNK_CORE_TOP = .35, 1.2
@@ -106,7 +109,7 @@ EXTRA_TRUNK_SEP = .6                # m: a trunk candidate this close to a used 
 EXTRA_TRUNK_VOTE, EXTRA_TOP_R, EXTRA_TOP_SEP, EXTRA_SEED_R = .06, .7, .8, .35   # a strong trunk no summit took; its crown top within
                                     # EXTRA_TOP_R of its line, at least EXTRA_TOP_SEP from other tops; its sure part: EXTRA_SEED_R round that top
 K_FAR, K_NEAR, K_RIVAL, K_ORANGE, K_TRUNK = 40., 8., 20., 20., 60.   # data costs per m2 (see header)
-LOW_H, LOW_FREE, LOW_K = .7, .35, 10. # below LOW_H, farther than LOW_FREE from the axis: K per m2 to keep (bushes sit there)
+LOW_H, LOW_FREE, LOW_K = .7, .4, 8.   # below LOW_H, farther than LOW_FREE from the axis: K per m2 to keep (bushes sit there)
 GROUND_H = .05                      # m: triangles with every vertex lower than this are ground
 LAWN_UPN, LAWN_H, LAWN_FREE = .75, .3, .3            # flat faces this low and this far from the axis are lawn too
 ORANGE_TIP = .9                     # m below the top: orange there is the fir's own painted tip
@@ -114,10 +117,12 @@ ORANGE_PATCH = .05                  # m2: a connected orange patch this big is l
 ORANGE_R, ORANGE_SHARE = .3, .5     # ... and so is an orange or brown face with more than this share of orange within ORANGE_R m
 CREASE_DEG, CREASE_MIN = 22., .03   # cutting along a concave crease of angle a costs max(CREASE_MIN, exp(-(a / CREASE_DEG)^2)) per metre
 PATCH_MAX_TRIS = 40                 # a piece this small, cut off from a fir and touching only it, is put back
-FOOT_H, FOOT_SHARE = .35, .5         # a cut loop with this share of its length lower than FOOT_H above the ground is a foot (gets the skirt)
+FOOT_H, FOOT_MIN_LEN = .4, .3        # cut edges lower than FOOT_H above the ground are a foot (skirted) where a loop has FOOT_MIN_LEN m of them
+#        # a cut loop with this share of its length lower than FOOT_H above the ground is a foot (gets the skirt)
+FOOT_FALLBACK_BAND = .3             # a fir with no such edge (no trunk down to the lawn) gets the skirt under its cut edges this close to its lowest one
 SKIRT_DEPTH = .25                   # m below the lowest of: the cut loop, the planet.bin ground (toward the planet centre)
 SKIRT_UV_REACH = .6                 # new faces show the texels of the face they hang from, mirrored, up to this share of its height
-MAX_TRIS = 25000                    # a fir with more triangles is simplified (gently) — none is, so far
+MAX_TRIS, SIMPLIFY_TO, SIMPLIFY_ERROR = 25000, .92, .01   # a fir with more faces is simplified (gently) to SIMPLIFY_TO of MAX_TRIS
 ROUGHNESS, NORMAL_SCALE = .9, .3    # the old planet material: roughness .9, normalTexture.scale as the cabin (normalScale .3)
 SRC_ATLAS = 4096
 ISLAND_PAD = 2                      # texels of the old atlas copied round the faces (the bilinear neighbours and a little more)
@@ -127,6 +132,9 @@ BASE_CODEC, UASTC_RDO = 'uastc', 1.0                  # base colour: UASTC (shar
 TITLE_CAM = dict(eye=[0., 9.713 + 2.2, 15.4], fov=22.5)      # world.js REST: (0, FIRE.y + 2.2, 15.4), aimed at REST_AIM
 SEAT_MAP = (1.06, .14)              # world.js SEAT = at(1.06, .14); REST_AIM = FIRE lerped .55 toward SEAT * |FIRE|
 VARIANTS = {'A': 'tall and narrow', 'B': 'broad', 'C': 'smaller'}
+VAR_TALL_H, VAR_LEAN_MAX = 4.5, 30.  # m: the tall variant is at least this tall; deg: no variant leans more (from the planet normal at its base)
+SEED_PIECE = 10                     # a separate piece of a fir with this many sure faces stays with it (a trunk joined to its crown only via the lawn)
+MIN_TREE_TRIS = 1500                # a fir piece with fewer faces (or no foot) joins the neighbour it touches most
 SWAP_FIR_MAP, SWAP_FIR_R = (-2.15, 6.1), 1.7          # planet-trees.js swapTrees: FIRD = at(-2.15, 6.1), within 1.7 m: the fir it lifted
 
 
@@ -496,7 +504,7 @@ def cut_trees(G, A, summits, trees, land):
         if t['summit'] is not None: taken |= sseed[t['summit']]
     seeds = []
     for k, (t, (z, rho, qn, L)) in enumerate(zip(trees, geo)):
-        sd = sseed[t['summit']] & (qn < SEED_Q) & ~G['orange'] if t['summit'] is not None else (np.linalg.norm(G['cen'] - t['top'], axis=1) < EXTRA_SEED_R) & ~taken & G['firc']
+        sd = sseed[t['summit']] & ((qn < SEED_Q) | (summits[t['summit']]['saddle'] + SEED_MARGIN >= SEED_MIN_H)) & ~G['orange'] if t['summit'] is not None else (np.linalg.norm(G['cen'] - t['top'], axis=1) < EXTRA_SEED_R) & ~taken & G['firc']
         if t['trunk']: sd |= (rho < TRUNK_CORE) & (z > TRUNK_CORE_Z) & (z < min(TRUNK_CORE_TOP, .4 * L)) & colour_ok & ~G['orange'] & ~G['blue']
         seeds.append(sd)
     for k in range(len(seeds)):                                  # a triangle in two firs' sure parts belongs to neither for sure
@@ -528,7 +536,7 @@ def cut_trees(G, A, summits, trees, land):
     low = (hc < LOW_H) & (rmin > LOW_FREE)
     keep_cost = area * (K_FAR * np.maximum(0, qmin - Q_SOFT) + LOW_K * low + K_ORANGE * (G['orange'] & (depth > ORANGE_TIP)))
     zmin = Z[kmin, np.arange(T)]
-    stem = (rmin < TRUNK_CORE + .1) & (zmin > -.1) & (zmin < TRUNK_CORE_TOP) & (hc > GROUND_H) & (np.abs(G['upn']) < .5) & colour_ok   # on the axis, upright: the trunk
+    stem = (rmin < TRUNK_CORE + .1) & (zmin > -.1) & (zmin < TRUNK_CORE_TOP) & (hc > GROUND_H) & (np.abs(G['upn']) < .5) & ~G['orange'] & ~G['blue']   # on the axis, upright: the trunk
     drop_cost = area * (K_NEAR * np.maximum(0, Q_SOFT - qmin) * (hc > LOW_H) + K_TRUNK * stem)
     F, c1 = min_cut(G, roi, allseed, snk, keep_cost, drop_cost)
     # stage 2: which fir (each against the others, inside F)
@@ -552,7 +560,7 @@ def cut_trees(G, A, summits, trees, land):
             if len(u) < 2: continue
             sc = np.array([(seeds[k] & (lab == x)).sum() * 1e6 + cc for x, cc in zip(u, c)]); main = u[np.argmax(sc)]
             for x in u:
-                if x == main: continue
+                if x == main or (seeds[k] & (lab == x)).sum() >= SEED_PIECE: continue        # a trunk that met its crown only through the lawn stays
                 pm = lab == x; nb = np.concatenate([owner[eb[pm[ea]]], owner[ea[pm[eb]]]]); nb = nb[(nb >= 0) & (nb != k)]
                 owner[pm] = np.bincount(nb).argmax() if len(nb) and it < 2 else -1; moved += 1
         if not moved: break
@@ -583,7 +591,7 @@ def boundary_loops(wt, keep, nv):
         loops.append(loop)
     return loops
 
-def finish_tree(G, mask, pos, nrm, uv, land):
+def finish_tree(G, mask, pos, nrm, uv, land, fallback_ok=True):
     """kept faces + a skirt under every loop that touches the ground; -> soup P3, N3, U3, src (row in `tri` each face takes its texels from), tri, info"""
     ids = np.nonzero(mask)[0]; tri = G['tri'][ids]; wt = G['wt'][ids]; nv = G['nv']; wpos, wh = G['wpos'], G['wh']
     fn, area = G['fn'][ids], G['area'][ids]
@@ -600,18 +608,32 @@ def finish_tree(G, mask, pos, nrm, uv, land):
     def edge_uv(t, k):
         ua, ub, uc = uv[tri[t, k]], uv[tri[t, (k + 1) % 3]], uv[tri[t, (k + 2) % 3]]
         return ua, ub, ua + SKIRT_UV_REACH * (uc - ua), ub + SKIRT_UV_REACH * (uc - ub), (ua + ub) / 2 + SKIRT_UV_REACH * (uc - (ua + ub) / 2)
-    for lp in loops:
-        va = [a for a, b, t, k in lp]; L = np.linalg.norm(wpos[[b for a, b, t, k in lp]] - wpos[va], axis=1)
-        low = wh[va] < FOOT_H
-        if L[low].sum() < FOOT_SHARE * L.sum() or len(lp) < 3: continue
-        feet.append(lp)
-        bot = {}
-        for v in set(va) | {b for a, b, t, k in lp}:
+    def low_edges(lp, lim): return np.array([wh[a_] < lim and wh[b_] < lim for a_, b_, t, k in lp])
+    def length(lp, m): return float(sum(np.linalg.norm(wpos[b_] - wpos[a_]) for (a_, b_, t, k), x in zip(lp, m) if x))
+    foot_loops = [(lp, m) for lp in loops for m in [low_edges(lp, FOOT_H)] if length(lp, m) >= FOOT_MIN_LEN]
+    fallback = False
+    if not foot_loops and fallback_ok and loops:   # no trunk reaches the ground (the lowest tier sat on the lawn): the lowest stretch is the foot
+        lim = min(wh[[a_ for a_, b_, t, k in lp]].min() for lp in loops) + FOOT_FALLBACK_BAND
+        foot_loops = [(lp, m) for lp in loops for m in [low_edges(lp, lim)] if length(lp, m) >= FOOT_MIN_LEN]; fallback = bool(foot_loops)
+    if fallback:                           # a cone from the lowest cut edges in to a point SKIRT_DEPTH under the ground below the crown
+        P_ = wpos[np.unique(wt.ravel())]; cdir = unit(P_.mean(0)); cpt = cdir * (float(land.ground(cdir)) - SKIRT_DEPTH)
+        for lp, low in foot_loops:
+            feet.append((lp, low))
+            for (a_, b_, t, k), x in zip(lp, low):
+                if not x: continue
+                ua, ub, ua2, ub2, um = edge_uv(t, k); tp = (wpos[b_], wpos[a_], cpt); nf = np.cross(tp[1] - tp[0], tp[2] - tp[0])
+                if np.linalg.norm(nf) < 2e-8: continue
+                nf = unit(nf); newP.append(np.array(tp)); newU.append(np.array([ub, ua, um])); newN.append(np.array([nf, nf, nf])); newS.append(t)
+        foot_loops = []
+    for lp, low in foot_loops:
+        feet.append((lp, low)); bot = {}
+        for v in {a_ for (a_, b_, t, k), x in zip(lp, low) if x} | {b_ for (a_, b_, t, k), x in zip(lp, low) if x}:
             d = unit(wpos[v]); bot[v] = d * (min(np.linalg.norm(wpos[v]), float(land.ground(d))) - SKIRT_DEPTH)
         quads = []
-        for a, b, t, k in lp:
-            ua, ub, ua2, ub2, um = edge_uv(t, k); pa, pb, qa, qb = wpos[a], wpos[b], bot[a], bot[b]
-            for tp, tu, keys in (((pb, pa, qa), (ub, ua, ua2), (b, a, a)), ((pb, qa, qb), (ub, ua2, ub2), (b, a, b))):
+        for (a_, b_, t, k), x in zip(lp, low):
+            if not x: continue
+            ua, ub, ua2, ub2, um = edge_uv(t, k); pa, pb, qa, qb = wpos[a_], wpos[b_], bot[a_], bot[b_]
+            for tp, tu, keys in (((pb, pa, qa), (ub, ua, ua2), (b_, a_, a_)), ((pb, qa, qb), (ub, ua2, ub2), (b_, a_, b_))):
                 nf = np.cross(tp[1] - tp[0], tp[2] - tp[0]); ar = np.linalg.norm(nf) / 2
                 if ar < 1e-8: continue
                 quads.append((tp, tu, nf / (2 * ar), ar, keys, t))
@@ -620,23 +642,25 @@ def finish_tree(G, mask, pos, nrm, uv, land):
             for kk in keys: acc[kk] = acc.get(kk, 0) + nf * ar          # a column (top and bottom) shares one smooth normal
         for tp, tu, nf, ar, keys, t in quads:
             newP.append(np.array(tp)); newU.append(np.array(tu)); newN.append(np.array([unit(acc[kk]) for kk in keys])); newS.append(t)
-        c = np.mean([bot[a] for a, b, t, k in lp], 0); cn = -unit(c)                 # a fan under the lower rim
-        for a, b, t, k in lp:
-            ua, ub, ua2, ub2, um = edge_uv(t, k); tp = (bot[b], bot[a], c); nf = np.cross(tp[1] - tp[0], tp[2] - tp[0])
-            if np.linalg.norm(nf) < 2e-8 or nf @ cn < 0: continue
-            newP.append(np.array(tp)); newU.append(np.array([ub2, ua2, um])); newN.append(np.array([cn, cn, cn])); newS.append(t)
+        if low.all():                                                  # a closed foot: a fan under the lower rim
+            c = np.mean([bot[a_] for a_, b_, t, k in lp], 0); cn = -unit(c)
+            for a_, b_, t, k in lp:
+                ua, ub, ua2, ub2, um = edge_uv(t, k); tp = (bot[b_], bot[a_], c); nf = np.cross(tp[1] - tp[0], tp[2] - tp[0])
+                if np.linalg.norm(nf) < 2e-8 or nf @ cn < 0: continue
+                newP.append(np.array(tp)); newU.append(np.array([ub2, ua2, um])); newN.append(np.array([cn, cn, cn])); newS.append(t)
     src = np.arange(len(tri))
     if newP:
         P3 = np.concatenate([P3, np.array(newP)]); N3 = np.concatenate([N3, np.array(newN)]); U3 = np.concatenate([U3, np.array(newU)]); src = np.concatenate([src, np.array(newS)])
     # the trunk base: middle of the longest foot loop (the trunk's cut), on the planet.bin ground
     if feet:
-        lp = max(feet, key=lambda l: np.linalg.norm(wpos[[b for a, b, t, k in l]] - wpos[[a for a, b, t, k in l]], axis=1).sum())
-        F = wpos[[a for a, b, t, k in lp]]; seg = np.linalg.norm(np.roll(F, -1, 0) - F, axis=1); c = (F * seg[:, None]).sum(0) / seg.sum()
+        lp, low = max(feet, key=lambda f: length(*f))
+        E = [(a_, b_) for (a_, b_, t, k), x in zip(lp, low) if x]; F = wpos[[a_ for a_, b_ in E]]; seg = np.array([np.linalg.norm(wpos[b_] - wpos[a_]) for a_, b_ in E])
+        c = (F * seg[:, None]).sum(0) / seg.sum()
         d = unit(c); rr = F - np.outer(F @ d, d) - (c - d * (c @ d)); trunk_r = float(np.mean(np.linalg.norm(rr, axis=1)))
         loop_r = float(np.mean(np.linalg.norm(F, axis=1)))
     else:
         low = wpos[np.unique(wt.ravel())]; low = low[np.argsort(np.linalg.norm(low, axis=1) - land.ground(unit(low)))[:50]]; d = unit(low.mean(0)); trunk_r = 0.; loop_r = float(np.linalg.norm(low, axis=1).mean())
-    info = dict(loops=len(loops), feet=len(feet), skirt=len(newP), dir=d, ground=float(land.ground(d)), trunk_r=trunk_r, loop_r=loop_r)
+    info = dict(loops=len(loops), feet=len(feet), fallback=fallback, skirt=len(newP), dir=d, ground=float(land.ground(d)), trunk_r=trunk_r, loop_r=loop_r)
     return P3, N3, U3, src, tri, info
 
 
@@ -703,3 +727,247 @@ def repack(U3, base, normal, max_size):
     f2 = filled.reshape(A // 2, 2, A // 2, 2).any((1, 3)); ind = ndi.distance_transform_edt(~f2, return_distances=False, return_indices=True); outn = outn[tuple(ind)]
     off = (dst - rects[:, :2])[reg]; U = (px + off[:, None, :]) / A
     return U, out, outn, dict(regions=int(n), texels=int(need.sum()), size=A, used=float(filled.mean()))
+
+
+# ---------------------------------------------------------------- 7: files
+def write_glb(path, nodes, images, material):
+    """nodes: [(name, P, N, U, I)] all with the one material; images: [(name, bytes)] (KTX2 or PNG), image 0 = base colour, 1 = normal"""
+    chunks, views, accs = [], [], []
+    def view(b, target=None):
+        off = sum(len(c) for c in chunks); chunks.append(b + b'\0' * (-len(b) % 4))
+        v = {'buffer': 0, 'byteOffset': off, 'byteLength': len(b)}
+        if target: v['target'] = target
+        views.append(v); return len(views) - 1
+    def acc(a, typ, ctype, target, minmax=False):
+        d = {'bufferView': view(a.tobytes(), target), 'componentType': ctype, 'count': len(a), 'type': typ}
+        if minmax: d['min'] = a.min(0).tolist(); d['max'] = a.max(0).tolist()
+        accs.append(d); return len(accs) - 1
+    meshes, gnodes = [], []
+    for name, P, N, U, I in nodes:
+        prim = {'attributes': {'POSITION': acc(P.astype('<f4'), 'VEC3', 5126, 34962, True), 'NORMAL': acc(N.astype('<f4'), 'VEC3', 5126, 34962), 'TEXCOORD_0': acc(U.astype('<f4'), 'VEC2', 5126, 34962)},
+                'indices': acc(I.astype('<u4').ravel(), 'SCALAR', 5125, 34963), 'material': 0, 'mode': 4}
+        meshes.append({'name': name, 'primitives': [prim]}); gnodes.append({'name': name, 'mesh': len(meshes) - 1})
+    ktx = lambda b: b[:6] == b'\xabKTX 2'
+    g = {'asset': {'version': '2.0', 'generator': 'scripts/extract_old_firs.py'}, 'scene': 0, 'scenes': [{'nodes': list(range(len(gnodes)))}], 'nodes': gnodes,
+         'meshes': meshes, 'materials': [material], 'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 33071, 'wrapT': 33071}],
+         'images': [{'name': n, 'mimeType': 'image/ktx2' if ktx(b) else 'image/png', 'bufferView': view(b)} for n, b in images],
+         'textures': [{'name': n, 'sampler': 0, 'extensions': {'KHR_texture_basisu': {'source': i}}} if ktx(b) else {'name': n, 'sampler': 0, 'source': i} for i, (n, b) in enumerate(images)],
+         'accessors': accs, 'bufferViews': views}
+    if any(ktx(b) for n, b in images): g['extensionsUsed'] = g['extensionsRequired'] = ['KHR_texture_basisu']
+    binb = b''.join(chunks); g['buffers'] = [{'byteLength': len(binb)}]
+    js = json.dumps(g, separators=(',', ':')).encode(); js += b' ' * (-len(js) % 4)
+    with open(path, 'wb') as f:
+        f.write(struct.pack('<4sII', b'glTF', 2, 28 + len(js) + len(binb))); f.write(struct.pack('<I4s', len(js), b'JSON') + js); f.write(struct.pack('<I4s', len(binb), b'BIN\0') + binb)
+
+def material(name, normal_scale):
+    return {'name': name, 'doubleSided': True, 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': ROUGHNESS},
+            'normalTexture': {'index': 1, 'scale': normal_scale}}
+
+def png_bytes(a):
+    import io
+    b = io.BytesIO(); Image.fromarray(a).save(b, 'PNG', optimize=True); return b.getvalue()
+
+def uastc_bytes(a, work, name):
+    """sRGB colour as UASTC KTX2 with mipmaps (as scripts/extract_cabin.py; process_asset.mjs would make ETC1S of it)"""
+    png, dst = os.path.join(work, name + '.png'), os.path.join(work, name + '.ktx2'); Image.fromarray(a).save(png)
+    run([KTX, 'create', '--format', 'R8G8B8_SRGB', '--assign-tf', 'srgb', '--assign-primaries', 'bt709', '--generate-mipmap', '--encode', 'uastc', '--uastc-quality', '3',
+         '--uastc-rdo', '--uastc-rdo-l', str(UASTC_RDO), '--uastc-rdo-d', '32768', '--zstd', '20', png, dst], env=dict(os.environ, LD_LIBRARY_PATH=os.path.join(ROOT, 'tools/ktx/lib')))
+    return open(dst, 'rb').read()
+
+def index_soup(P, N, U):
+    """triangle soup (n,3,*) -> unique vertices + indices"""
+    rows = np.concatenate([P.reshape(-1, 3), N.reshape(-1, 3), U.reshape(-1, 2)], 1).astype('<f4')
+    _, first, inv = np.unique(rows.view([('', rows.dtype)] * 8).ravel(), return_index=True, return_inverse=True)
+    return rows[first, :3], rows[first, 3:6], rows[first, 6:], inv.reshape(-1, 3)
+
+def stats(path): return json.loads(run(['node', HELPER, 'stats', path], cwd=ROOT))
+
+
+def simplify(f, work):
+    """a fir with more than MAX_TRIS faces: meshoptimizer (attributes weighted, cut edges locked) down to SIMPLIFY_TO of them"""
+    N = f['N3'] / (np.linalg.norm(f['N3'], axis=-1, keepdims=True) + 1e-20); P, Nn, U, I = index_soup(f['P3'], N, f['U3'])
+    d = os.path.join(work, 'simplify_' + f['id']); os.makedirs(d, exist_ok=True)
+    for n_, a_ in (('pos.f32', P), ('nrm.f32', Nn), ('uv.f32', U)): a_.astype('<f4').tofile(os.path.join(d, n_))
+    I.astype('<u4').tofile(os.path.join(d, 'idx.u32'))
+    r = json.loads(run(['node', HELPER, 'simplify', d, str(int(MAX_TRIS * SIMPLIFY_TO)), str(SIMPLIFY_ERROR)], cwd=ROOT))
+    J = np.fromfile(os.path.join(d, 'idx_simplified.u32'), '<u4').reshape(-1, 3)
+    # each new face keeps the texels of the old face nearest to it (for the atlas regions)
+    from scipy.spatial import cKDTree
+    old_c = f['P3'].mean(1); near = cKDTree(old_c).query(P[J].mean(1))[1]
+    log(f"            {f['id']}: {f['faces']} faces > {MAX_TRIS}: simplified to {len(J)} (meshoptimizer, error {r['error']:.4f} of its size, cut edges locked)")
+    f['simplified'] = (f['faces'], len(J)); f['P3'], f['N3'], f['U3'], f['src'] = P[J].astype(float), Nn[J].astype(float), U[J].astype(float), f['src'][near]; f['faces'] = len(J)
+
+
+# ---------------------------------------------------------------- 8: the variants
+def pick_variants(firs):
+    """A tall and narrow, B broad, C smaller, from the firs that came out as one piece with a real trunk foot; the fir swapTrees lifted
+       is one of them (it takes B, the full one, unless it already is A or C). Slenderness = height / crown radius round its own axis."""
+    cand = [f for f in firs if len(f['members']) == 1 and not f['fallback'] and f['lean'] <= VAR_LEAN_MAX]
+    slender = lambda f: f['height'] / max(f['crown_r'], 1e-6)
+    C = min(cand, key=lambda f: f['height'])
+    A = max([f for f in cand if f is not C and f['height'] >= VAR_TALL_H] or [f for f in cand if f is not C], key=slender)
+    rest = [f for f in cand if f is not A and f is not C]
+    B = next((f for f in rest if f['swap']), None) or min(rest, key=slender)
+    var = {'A': A, 'B': B, 'C': C}
+    log('8 variants  ' + ', '.join(f"{k} ({VARIANTS[k]}) = {f['id']}: {f['height']:.2f} m tall, crown radius {f['crown_r']:.2f} m, lean {f['lean']:.0f} deg{' [the swapTrees fir]' if f['swap'] else ''}" for k, f in var.items()))
+    return var
+
+def make_variant(letter, f, base, normal, normal_scale, work):
+    name = f'old_fir_{letter}'; out = OUT_VARIANT.format(letter)
+    ey = f['info']['dir']; ez = unit(np.array([0, 0, 1.]) - ey * ey[2]); ex = np.cross(ey, ez); M = np.stack([ex, ey, ez], 1)     # columns: local axes in world
+    P = (f['P3'] - f['base']) @ M; N = f['N3'] @ M; N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-20
+    U, tb, tn, tinf = repack(f['U3'], base, normal, VAR_TEX_MAX)
+    raw = os.path.join(work, f'{name}_raw.glb')
+    write_glb(raw, [(name,) + index_soup(P, N, U)], [(f'{name}_baseColor', uastc_bytes(tb, work, f'{name}_baseColor')), (f'{name}_normal', png_bytes(tn))], material(name, normal_scale))
+    tmp = os.path.join(work, f'{name}_lods.glb')
+    run(['node', os.path.join(ROOT, 'scripts/process_asset.mjs'), '--in', raw, '--out', tmp, '--lods', '--keep-parts', '--name', name,
+         '--tex', str(VAR_TEX_MAX), '--normal-tex', str(VAR_NORMAL_MAX)], cwd=ROOT, timeout=1800)
+    s0, s1 = stats(raw), stats(tmp)
+    lod0 = [nd for nd in s1['nodes'] if nd['name'] == 'LOD0'][0]['primitives'][0]
+    shift = np.array(s0['nodes'][0]['primitives'][0]['min']) - np.array(lod0['min'])            # process_asset put y = 0 at the lowest vertex and centred x / z
+    run(['node', HELPER, 'reorigin', tmp, out] + [f'{x:.6f}' for x in shift], cwd=ROOT)
+    st = stats(out); lods = {nd['name']: sum(p['triangles'] for p in nd['primitives']) for nd in st['nodes']}
+    log(f"            {name}: {os.path.relpath(out, ROOT)} {st['bytes'] / 1e6:.2f} MB, LODs {lods}, origin moved back by {np.round(shift, 4).tolist()} to the trunk base; "
+        f"atlas {tinf['size']}^2 ({tinf['used']:.0%} used); " + ', '.join(f"{t['name']} {t['size'][0]}x{t['size'][1]} {t['codec']} {t['bytes'] // 1024} KB" for t in st['textures']))
+    return {'id': name, 'role': VARIANTS[letter], 'source': f['id'], 'height_m': round(f['height'], 3), 'footprint_radius_m': round(f['footprint'], 3),
+            'crown_radius_m': round(f['crown_r'], 3), 'lean_deg': round(f['lean'], 1),
+            'trunk_radius_m': round(f['info']['trunk_r'], 3), 'triangles': [lods.get(f'LOD{i}') for i in range(3)], 'bytes': st['bytes'],
+            'textures': {t['name']: {'size': t['size'], 'codec': t['codec']} for t in st['textures']}, **({'swap_trees_fir': True} if f['swap'] else {})}
+
+
+# ---------------------------------------------------------------- 9: QC pictures
+def qc_title(work):
+    """the old fused mesh and old_firs_camp.glb from world.js's title camera (and from nearer the left firs), same light"""
+    seat = at(*SEAT_MAP) * 9.713; fire = np.array([0, 9.713, 0]); aim = (fire + (seat - fire) * .55).tolist()
+    near = dict(eye=[-6.5, 13.2, 9.5], target=[-2.6, 10.8, -1.6], fov=46)
+    views = []
+    for v in (dict(eye=TITLE_CAM['eye'], target=aim, fov=TITLE_CAM['fov']), near):
+        views.append({**v, 'models': [{'file': PLANET_GLB, 'look': 'texture'}]})
+        views.append({**v, 'models': [{'file': OUT_CAMP, 'look': 'texture'}]})
+    W, H = 960, 540; outs = [os.path.join(work, f'qc_title_{i}.png') for i in range(len(views))]
+    job = os.path.join(work, 'qc_title.json'); json.dump({'out': outs, 'width': W, 'height': H, 'views': views}, open(job, 'w'))
+    run(['node', HELPER, 'render', job], cwd=ROOT, timeout=1800)
+    ims = [Image.open(o).convert('RGB') for o in outs]
+    sheet = Image.new('RGB', (2 * W + 6, 2 * H + 6), (255, 255, 255))
+    labels = ['planet-hq.glb (the old fused planet), world.js title camera', 'old_firs_camp.glb alone, same camera and light',
+              'planet-hq.glb, nearer the firs left of the camp', 'old_firs_camp.glb alone, same view']
+    for i, (im, lb) in enumerate(zip(ims, labels)):
+        x, y = (i % 2) * (W + 6), (i // 2) * (H + 6); sheet.paste(im, (x, y)); d = ImageDraw.Draw(sheet)
+        d.rectangle([x, y, x + 7 * len(lb) + 10, y + 16], fill=(0, 0, 0)); d.text((x + 5, y + 3), lb, fill=(255, 255, 255))
+    os.makedirs(os.path.dirname(OUT_QC), exist_ok=True); sheet.save(OUT_QC)
+
+def qc_variants(var, work):
+    rows = []
+    for letter in sorted(var):
+        o = os.path.join(work, f'qc_old_fir_{letter}.png')
+        run(['node', os.path.join(ROOT, 'scripts/qc_render.mjs'), '--asset', OUT_VARIANT.format(letter), '--out', o, '--beside', 'human', '--night', '--size', '384', '--lods',
+             '--label', f'old_fir_{letter}: {VARIANTS[letter]} (from {var[letter]["id"]})'], cwd=ROOT, timeout=1800)
+        rows.append(Image.open(o).convert('RGB'))
+    W = max(r.width for r in rows); sheet = Image.new('RGB', (W, sum(r.height for r in rows) + 6 * (len(rows) - 1)), (255, 255, 255)); y = 0
+    for r in rows: sheet.paste(r, (0, y)); y += r.height + 6
+    sheet.save(OUT_QC_VAR)
+
+
+# ---------------------------------------------------------------- main
+def merge_floating(G, masks, trees, finished):
+    """a fir piece with no foot (its trunk went to a neighbour) or fewer than MIN_TREE_TRIS faces joins the fir it shares most cut edges with"""
+    ea, eb = G['ea'], G['eb']; owner = np.full(G['T'], -1)
+    for k, m in enumerate(masks): owner[m] = k
+    alive = list(range(len(masks))); merged = {k: [k] for k in alive}
+    for k in sorted(alive, key=lambda k: masks[k].sum()):
+        if finished[k][5]['feet'] and masks[k].sum() >= MIN_TREE_TRIS: continue
+        a, b = owner[ea], owner[eb]; x = np.r_[b[a == k], a[b == k]]; x = x[(x >= 0) & (x != k)]
+        if not len(x): continue
+        j = int(np.bincount(x).argmax()); owner[owner == k] = j; masks[j] = masks[j] | masks[k]; masks[k] = np.zeros_like(masks[k])
+        merged[j] += merged.pop(k); log(f'            fir piece {k + 1} ({"no foot" if not finished[k][5]["feet"] else "small"}) joins fir {j + 1}')
+    return merged
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--work', help='folder for the intermediate files (default: a temporary one)')
+    ap.add_argument('--no-qc', action='store_true', help='skip the QC pictures'); ap.add_argument('--keep-work', action='store_true')
+    ap.add_argument('--dry', action='store_true', help='stop after the cut: write <work>/firs.npz (the faces of every fir) and nothing else')
+    a = ap.parse_args()
+    work = a.work or tempfile.mkdtemp(prefix='extract-old-firs-'); os.makedirs(work, exist_ok=True)
+    pos, nrm, uv, idx, base, normal, meta = load_source(work)
+    normal_scale = float(meta.get('normalScale') or NORMAL_SCALE)
+    log(f'0 source    {os.path.relpath(PLANET_GLB, ROOT)}: {len(idx)} triangles, base colour {base.shape[1]}^2, normal {normal.shape[1]}^2, normalScale {normal_scale}')
+    land = Land(PLANET_BIN)
+    G = build_region(pos, uv, idx, base, land); A = vertex_graph(G)
+    summits = find_summits(G, A)
+    trees = find_trees(G, A, summits, land)
+    masks, seeds = cut_trees(G, A, summits, trees, land)
+    fin = [finish_tree(G, m, pos, nrm, uv, land, fallback_ok=False) if m.any() else None for m in masks]
+    groups = merge_floating(G, masks, trees, fin)
+    camp = at(*CAMP_MAP); firs = []
+    for k, members in groups.items():
+        if not masks[k].any(): continue
+        P3, N3, U3, src, tri, info = finish_tree(G, masks[k], pos, nrm, uv, land)
+        d = info['dir']; dist = arc(d, camp)
+        if dist > CAMP_RADIUS or not info['feet']: log(f'            fir {k + 1}: base {dist:.1f} m from the camp{"" if info["feet"] else ", no foot"}: not in the camp file'); continue
+        b = d * info['ground']; q = P3.reshape(-1, 3) - b; z = q @ d; horiz = np.linalg.norm(q - np.outer(z, d), axis=1)
+        summ = [trees[j]['summit'] for j in members]
+        swap = any(s is not None and arc(unit(summits[s]['top']), at(*SWAP_FIR_MAP)) < SWAP_FIR_R for s in summ)
+        top = trees[k]['top']; lean = math.degrees(math.acos(min(1., unit(top - b) @ d)))
+        ax = unit(top - b); zz = q @ ax; crown_r = float(np.linalg.norm(q - np.outer(zz, ax), axis=1)[zz > .3].max())
+        firs.append(dict(k=k, members=members, lean=lean, crown_r=crown_r, top_map=map_of(unit(top)).tolist(), fallback=info['fallback'], P3=P3, N3=N3, U3=U3, src=src, tri=tri, info=info, dist=dist, base=b, height=float(z.max()),
+                         footprint=float(horiz[z > .3].max()), swap=swap, faces=len(P3)))
+    firs.sort(key=lambda f: f['dist'])
+    for i, f in enumerate(firs): f['id'] = f'old_fir_{i + 1:02d}'
+    log(f'5 firs      {len(firs)} within {CAMP_RADIUS} m: ' + '; '.join(f"{f['id']} at ({map_of(f['info']['dir'])[0]:.2f}, {map_of(f['info']['dir'])[1]:.2f}) {f['height']:.2f} m, lean {f['lean']:.0f} deg, {f['faces']} faces, trunk r {f['info']['trunk_r']:.2f} m, crown r {f['footprint']:.2f} m"
+        f"{' (' + str(len(f['members'])) + ' pieces)' if len(f['members']) > 1 else ''}{' [swapTrees fir]' if f['swap'] else ''}" for f in firs))
+    if a.dry:
+        np.savez(os.path.join(work, 'firs.npz'), **{f['id'] + '_P3': f['P3'] for f in firs}, **{f['id'] + '_U3': f['U3'] for f in firs}, **{f['id'] + '_N3': f['N3'] for f in firs})
+        json.dump([{k: v for k, v in f.items() if k in ('id', 'members', 'lean', 'top_map', 'fallback', 'dist', 'height', 'footprint', 'swap', 'faces')} | {'map': map_of(f['info']['dir']).tolist(), 'base': f['base'].tolist()} for f in firs],
+                  open(os.path.join(work, 'firs.json'), 'w'), indent=1)
+        return
+    for f in firs:
+        if f['faces'] > MAX_TRIS: simplify(f, work)
+    # ---- the camp file
+    U, tb, tn, tinf = repack(np.concatenate([f['U3'] for f in firs]), base, normal, CAMP_TEX_MAX)
+    log(f"6 textures  camp: {tinf['regions']} texel regions, {tinf['texels']} texels copied 1:1 into a {tinf['size']}^2 atlas ({tinf['used']:.0%} used); normal map {tinf['size'] // 2}^2")
+    o = 0; nodes = []
+    for f in firs:
+        n = len(f['P3']); Uf = U[o:o + n]; o += n
+        N = f['N3'] / (np.linalg.norm(f['N3'], axis=-1, keepdims=True) + 1e-20)
+        nodes.append((f['id'],) + index_soup(f['P3'], N, Uf))
+    raw = os.path.join(work, 'old_firs_camp_raw.glb')
+    write_glb(raw, nodes, [('old_fir_baseColor', uastc_bytes(tb, work, 'old_fir_baseColor')), ('old_fir_normal', png_bytes(tn))], material('old_fir', normal_scale))
+    os.makedirs(os.path.dirname(OUT_CAMP), exist_ok=True)
+    run(['node', os.path.join(ROOT, 'scripts/process_asset.mjs'), '--in', raw, '--out', OUT_CAMP, '--compress-only', '--name', 'old_fir'], cwd=ROOT, timeout=1800)
+    st = stats(OUT_CAMP)
+    log(f"7 camp file {os.path.relpath(OUT_CAMP, ROOT)}: {st['bytes'] / 1e6:.2f} MB, {sum(p['triangles'] for nd in st['nodes'] for p in nd['primitives'])} triangles in {len(st['nodes'])} nodes; "
+        + ', '.join(f"{t['name']} {t['size'][0]}x{t['size'][1]} {t['codec']} {t['bytes'] // 1024} KB" for t in st['textures']))
+    tris_of = {nd['name']: sum(p['triangles'] for p in nd['primitives']) for nd in st['nodes']}
+    # ---- the variants
+    var = pick_variants(firs)
+    vrec = {}
+    for letter, f in var.items():
+        vrec[letter] = make_variant(letter, f, base, normal, normal_scale, work)
+    # ---- the record
+    rec = {'note': 'Old dark firs lifted out of assets/models/planet-hq.glb by scripts/extract_old_firs.py. camp: public/models/trees/old_firs_camp.glb, one node per fir, '
+                   'world coordinates (identity transforms), planet centre at the origin, metres, +Y = the campfire pole. dir: unit vector planet centre -> trunk base '
+                   '(middle of the trunk cut); ground_radius: planet.bin ground radius along dir; height_m: top above that point along dir; trunk_radius_m: mean radius of '
+                   'the trunk cut; footprint_radius_m: widest reach of the crown from the axis through the base; map: world.js at() coordinates of dir. '
+                   f'Each trunk is extended {SKIRT_DEPTH} m below the lower of its cut and the planet.bin ground. variants: public/models/trees/old_fir_<id>.glb, '
+                   'origin = trunk base, +Y = planet normal there, LOD0 / LOD1 / LOD2 nodes.',
+           'camp': [], 'variants': []}
+    for f in firs:
+        d = f['info']['dir']
+        rec['camp'].append({'id': f['id'], 'dir': [round(float(x), 6) for x in d], 'ground_radius': round(f['info']['ground'], 4), 'height_m': round(f['height'], 3),
+                            'trunk_radius_m': round(f['info']['trunk_r'], 3), 'footprint_radius_m': round(f['footprint'], 3), 'triangles': int(tris_of.get(f['id'], f['faces'])),
+                            'map': [round(float(x), 3) for x in map_of(d)], 'dist_to_camp_m': round(f['dist'], 2), 'lean_deg': round(f['lean'], 1),
+                            'crown_radius_m': round(f['crown_r'], 3), 'pieces': len(f['members']), **({'trunk': 'none: lowest tier sat on the lawn, closed with a cone'} if f['fallback'] else {}),
+                            **({'simplified_from': f['simplified'][0]} if f.get('simplified') else {}),
+                            **({'swap_trees_fir': True} if f['swap'] else {})})
+    for letter, r in vrec.items(): rec['variants'].append(r)
+    os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True); json.dump(rec, open(OUT_JSON, 'w'), indent=1); open(OUT_JSON, 'a').write('\n')
+    log(f'9 record    {os.path.relpath(OUT_JSON, ROOT)}')
+    if not a.no_qc:
+        qc_title(work); qc_variants(var, work)
+        log(f'10 qc       {os.path.relpath(OUT_QC, ROOT)}, {os.path.relpath(OUT_QC_VAR, ROOT)}')
+    if not a.work and not a.keep_work: shutil.rmtree(work, ignore_errors=True)
+
+
+if __name__ == '__main__':
+    main()

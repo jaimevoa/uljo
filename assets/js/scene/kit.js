@@ -19,7 +19,7 @@ export const KIT = {
   contact: .5,                        // darkness of the soft shadow under big things
   tint: {                             // per-asset colour correction, so that 22 separately generated models sit in one palette
     tree_pine_dark_A: [.9, .97, .76], tree_pine_dark_B: [.84, .95, .74], tree_pine_dark_C: [.86, .96, .76],      // deep blue-green, not cyan, under the blue night light
-    rock_boulder_A: [.82, .82, .8], rock_boulder_B: [1.02, .99, 1.16], rock_boulder_C: [1.02, .99, 1.16], rock_medium_A: [.98, .97, 1.12], rock_medium_B: [.98, .97, 1.12],
+    rock_boulder_A: [.7, .68, .7], rock_boulder_B: [1.02, .99, 1.16], rock_boulder_C: [1.02, .99, 1.16], rock_medium_A: [.98, .97, 1.12], rock_medium_B: [.98, .97, 1.12],
     stone_pond_A: [1.3, 1.24, 1.16], pebbles_A: [1.05, 1.0, 1.0], tree_conifer_warm_A: [.6, .47, .4], tree_conifer_warm_B: [.98, .9, .82], tree_conifer_warm_C: [.6, .42, .25],      // amber-brown in the firelight (they came back bright orange and yellow) log_fallen_A: [1.15, 1.0, .82],
   },
 };

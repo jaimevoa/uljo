@@ -98,7 +98,7 @@ for (const o of layout.objects.filter((o) => o.kind === 'tree_dark')) {
 // the camp's ten trees (where the old yellow trees stood): the warm conifers, amber in their own colour
 for (const y of layout.planted_firs.yard) {
   if (OLDV) {                                         // as on the live site: the old fir, at the old size (3.9 m x its scale)
-    if (oldHas(y.dir)) continue; const yid = OLD.info.yard_variant && OLDV.includes(OLD.info.yard_variant) ? OLD.info.yard_variant : variant(OLDV, y.dir, 4.5);
+    if (oldHas(y.dir)) continue; const sw = (OLD.info.variants || []).find((v) => v.swap_trees_fir), yid = sw && OLDV.includes(sw.id) ? sw.id : variant(OLDV, y.dir, 4.5);      // the fir the live site planted there
     put(yid, y.dir, { height: 3.9 * y.scale, yaw: y.yaw, sink: .04, r: .34, jitter: 0 }); continue;
   }
   const want = 3.9 * y.scale * 1.12, opts = want < 2.6 ? ['tree_conifer_warm_B', 'tree_pine_dark_C'] : want > 3.7 ? ['tree_conifer_warm_A', 'tree_conifer_warm_C'] : ['tree_conifer_warm_A', 'tree_conifer_warm_B'];

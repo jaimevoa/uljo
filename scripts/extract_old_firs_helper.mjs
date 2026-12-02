@@ -12,6 +12,8 @@
    node scripts/extract_old_firs_helper.mjs reorigin <in.glb> <out.glb> <dx> <dy> <dz>
        adds (dx, dy, dz) to every POSITION of the file and writes it again (meshopt, textures untouched). process_asset.mjs puts y = 0
        at the lowest vertex and centres x / z on the base; the variants want their origin at the trunk base instead.
+   node scripts/extract_old_firs_helper.mjs simplify <dir> <triangles> <error>
+       pos.f32 / nrm.f32 / uv.f32 / idx.u32 in <dir> -> idx_simplified.u32 (meshoptimizer simplifyWithAttributes, open borders locked)
    node scripts/extract_old_firs_helper.mjs render <job.json>
        pictures from a fixed camera with three.js in headless Chromium (software GL), the same lights for every model:
        job = { out: [png, ...] (one per view), width, height, views: [{ eye, target, up, fov, bg, models: [{ file, look: 'texture'|'grey'|'tint'|'solid'|'flat', tint }] }] }
@@ -22,7 +24,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
+import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import draco3d from 'draco3dgltf';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -152,6 +154,14 @@ if (cmd === 'decode') {
   }
   fs.writeFileSync(outArg, await io.writeBinary(doc));
   console.log(JSON.stringify({ moved: done.size, by: off }));
+} else if (cmd === 'simplify') {
+  await MeshoptSimplifier.ready;
+  const rd = (n, C) => { const b = fs.readFileSync(path.join(file, n)); return new C(b.buffer, b.byteOffset, b.byteLength / C.BYTES_PER_ELEMENT); };
+  const P = rd('pos.f32', Float32Array), N = rd('nrm.f32', Float32Array), U = rd('uv.f32', Float32Array), I = rd('idx.u32', Uint32Array), n = P.length / 3;
+  const A = new Float32Array(n * 5); for (let i = 0; i < n; i++) { A.set(N.subarray(i * 3, i * 3 + 3), i * 5); A.set(U.subarray(i * 2, i * 2 + 2), i * 5 + 3); }
+  const [out, err] = MeshoptSimplifier.simplifyWithAttributes(I, P, 3, A, 5, [.5, .5, .5, 1, 1], null, Number(outArg) * 3, Number(rest[0]), ['LockBorder']);
+  fs.writeFileSync(path.join(file, 'idx_simplified.u32'), Buffer.from(out.buffer, out.byteOffset, out.byteLength));
+  console.log(JSON.stringify({ triangles: out.length / 3, error: err }));
 } else if (cmd === 'render') {
   const job = JSON.parse(fs.readFileSync(file, 'utf8'));
   const require = createRequire(import.meta.url), { chromium } = require('playwright');

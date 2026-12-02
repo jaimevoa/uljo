@@ -20,12 +20,14 @@ def rename(rel):
     if rel.endswith('.glb'): return rel + '.wasm'
     if re.search(r'(world|planet)\.bin$', rel): return rel + '.wasm'
     if rel.endswith('.m4a'): return rel + '.mp4'
+    if rel.endswith('.ktx2'): return rel + '.wasm'
     return rel
 
 def rewrite(s):
     s = re.sub(r'\.glb(?=[?\'"`])', '.glb.wasm', s)
     s = re.sub(r'((?:world|planet)\.bin)(?=[?\'"`])', r'\1.wasm', s)
     s = re.sub(r'\.m4a(?=[?\'"`])', '.m4a.mp4', s)
+    s = re.sub(r'\.ktx2(?=[?\'"`])', '.ktx2.wasm', s)
     return s
 
 files = []
