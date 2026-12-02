@@ -1,0 +1,11 @@
+
+# secrets and local-only files (scene rebuild)
+.env
+.env.*
+node_modules/
+assets-src/raw/**/*.glb
+assets-src/raw/**/*.png
+assets-src/raw/**/*.jpg
+assets-src/work/
+__pycache__/
+tools/ktx/

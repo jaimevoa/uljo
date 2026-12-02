@@ -1,0 +1,4 @@
+// serve /home/user/uljo to the test browser without a web server: every request to http://127.0.0.1:4322/ is answered from disk
+const fs=require('fs'), path=require('path');
+const mt={html:'text/html',css:'text/css',js:'text/javascript',json:'application/json',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',webp:'image/webp',mp4:'video/mp4',mp3:'audio/mpeg',m4a:'audio/mp4',wasm:'application/wasm',glb:'model/gltf-binary',bin:'application/octet-stream',woff2:'font/woff2',txt:'text/plain'};
+module.exports=async function(ctx,root='/home/user/uljo'){ await ctx.route('http://127.0.0.1:4322/**',r=>{const u=new URL(r.request().url()); let f=path.join(root,decodeURIComponent(u.pathname)); if(u.pathname==='/')f=path.join(root,'index.html'); if(fs.existsSync(f)&&fs.statSync(f).isFile()) r.fulfill({body:fs.readFileSync(f),contentType:mt[f.split('.').pop()]||'application/octet-stream'}); else r.fulfill({status:404,body:''});}); };
