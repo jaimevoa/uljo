@@ -1,57 +1,70 @@
 #!/usr/bin/env python3
 """Lift the OLD dark firs out of the fused planet mesh (assets/models/planet-hq.glb) as separate game assets, texture as painted.
 
-    python3 scripts/extract_old_firs.py [--work DIR] [--no-qc] [--keep-work]
+    python3 scripts/extract_old_firs.py [--work DIR] [--no-qc] [--keep-work] [--dry]
 
-  writes  public/models/trees/old_firs_camp.glb      every dark fir within CAMP_RADIUS of the camp, one node + mesh each (old_fir_01 ...,
-                                                     sorted by distance to the camp), world coordinates, identity transforms; one
-                                                     material "old_fir", one repacked texture set (meshopt + KTX2)
-          public/models/trees/old_fir_A|B|C.glb      three of them as instanceable variants (origin = trunk base, +Y = planet normal there),
-                                                     LOD0 / LOD1 / LOD2 (scripts/process_asset.mjs --lods), own small texture set
+  writes  public/models/trees/old_firs_camp.glb      every dark fir whose trunk base is within CAMP_RADIUS of the camp, one node + mesh
+                                                     each (old_fir_01 ..., sorted by distance to the camp), world coordinates, identity
+                                                     transforms; one material "old_fir", one repacked texture set (meshopt + KTX2)
+          public/models/trees/old_fir_A|B|C.glb      three of them as instanceable variants (origin = trunk base, +Y = planet normal
+                                                     there), LOD0 / LOD1 / LOD2 (scripts/process_asset.mjs --lods), own small texture set
           assets-src/old_firs.json                   where each tree stood and what each file holds
-          assets-src/qc/old_firs.png                 the title camera: the old fused mesh | old_firs_camp.glb alone | both (trees tinted)
+          assets-src/qc/old_firs.png                 the old fused mesh | old_firs_camp.glb, from world.js's title camera and nearer the
+                                                     firs left of the camp (same light)
           assets-src/qc/old_fir_variants.png         QC rows of A / B / C (scripts/qc_render.mjs)
-  needs   python3 with numpy, scipy, Pillow; node with the repo's node_modules (scripts/extract_old_firs_helper.mjs decodes Draco and
-          renders the title view, scripts/process_asset.mjs writes meshopt + KTX2 and the LODs, scripts/qc_render.mjs draws the QC rows),
-          tools/ktx (KTX2 encoder).
+  needs   python3 with numpy, scipy, Pillow; node with the repo's node_modules (scripts/extract_old_firs_helper.mjs decodes Draco,
+          simplifies, moves origins and renders the title view; scripts/process_asset.mjs writes meshopt + KTX2 and the LODs;
+          scripts/qc_render.mjs draws the QC rows), tools/ktx (KTX2 encoder). About 6 minutes on 4 cores.
 
-Method (every threshold is a named constant below; the cabin's extraction, scripts/extract_cabin.py, is the model for steps 5-8)
-  1 region    triangles within REGION_R (arc on the R = 9.5 m sphere) of the camp, world.js CAMP = at(.7, -.2); height of every vertex
-              above the planet.bin ground (the T grid is the ground WITHOUT trees, see assets-src/audit/world_planet.md section 2);
-              vertices at the same spot are welded, triangles sharing an edge are neighbours.
-  2 tops      every summit of the surface with a topographic PROMINENCE of at least PROM_MIN and a height of at least TOP_MIN_H
-              (a sweep from the highest vertex down, union-find over the welded vertices). A fir top is a sharp spike that stands
-              metres above the saddle to its neighbour; the curled tip of a branch, a bump on a bush, a fold of a roof do not.
-              Each summit owns the part of the surface above the saddle where it first meets another summit (its OWN region: no
-              other tree reaches up there). A summit is a dark fir when its top TOP_PROBE m is fir-coloured (dark olive, FIR_HUE /
-              FIR_VAL) and not orange (the yellow trees) or blue (roof, rocks), and its trunk base (step 3) is within CAMP_RADIUS.
-  3 axis      the firs lean (up to ~15 degrees). In every AXIS_SLAB-thick slice of a tree's own region the axis is the point the
-              surface normals point away from (least squares over the normal lines, robust weights); a straight line fitted to the
-              slice points from the top down, extended to the ground, gives the trunk base. Where a trunk shows below the crown it
-              is refined: near-vertical faces between TRUNK_BAND vote for circle centres (a Hough transform, radii TRUNK_RADII); the
-              strongest vote within TRUNK_SEARCH of the extended line is the trunk.
-  4 cut       the planet is ONE continuous surface; each fir is cut out with a minimum cut over the triangle graph, like the cabin:
-                fir for sure       its own region above the saddle (step 2), and the trunk core (ROI < TRUNK_CORE around the axis)
-                not this fir       other firs' sure parts; the ground (vertices below GROUND_H, flat lawn round the foot); orange
-                                   (yellow trees) and blue (rocks, roof) triangles away from this fir's tip; the house; anything
-                                   outside the region of interest (normalised distance to the axis Q_REGION)
-                in between         the cut runs where it is cheapest: along concave creases (where Meshy fused two objects: branch
-                                   into bush, branch into branch, trunk into lawn), pushed by the normalised distance q = distance
-                                   to the axis / crown radius there (crown radius = CROWN_SLOPE * depth below the top + CROWN_TIP),
-                                   by a rival fir that is nearer (in q), and by LOW_K for low stuff away from the trunk (bushes)
-              then: a triangle claimed by two firs goes to the one with the smaller q; per fir the largest connected piece; small
-              pieces cut off by the cut are put back where they hang only on this fir.
-  5 foot      the cut loop round the trunk (the one that touches the ground) is extended SKIRT_DEPTH m straight down toward the
-              planet centre, below both the old lawn and the planet.bin ground; the new faces repeat the bark texels of the face
-              they hang from (mirrored at the cut); a fan closes the bottom. Other open loops (where a neighbour was fused) stay
-              open: the material is double-sided, as the old planet material was.
-  6 textures  no resampling: each UV island's texel rectangle (+ ISLAND_PAD) is copied from the 4096 planet atlas into a new atlas
-              (normal map: the same layout at half size), foreign texels inside a rectangle are replaced by the island's nearest own
-              texel, UVs are translated (scripts/extract_cabin.py repack()). One atlas for the camp file, one per variant.
-  7 files     the camp file: one node per fir in world coordinates; base colour KTX2 (BASE_CODEC), then process_asset.mjs
-              --compress-only (normal map UASTC, meshopt geometry). Variants: the tree in its own frame (origin = trunk base,
-              +Y = planet normal there, +Z = the planet's +Z made tangent), process_asset.mjs --lods (100 / 50 / 20 %), then the
-              helper moves the origin back from "lowest vertex" to the trunk base.
+Method (every threshold is a named constant below; scripts/extract_cabin.py is the model for the cut, the skirt and the textures)
+  1 region    triangles within REGION_R (arc on the R = 9.5 m sphere) of world.js CAMP = at(.7, -.2); the height of every vertex above
+              the planet.bin ground (the T grid is the ground WITHOUT trees: assets-src/audit/world_planet.md section 2); vertices at
+              the same spot welded, triangles sharing an edge are neighbours; colour of each face from the 4096 atlas.
+  2 summits   every summit with a topographic PROMINENCE of at least PROM_MIN and a height of at least TOP_MIN_H (a sweep from the
+              highest vertex down, union-find over the welded vertices): a fir top stands metres above the saddle to its neighbour,
+              the curled tip of a branch or a bump on a bush does not. Each summit owns the surface above the saddle where it first
+              meets another summit (its OWN region). A summit is a fir when the faces within TOP_PROBE are fir-coloured (FIR_HUE /
+              FIR_VAL) and not orange (the yellow trees) or blue (roof, rocks).
+  3 trunks    near-vertical faces between TRUNK_BAND vote for circle centres (a Hough transform on the map, radii TRUNK_RADII, the
+              painted bark counts BARK_WEIGHT times): trunk candidates. Each candidate's line is fitted to the centres of slices up
+              its stem (the point the normals of a slice point away from). The firs lean (up to ~45 degrees from the local normal
+              on the far side of the dome, where they were modelled nearly upright in world space), so a summit takes the strongest
+              trunk whose line passes within TRUNK_MATCH x its height of the top (tallest summits first, yellow trees and the roof
+              take part so no fir steals their trunks; TRUNK_HINTS fixes three firs whose lines miss). A strong trunk no summit took,
+              with a fir crown on its line, is a fir whose top hides in a neighbour's crown. Firs without a trunk: the axis is
+              straight down from the top (or the crown's own slice centres, extended). Axis = trunk base -> top.
+  4 cut       ONE continuous surface, so two minimum cuts over the triangle graph (edges cost their length, a concave crease much
+              less: Meshy fused objects along creases):
+                fir or not       sure: each fir's own region (above its saddle, within SEED_Q of its crown when it has no real
+                                 saddle) and its trunk core; sure not: the ground (GROUND_H), flat lawn, rocks / roof (blue), the
+                                 house, yellow-tree summits' own regions, orange leaves (big orange patches, or orange specks
+                                 dense within ORANGE_R); soft: q = distance to the nearest axis / crown radius there (CROWN_SLOPE,
+                                 CROWN_TIP) costs K_FAR above Q_SOFT, low stuff away from the trunk LOW_K (bushes), the upright
+                                 faces on an axis below TRUNK_CORE_TOP want to stay (K_TRUNK: the trunk)
+                which fir        each fir against all others inside the fir set, pushed by q; a face claimed twice goes to the
+                                 smaller q; per fir the main piece plus pieces holding SEED_PIECE of its sure faces (a trunk that
+                                 met its crown only through the lawn); other pieces go to the fir they touch most.
+              A fir piece with no foot (its trunk went to a neighbour, or none was found) or fewer than MIN_TREE_TRIS faces joins the
+              fir it shares most cut edges with (the dense group left of the camp: pieces of three crowns become one object).
+  5 foot      the cut edges lower than FOOT_H (the trunk's cut at the lawn) are extended SKIRT_DEPTH m straight down toward the
+              planet centre, below both the old cut and the planet.bin ground; the new faces repeat the bark texels of the face they
+              hang from (mirrored at the cut); a closed foot gets a fan underneath. A fir with no trunk down to the lawn (its lowest
+              tier sat on the grass) is closed by a cone from its lowest cut edges to a point SKIRT_DEPTH under the ground. Other open
+              edges (where a neighbour was fused) stay open: the material is double-sided, as the old planet material was.
+              Trunk base = middle of the trunk's cut; dir = unit vector to it; ground_radius = planet.bin ground along dir.
+  6 textures  no resampling: the texels the faces cover (grown by ISLAND_PAD) fall into connected regions of the 4096 planet atlas;
+              each region's rectangle is copied texel for texel (foreign texels inside it replaced by the nearest needed one) into a
+              new atlas (skyline packing; normal map: the same layout at half size), UVs translated by whole texels. One atlas for
+              the camp file (<= CAMP_TEX_MAX), one per variant (<= VAR_TEX_MAX).
+  7 files     the camp file: one node per fir, world coordinates; base colour UASTC KTX2 (43 dB on this atlas; ETC1S gave 32 dB and
+              softened the strokes), then process_asset.mjs --compress-only (normal map UASTC, meshopt geometry). A fir with more
+              than MAX_TRIS faces is simplified gently first (meshoptimizer, cut edges locked).
+  8 variants  A tall and narrow, B broad (the fir swapTrees lifted: planet-trees.js FIRD = at(-2.15, 6.1)), C smaller, from the
+              one-piece firs with a real trunk; each in its own frame (origin = trunk base, +Y = planet normal there, +Z = world +Z
+              made tangent), process_asset.mjs --lods (100 / 50 / 20 %), then the helper moves the origin back from "lowest vertex,
+              centred base" to the trunk base.
+  9 QC        the title camera (world.js REST: (0, FIRE.y + 2.2, 15.4), fov 22.5, aimed at REST_AIM) and a nearer view of the left
+              firs: the old fused mesh beside old_firs_camp.glb alone, rendered by three.js with the same light; qc_render.mjs rows.
 """
 import argparse, json, math, os, shutil, struct, subprocess, sys, tempfile
 import numpy as np
@@ -99,6 +112,9 @@ TRUNK_HINTS = {                     # summit map (x, z) -> trunk candidate map (
     (2.06, -7.54): (1.88, -9.73),   # behind the cabin: both lean about 30 degrees (the far side of the dome), their trunk lines miss
     (-4.69, -6.66): (-4.98, -8.79), # the top by more than TRUNK_MATCH; without the hint each comes out as a crown and a separate trunk
 }
+TRUNK_NONE = [(-3.54, -4.30)]       # summits whose trunk is not to be guessed: the 5.3 m crown behind the left group has no trunk of its
+                                    # own in reach (the nearest candidate is the far side of its neighbour's trunk); with none, its crown
+                                    # joins the neighbour it is fused to (step 4) instead of taking a sliver of that trunk
 TRUNK_MATCH = .3                    # a trunk belongs to the summit its line misses by less than this share of the height (best pairs first)
 TRUNK_CORE = .22                    # m round the axis: sure trunk between TRUNK_CORE_Z and TRUNK_CORE_TOP (or 40 % of the height)
 TRUNK_CORE_Z, TRUNK_CORE_TOP = .35, 1.2
@@ -128,7 +144,8 @@ SRC_ATLAS = 4096
 ISLAND_PAD = 2                      # texels of the old atlas copied round the faces (the bilinear neighbours and a little more)
 CAMP_TEX_MAX, CAMP_NORMAL_MAX = 2048, 1024
 VAR_TEX_MAX, VAR_NORMAL_MAX = 1024, 512
-BASE_CODEC, UASTC_RDO = 'uastc', 1.0                  # base colour: UASTC (sharp painted strokes; ETC1S blurred the bark and the light tips)
+BASE_CODEC, UASTC_RDO = 'uastc', 1.0  # base colour: 'uastc' (43 dB on the camp atlas, 3.3 MB at 2048^2) or 'etc1s' (process_asset.mjs: 32 dB,
+                                    # about 1 MB; blocky in the needle strokes and the light tips, so not used)
 TITLE_CAM = dict(eye=[0., 9.713 + 2.2, 15.4], fov=22.5)      # world.js REST: (0, FIRE.y + 2.2, 15.4), aimed at REST_AIM
 SEAT_MAP = (1.06, .14)              # world.js SEAT = at(1.06, .14); REST_AIM = FIRE lerped .55 toward SEAT * |FIRE|
 VARIANTS = {'A': 'tall and narrow', 'B': 'broad', 'C': 'smaller'}
@@ -417,7 +434,7 @@ def find_trees(G, A, summits, land):
             if math.hypot(cands[j][0] - bx, cands[j][1] - bz) < .3 and lines[j] is not None: match[i] = (j, 0., 0.); used.add(j)
     for i in sorted(range(len(summits)), key=lambda i: -summits[i]['H']):          # tallest first; each trunk serves one summit
         s = summits[i]; best = None
-        if i in match: continue
+        if i in match or any(math.hypot(s['map'][0] - tx, s['map'][1] - tz) < .3 for tx, tz in TRUNK_NONE): continue
         for j, L in enumerate(lines):
             if L is None or j in used: continue
             up, e1, e2 = L['frame']; t = s['top'] - L['origin']; zt = t @ up
@@ -774,6 +791,10 @@ def uastc_bytes(a, work, name):
          '--uastc-rdo', '--uastc-rdo-l', str(UASTC_RDO), '--uastc-rdo-d', '32768', '--zstd', '20', png, dst], env=dict(os.environ, LD_LIBRARY_PATH=os.path.join(ROOT, 'tools/ktx/lib')))
     return open(dst, 'rb').read()
 
+def base_bytes(a, work, name):
+    """the base colour as BASE_CODEC wants it: UASTC KTX2 here, or PNG (process_asset.mjs then writes ETC1S)"""
+    return uastc_bytes(a, work, name) if BASE_CODEC == 'uastc' and os.path.exists(KTX) else png_bytes(a)
+
 def index_soup(P, N, U):
     """triangle soup (n,3,*) -> unique vertices + indices"""
     rows = np.concatenate([P.reshape(-1, 3), N.reshape(-1, 3), U.reshape(-1, 2)], 1).astype('<f4')
@@ -818,7 +839,7 @@ def make_variant(letter, f, base, normal, normal_scale, work):
     P = (f['P3'] - f['base']) @ M; N = f['N3'] @ M; N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-20
     U, tb, tn, tinf = repack(f['U3'], base, normal, VAR_TEX_MAX)
     raw = os.path.join(work, f'{name}_raw.glb')
-    write_glb(raw, [(name,) + index_soup(P, N, U)], [(f'{name}_baseColor', uastc_bytes(tb, work, f'{name}_baseColor')), (f'{name}_normal', png_bytes(tn))], material(name, normal_scale))
+    write_glb(raw, [(name,) + index_soup(P, N, U)], [(f'{name}_baseColor', base_bytes(tb, work, f'{name}_baseColor')), (f'{name}_normal', png_bytes(tn))], material(name, normal_scale))
     tmp = os.path.join(work, f'{name}_lods.glb')
     run(['node', os.path.join(ROOT, 'scripts/process_asset.mjs'), '--in', raw, '--out', tmp, '--lods', '--keep-parts', '--name', name,
          '--tex', str(VAR_TEX_MAX), '--normal-tex', str(VAR_NORMAL_MAX)], cwd=ROOT, timeout=1800)
@@ -932,7 +953,7 @@ def main():
         N = f['N3'] / (np.linalg.norm(f['N3'], axis=-1, keepdims=True) + 1e-20)
         nodes.append((f['id'],) + index_soup(f['P3'], N, Uf))
     raw = os.path.join(work, 'old_firs_camp_raw.glb')
-    write_glb(raw, nodes, [('old_fir_baseColor', uastc_bytes(tb, work, 'old_fir_baseColor')), ('old_fir_normal', png_bytes(tn))], material('old_fir', normal_scale))
+    write_glb(raw, nodes, [('old_fir_baseColor', base_bytes(tb, work, 'old_fir_baseColor')), ('old_fir_normal', png_bytes(tn))], material('old_fir', normal_scale))
     os.makedirs(os.path.dirname(OUT_CAMP), exist_ok=True)
     run(['node', os.path.join(ROOT, 'scripts/process_asset.mjs'), '--in', raw, '--out', OUT_CAMP, '--compress-only', '--name', 'old_fir'], cwd=ROOT, timeout=1800)
     st = stats(OUT_CAMP)
