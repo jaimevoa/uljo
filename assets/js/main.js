@@ -2281,6 +2281,9 @@
       /* pass 101: the prototype arrives in the middle of the window, alone; then it moves to its side; only then do its
          name, its line and its buttons come (so the eye is on the prototype first) */
       var tin = state === 'off' ? 0 : state === 'in' ? (cs ? ramp(dv, .55, .95) : ramp(e, .86, 1)) : state === 'out' ? 1 - ramp(x, 0, .45) : 1;
+      /* pass 5: the last one never turns away: its words and buttons go as the lab itself scrolls off (on a phone its buttons
+         stand at the foot of the screen, the last thing of the lab to leave: they were left hanging over the posters) */
+      if (last && state === 'down') tin *= 1 - ramp(s, TOTAL - .02, TOTAL + .22);
       if (Math.abs((d.tin || 0) - tin) > .002 || (tin === 1) !== (d.tin === 1)) { d.tin = tin; d.item.style.setProperty('--tin', tin.toFixed(3)); d.item.classList.toggle('has-text', tin > .6); }
       if (state === 'in' && cs) {                        // the car is what is seen; the flat screen waits where the dive will end
         d.dev.style.transform = 'scale(' + d.k.toFixed(4) + ')'; d.stage.style.opacity = ''; d.stage.style.filter = '';

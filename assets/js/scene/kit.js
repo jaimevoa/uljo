@@ -211,7 +211,7 @@ function upFrame(up) { return new THREE.Matrix3().setFromMatrix4(new THREE.Matri
 /* pass 5: the lawn is a real photo of grassy ground (Poly Haven "Forest Ground 01", the same photo and tile as the grass
    relief, so the two line up), darkened to a natural night green, wherever the land data says lawn. tint: its colour
    (linear multipliers of the photo, whose mean is a light olive); vary: how much a 3.7 times larger copy varies it. */
-export const LAWN = { tint: [.14, .31, .23], vary: .45 };
+export const LAWN = { tint: [.115, .29, .18], vary: .45 };
 function terrainMaterial(U) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .96, metalness: 0 });
   /* texture pass: the real ground under the paint — grass where the paint is lawn, forest soil where it is earth, rock on
