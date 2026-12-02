@@ -140,3 +140,24 @@ node scripts/process_asset.mjs --all && node scripts/build_scene.mjs && node scr
 ```
 
 Other tools: `scripts/build_layout.mjs` (finds objects on the old model), `scripts/build_terrain.mjs` (the ground), `scripts/extract_cabin.py` (the cabin).
+
+---
+
+## Pass 2 (after the owner's review, 2026-12-02 afternoon)
+
+What was asked, and what changed:
+
+| Asked | Done |
+|---|---|
+| "On the left I liked how the trees looked before"; "the trees look plastic" | The **old firs are back**, lifted out of the old model as their own clean models with their painted texture (`scripts/extract_old_firs.py`): the camp's 7 firs stand exactly where they stood (`public/models/trees/old_firs_camp.glb`), and three old firs (`old_fir_A/B/C`) are planted at the yard and forest spots, as on the live site. The generated trees are no longer planted (files kept). The remaining generated models are matte now (no glossy roughness maps, little sky reflection, more surface relief). |
+| No tree before the portal | Removed; no tree within 4.8 m of the portal or in the approach to it (`scripts/build_scene.mjs`, `portalClear`). |
+| Remove the Manic GT car and the station | Switched off in `assets/js/quests.js` (`NO_CAR`): nothing of them is built or downloaded. |
+| "The floor looks like a mess, not precise" | The **old ground's own paint** is baked onto the new terrain (`scripts/bake_ground.mjs`): a 4096×2048 map (2048×1024 on phones) following the land grid, with the old objects, the hatch, the chair spot and the painted water inpainted; a faint fine grain is added in the shader so it stays crisp up close. Pond stones are fewer, on the bank and grey (they read as blue blobs in the water). |
+| "I don't like how the grass looks" | Deeper, cooler greens instead of lime, dark at the roots, slimmer blades, less orange from the fire. |
+| A better campfire with new wood, flames still moving | Split logs (the textured log model) leaning in a cone over a star of logs, charred toward the middle, inside a ring of 11 real stones (`kit.campfire` in `assets/js/scene/kit.js`). The flame shader is unchanged. |
+| A very slight white glow round "Underground Lab" | A blurred white copy of the name behind it, drawn once, only its opacity moves with the fill (no per-frame repaint). |
+| "The music": faster, right as you scroll | It starts as soon as the sentence starts to appear and takes 0.6 s (was 1.7 s, and started halfway). |
+| 10 % more fireflies over the title, more visible | 15 (was 14), brighter cores and a wider glow. |
+| Scroll needs 15 % more swipe | `SPAN = 1.15` in the lab's scroll code: the whole sequence is 15 % longer in pixels. |
+| "I don't see the apps" | The preview was missing the prototypes' files; the preview now carries them (`scripts/dev/stage_preview.py` stages the full site). |
+| A realistic phone from Meshy; light while it spins, flat once landed | **Light while spinning: done** — each face darkens as it turns away from a soft light, a highlight slides across the glass and the back, the metal band catches the light edge-on; everything fades to flat before it lands. **Meshy phone: not possible now** — the account has 2 credits (a phone needs 15–30; the monthly credits come back on 12 December), and a generated model cannot show the live prototype on its screen the way the current phone does. |
