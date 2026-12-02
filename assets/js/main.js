@@ -927,6 +927,13 @@
       o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .09);
     }
     document.querySelectorAll('.hero-menu__item').forEach(function (a) { a.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') tick(); }); a.addEventListener('focus', tick); });
+    /* scene-rebuild: hovering a menu entry makes the scene answer (the fire flares, the windows pulse, the fireflies swirl and
+       a star falls). The names are matched in assets/js/scene/life.js (REACT): add one there to add a reaction. */
+    document.querySelectorAll('.hero-menu__item').forEach(function (a) {
+      var name = a.hasAttribute('data-world-play') ? 'playground' : /about/.test(a.getAttribute('href') || '') ? 'universe' : 'projects';
+      var go = function () { var w = window.__world; if (w && w.react) w.react(name); };
+      a.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') go(); }); a.addEventListener('focus', go);
+    });
     function noiseBuffer(sec) {
       var n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
       var last = 0;

@@ -1,0 +1,49 @@
+{
+ "id": "flowers_A",
+ "attempts": [
+  {
+   "n": 1,
+   "preview": {
+    "task_id": "01a235b1-7db3-7637-bada-2a6f4028cb48",
+    "status": "SUCCEEDED",
+    "cost": 5,
+    "body": {
+     "mode": "preview",
+     "prompt": "Single isolated small clump of bell flowers, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Six thin stems with drooping bell-shaped flowers above a tuft of small leaves.",
+     "target_formats": [
+      "glb"
+     ],
+     "origin_at": "bottom",
+     "ai_model": "meshy-t2.5",
+     "model_type": "smart-topology",
+     "target_polycount": 1600
+    },
+    "progress": 100
+   },
+   "preview_qc": {
+    "ok": true,
+    "reasons": [
+     "checked by eye (thumbnail)"
+    ]
+   },
+   "prompt": "Single isolated small clump of bell flowers, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Six thin stems with drooping bell-shaped flowers above a tuft of small leaves.",
+   "refine": {
+    "task_id": "01a235b4-076a-74e5-b0f7-7970c9489524",
+    "status": "SUCCEEDED",
+    "cost": 10,
+    "body": {
+     "mode": "refine",
+     "preview_task_id": "01a235b1-7db3-7637-bada-2a6f4028cb48",
+     "enable_pbr": true,
+     "texture_prompt": "Pale luminous blue-white petals that look softly glowing, dark green leaves. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+     "target_formats": [
+      "glb"
+     ]
+    },
+    "progress": 100
+   },
+   "texture_prompt": "Pale luminous blue-white petals that look softly glowing, dark green leaves. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin."
+  }
+ ],
+ "accepted": 1
+}

@@ -1,0 +1,49 @@
+{
+ "id": "rock_medium_A",
+ "attempts": [
+  {
+   "n": 1,
+   "preview": {
+    "task_id": "01a235b1-0e3c-70b5-a1d7-77a7c50e3a00",
+    "status": "SUCCEEDED",
+    "cost": 5,
+    "body": {
+     "mode": "preview",
+     "prompt": "Single isolated medium blocky rock, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A squat angular block with flat chiselled faces and bevelled corners, like a rough cube.",
+     "target_formats": [
+      "glb"
+     ],
+     "origin_at": "bottom",
+     "ai_model": "meshy-t2.5",
+     "model_type": "smart-topology",
+     "target_polycount": 3000
+    },
+    "progress": 100
+   },
+   "preview_qc": {
+    "ok": true,
+    "reasons": [
+     "checked by eye (thumbnail)"
+    ]
+   },
+   "prompt": "Single isolated medium blocky rock, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A squat angular block with flat chiselled faces and bevelled corners, like a rough cube.",
+   "refine": {
+    "task_id": "01a235b3-979c-74a8-a5fa-b118679d1bec",
+    "status": "SUCCEEDED",
+    "cost": 10,
+    "body": {
+     "mode": "refine",
+     "preview_task_id": "01a235b1-0e3c-70b5-a1d7-77a7c50e3a00",
+     "enable_pbr": true,
+     "texture_prompt": "Lavender-grey stone, lighter worn edges. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+     "target_formats": [
+      "glb"
+     ]
+    },
+    "progress": 100
+   },
+   "texture_prompt": "Lavender-grey stone, lighter worn edges. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin."
+  }
+ ],
+ "accepted": 1
+}

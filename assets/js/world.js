@@ -26,6 +26,8 @@ import { DRACOLoader } from '../vendor/DRACOLoader.js';
 import { makeQuests } from './quests.js?v=19';
 import { MeshoptSimplifier } from '../vendor/meshopt_simplifier.js';      // pass 104: a light copy of the fir
 import { swapTrees, liteFir, YARD } from './planet-trees.js?v=1';
+import { buildKit, KIT } from './scene/kit.js?v=1';
+import { makeWater, makeLife, LIFE } from './scene/life.js?v=1';      // scene-rebuild: the water, the moon, pollen, smoke, window light, and the scene's answers to the pointer and the menu       // scene-rebuild: the planet from separate pieces (terrain, cabin, instanced models)
 
 const hero = document.querySelector('[data-hero]');
 const canvas = document.querySelector('[data-world]');
@@ -123,7 +125,7 @@ async function start() {
     /* the planet: the one he generated in Meshy. Pass 77: its trees were shredded by the first reduction (240 000 triangles); a
        computer now gets the finer copy (650 000, most of them in the trees, bushes and rocks: tools/blender/planet_reduce_hq.py),
        a phone keeps the light one. What the game measures (planet.bin) is the same for both. */
-    (lite ? Promise.reject() : new GLTFLoader().setDRACOLoader(draco).loadAsync(new URL('../models/planet-hq.glb?v=3', import.meta.url).href)).catch(() => new GLTFLoader().setDRACOLoader(draco).loadAsync(new URL('../models/planet.glb?v=8', import.meta.url).href)),
+    Promise.resolve(null),                                   // scene-rebuild: the old fused planet (planet-hq.glb / planet.glb) is no longer loaded; assets/js/scene/kit.js builds the planet from separate pieces
     get('../models/planet.bin?v=8', 'arrayBuffer'),          // what the planet says about itself: ground, hull, what is in the way, kinds of ground
     get('../models/planet.json?v=7', 'json'),                // its lakes and its portal
     new GLTFLoader().setDRACOLoader(draco).loadAsync(new URL('../models/chair.glb?v=1', import.meta.url).href).catch(() => null)      // pass 75: the armchair and its telephone, made in Meshy (tools/blender/reduce_glb.py)
@@ -371,72 +373,13 @@ async function start() {
   { const hc = at(2.4, -3.3); hc.multiplyScalar(ground(hc) + 1.7); landU.uHouse.value.set(hc.x, hc.y, hc.z, 3.7); }
   const planetParts = []; let cutMat = null;
   let firKit = null;                                       // the fir lifted out of the planet (and its light copy), for the forest
-  {
-    let src = null; planetFile.scene.traverse((m) => { if (m.isMesh) src = m; });
-    src.updateWorldMatrix(true, false);
-    const g0 = src.geometry.clone().applyMatrix4(src.matrixWorld), mt = src.material;
-    mt.side = THREE.FrontSide; mt.metalness = 0; mt.roughness = .9; mt.envMapIntensity = .5;
-    if (mt.map) mt.map.anisotropy = lite ? 4 : 16;
-    if (mt.normalScale) mt.normalScale.set(.3, .3);        // pass 104: the model's bump map is mostly noise (the 'weird' crumpled look of rocks and ground): it counts for a third
-    if (lite && mt.map && mt.map.image && mt.map.image.width > 2048) {      // a phone gets the planet's picture at half the size: a quarter of the memory
-      const c = document.createElement('canvas'); c.width = c.height = 2048; c.getContext('2d').drawImage(mt.map.image, 0, 0, 2048, 2048);
-      if (mt.map.image.close) mt.map.image.close();
-      mt.map.image = c; mt.map.needsUpdate = true;
-    }
-    /* what glows glows: the windows are lit from inside, the portal burns violet — and everything keeps a little of its own colour in any light */
-    const planetHook = (sh, cut) => {
-      Object.assign(sh.uniforms, landU, { uTime });
-      sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vWp = (modelMatrix * vec4(transformed, 1.)).xyz;');
-      sh.fragmentShader = 'varying vec3 vWp; uniform vec4 uHouse, uPortal; uniform float uTime, uGlow; uniform mat4 uCutA, uCutB, uCutC, uCutD;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        ${cut ? 'if (all(lessThan(abs((uCutA * vec4(vWp, 1.)).xyz), vec3(1.))) || all(lessThan(abs((uCutB * vec4(vWp, 1.)).xyz), vec3(1.))) || all(lessThan(abs((uCutC * vec4(vWp, 1.)).xyz), vec3(1.))) || all(lessThan(abs((uCutD * vec4(vWp, 1.)).xyz), vec3(1.)))) discard;' : ''}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        {
-          vec3 bc = diffuseColor.rgb;
-          float lamp = smoothstep(.5, .85, bc.r) * smoothstep(.3, .55, bc.g) * (1. - smoothstep(.3, .6, bc.b)) * (1. - smoothstep(uHouse.w * .8, uHouse.w, distance(vWp, uHouse.xyz)));
-          float gate = smoothstep(.02, .22, bc.b - bc.g) * smoothstep(.12, .5, bc.b) * (1. - smoothstep(uPortal.w * .7, uPortal.w, distance(vWp, uPortal.xyz)));
-          totalEmissiveRadiance += bc * (lamp * 3.0 + gate * (2.6 + .7 * sin(uTime * 1.1 + vWp.y * 2.)) + .11) * uGlow;
-        }`);
-    };
-    mt.onBeforeCompile = (sh) => planetHook(sh, false);
-    cutMat = mt.clone(); cutMat.onBeforeCompile = (sh) => planetHook(sh, true);      // only the pieces round the door and the hatch pay for the cut (pass 71)
-    /* in pieces, so that what is out of sight — or out of the fire's reach — is not drawn. The pieces share one set of points. */
-    /* pass 102: no more yellow trees: firs in their place. The planet is one fused model, so it is done here, triangle
-       by triangle, once, as it loads. From every yellow tree's leaves (orange, well above the ground) the cut spreads
-       through what is joined to them and still off the ground (branches, trunk), never into green (a fir that touches
-       it), blue (a roof, a rock) or the house; what is then left hanging in the air goes too. One fir that stands alone
-       is lifted out of the same model the same way, and copies of it are planted.
-       pass 104: over the whole planet (it was seven places round the camp), and the fir also in a light version. */
-    const firs = swapTrees(THREE, g0, mt, ground, R);      // pass 105: now in planet-trees.js, shared with My Universe
-    if (firs && firs.tris > 200) {
-      /* where the yellow trees stood round the camp (x, z on the lawn's map), how tall, which way round */
-      YARD.forEach(([x, z, k, yaw]) => {
-        const dir = at(x, z), m = new THREE.Mesh(firs.geo, mt);
-        plant(m, dir, yaw, R - ground(dir) + .2 * k); m.scale.setScalar(k);
-        m.castShadow = true; m.receiveShadow = true; scene.add(m);
-      });
-      /* pass 104: the wall of firs on the ring where the walk ends: two rows, close, of a light copy of the same fir */
-      const lite2 = await liteFir(THREE, firs.geo, MeshoptSimplifier);
-      firKit = { lite: lite2, full: firs.geo, mat: mt };
-    }
-    window.__trees = firs && { cut: firs.cut, fir: firs.tris, top: +firs.top.toFixed(2) };
-    const K = 28, cs = [], idx = g0.index.array, pos = g0.attributes.position, bins = Array.from({ length: K }, () => []), tv = new THREE.Vector3();
-    for (let i = 0; i < K; i++) { const y = 1 - 2 * (i + .5) / K, q = Math.sqrt(1 - y * y), a = i * 2.39996; cs.push(V(q * Math.cos(a), y, q * Math.sin(a))); }
-    for (let t = 0; t < idx.length; t += 3) {
-      const a = idx[t], b = idx[t + 1], c = idx[t + 2];
-      const x = pos.getX(a) + pos.getX(b) + pos.getX(c), y = pos.getY(a) + pos.getY(b) + pos.getY(c), z = pos.getZ(a) + pos.getZ(b) + pos.getZ(c);
-      let best = 0, bd = -1e9;
-      for (let k = 0; k < K; k++) { const d = x * cs[k].x + y * cs[k].y + z * cs[k].z; if (d > bd) { bd = d; best = k; } }
-      bins[best].push(a, b, c);
-    }
-    bins.forEach((bin) => {
-      if (!bin.length) return;
-      const g = new THREE.BufferGeometry();
-      for (const name in g0.attributes) g.setAttribute(name, g0.attributes[name]);
-      g.setIndex(new THREE.BufferAttribute(new Uint32Array(bin), 1));
-      const box = new THREE.Box3(); for (let i = 0; i < bin.length; i++) box.expandByPoint(tv.fromBufferAttribute(pos, bin[i]));
-      g.boundingBox = box; g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
-      const m = new THREE.Mesh(g, mt); m.castShadow = true; m.receiveShadow = true; scene.add(m); planetParts.push(m);
-    });
-  }
+  /* scene-rebuild: the planet is no longer one fused model. The ground is a mesh built from the land data, the cabin is
+     its own model (split out of the old one), and every tree, rock, bush, fern, flower and mushroom is its own model,
+     instanced where public/models/scene.json says. See assets/js/scene/kit.js and REPORT.md. */
+  const kit = await buildKit({ renderer, scene, ground, lakeAt, R, lite, time: uTime, focus: CAMP });
+  kit.parts.forEach((m) => planetParts.push(m));
+  cutMat = kit.terrain.material;                           // (the old model's painted door, hatch and chair were cut out of it; the new ground has none)
+  window.__kit = kit;
   /* ---------- what opens (pass 70) ----------
      The house: a box of six planes cuts the painted door out of the wall — clean edges — and a real door hangs in its
      place: planks, iron straps, a handle, on its hinge. Behind it a small lit room, so the doorway has depth.
@@ -492,6 +435,7 @@ async function start() {
     DOOR.set(DOOR.k || 0);
   }
   buildDoor();
+  if (kit.cabin && doorFrame) doorFrame.visible = false;      // scene-rebuild: the cabin model has its own door
   const HATCHQ = { x0: 4.09, x1: 5.28, z0: 1.04, z1: 2.39, yaw: .03, dx: 0, dz: 0, lift: 0, grow: .06 };
   let hatchFrame = null, hatchWood = null;
   function buildHatch() {
@@ -539,6 +483,7 @@ async function start() {
       pm.matrixAutoUpdate = false; pm.matrix.makeBasis(ex, ey, ez).setPosition(mid.clone().multiplyScalar(top - .035)); pm.receiveShadow = true; scene.add(pm); HATCH.patch = pm; }
   }
   buildHatch();
+  if (HATCH.patch) HATCH.patch.visible = false;             // scene-rebuild: nothing to patch, the new ground has no hatch painted on it
   /* a press on E opens the lid where it lies (no close-up of it any more); he then walks down the steps himself, and
      once he is under the ground the picture goes dark and the studio is there */
   function openHatch() {
@@ -744,10 +689,11 @@ async function start() {
   /* grass: tufts of blades on the lawns, moving in the wind */
   const windy = (mat, amp) => {
     mat.onBeforeCompile = (sh) => {
-      sh.uniforms.uTime = uTime;
-      sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      sh.uniforms.uTime = uTime; sh.uniforms.uCursor = life.U.cursor;
+      sh.vertexShader = 'uniform float uTime; uniform vec4 uCursor;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         #ifdef USE_INSTANCING
           vec3 ip = instanceMatrix[3].xyz; float bend = position.y * position.y * 22.;
+          { vec3 toC = ip - uCursor.xyz; float cd = length(toC); vec3 pl = normalize(transpose(mat3(instanceMatrix)) * (toC / max(cd, 1e-3))); transformed.xz += pl.xz * uCursor.w * (1. - smoothstep(.0, 1.15, cd)) * bend * .02; }      // scene-rebuild: the tufts lean away from the pointer
           transformed.x += (sin(uTime * 1.7 + ip.x * 1.3 + ip.z * 1.7) * .6 + sin(uTime * 3.1 + ip.y * 2.1 + ip.x * .7) * .3) * bend * ${amp.toFixed(3)};
           transformed.z += cos(uTime * 1.3 + ip.z * 2. + ip.y) * bend * ${(amp * .6).toFixed(3)};
           vec3 wl = normalize(transpose(mat3(instanceMatrix)) * normalize(cross(vec3(.35, 1., .2), normalize(ip))));      // pass 100: and the same slow wave as the blades
@@ -814,8 +760,10 @@ async function start() {
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
     const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, vertexColors: true, emissive: new THREE.Color(.012, .03, .01), envMapIntensity: .15 });
     mat.onBeforeCompile = (sh) => {
-      sh.uniforms.uTime = uTime;
-      sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      sh.uniforms.uTime = uTime; sh.uniforms.uCursor = life.U.cursor; sh.uniforms.uFireP = life.U.fireP;
+      sh.fragmentShader = 'varying float vWarm;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(.95, .36, .07) * vWarm * .085;');
+      sh.vertexShader = 'uniform float uTime; uniform vec4 uCursor; uniform vec3 uFireP; varying float vWarm;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        vWarm = 0.;
         #ifdef USE_INSTANCING
           vec3 ip = instanceMatrix[3].xyz, up = normalize(ip);
           vec3 wd = normalize(cross(vec3(.35, 1., .2), up));                             // the wind goes round the planet
@@ -825,6 +773,9 @@ async function start() {
           float y2 = position.y * position.y * ${calm ? '0.' : '1.'};
           transformed.xz += wl.xz * (.1 + gust * .3 + sway * .1) * y2;
           transformed.y -= (.1 + gust * .3) * (.1 + gust * .3) * y2 * .35;                // bending, it comes down a little
+          { vec3 toC = ip - uCursor.xyz; float cd = length(toC), push = uCursor.w * (1. - smoothstep(.0, 1.15, cd)); vec3 pl = normalize(transpose(mat3(instanceMatrix)) * (toC / max(cd, 1e-3)));
+            transformed.xz += pl.xz * push * .62 * y2; transformed.y -= push * push * .2 * y2; }      // scene-rebuild: the blades lean away from the pointer
+          vWarm = (1. - smoothstep(.6, 6.5, distance(ip, uFireP))) * color.r;                     // …and their tips take the fire's light
         #endif`);
     };
     const N = lite ? 5200 : 16000, near = Math.round(N * .72);
@@ -881,56 +832,25 @@ async function start() {
   /* the water: a living skin over the lakes the model paints — ripples, the dusk, the fire's long glint; it mirrors whoever leans over it */
   const rtRefl = new THREE.WebGLRenderTarget(lite ? 384 : 640, lite ? 256 : 400, { type: THREE.HalfFloatType });
   const reflCam = new THREE.PerspectiveCamera(), texMat = new THREE.Matrix4();
-  const waterMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
-    uniforms: { time: uTime, tRefl: { value: rtRefl.texture }, texMat: { value: texMat }, refl: { value: 0 }, look: { value: 0 }, uFire: { value: FIRE }, uSun: { value: V(0, .3, -1) }, uFlick: { value: 1 } },
-    vertexShader: `varying vec2 vUv; varying vec3 vW; varying vec4 vP; uniform mat4 texMat;
-      void main(){ vUv = uv; vW = position; vP = texMat * vec4(position, 1.); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-    fragmentShader: `varying vec2 vUv; varying vec3 vW; varying vec4 vP; uniform sampler2D tRefl; uniform float time, refl, look, uFlick; uniform vec3 uFire, uSun;
-      void main(){
-        vec3 n = normalize(vW), v = normalize(cameraPosition - vW);
-        vec3 t1 = normalize(cross(n, vec3(.3, .1, .9))), t2 = cross(n, t1);
-        vec2 p = vec2(dot(vW, t1), dot(vW, t2));
-        float calm = 1. - .8 * look;                         // it stills where he looks into it
-        float a1 = p.x * 5.1 + p.y * 2.3 + time * 1.1, a2 = p.x * -3.7 + p.y * 6.9 - time * 1.5, a3 = p.x * 11. + p.y * 9. + time * 2.1;
-        vec2 gr = (vec2(5.1, 2.3) * cos(a1) * .5 + vec2(-3.7, 6.9) * cos(a2) * .3 + vec2(11., 9.) * cos(a3) * .14) * .02 * calm;      // the slope of the ripples
-        vec3 nw = normalize(n - t1 * gr.x - t2 * gr.y);
-        float fr = pow(1. - clamp(dot(nw, v), 0., 1.), 3.);
-        vec3 rd = reflect(-v, nw), sun = normalize(uSun);
-        vec3 sky = mix(vec3(.03, .09, .24), vec3(.42, .17, .24), pow(clamp(.5 + .5 * dot(rd, sun), 0., 1.), 3.));         // the dusk, when the mirror itself is not drawn
-        vec3 col = mix(sky, texture2DProj(tRefl, vP + vec4(gr * .9, 0., 0.) * vP.w).rgb, refl);
-        vec3 toF = uFire - vW; float dF = length(toF); toF /= dF;
-        float sF = pow(max(dot(nw, normalize(toF + v)), 0.), 160.) * 26. / (1. + dF * dF * .05) * uFlick * (1. - look);          // the fire, broken by the ripples
-        float sS = pow(max(dot(nw, normalize(sun + v)), 0.), 260.) * 7. * (1. - look);                                          // and the last of the sun
-        col += vec3(1., .5, .16) * sF + vec3(1., .55, .32) * sS;
-        col = mix(col, col * vec3(.72, .86, 1.), look);          // seen in water, not in glass
-        float a = clamp(.2 + .7 * fr + .76 * look * refl + (sF + sS) * .4, 0., .97) * (1. - smoothstep(.74, 1., vUv.y));
-        /* pass 100 (from the look test): the water has a body: deep blue in the middle, clear turquoise toward the
-           shore; slow rings go out across it; a soft line of foam where it meets the land */
-        float kd = vUv.y;
-        vec3 body = mix(vec3(.012, .07, .16), vec3(.03, .26, .3), smoothstep(.1, .85, kd));
-        float bodyA = (.5 - .25 * smoothstep(.55, .95, kd)) * (1. - .6 * look);
-        col = mix(body, col, clamp(a / max(a + bodyA * (1. - a), 1e-3), 0., 1.)); a = a + bodyA * (1. - a);
-        a *= 1. - smoothstep(.9, 1., kd);                        // pass 101: no rings, no foam: still water
-        gl_FragColor = vec4(col, a);
-      }`
-  });
+  const waterMat = makeWater({ time: uTime, noise: kit.U.noise, reflTexture: rtRefl.texture, texMat, FIRE });      // scene-rebuild: assets/js/scene/life.js (two layers of ripples, depth colour, shore glow, rings from the pointer)
   const water = (() => {
-    const pos = [], uv = [], idx = [], RG = 7, v = new THREE.Vector3(); let base = 0;
+    const pos = [], uv = [], ins = [], idx = [], RG = 12, v = new THREE.Vector3(); let base = 0;      // scene-rebuild: finer rings (it was 7), and how far inside the rim each point is
     LAKES.forEach((L) => {
       const N = L.rim.length;
       for (let r = 0; r <= RG; r++) for (let a = 0; a < N; a++) {
         const k = r / RG, t = a / N * 6.283185, arc = L.rim[a] * k * 1.03 / R;
         v.copy(L.c).multiplyScalar(Math.cos(arc)).addScaledVector(L.e1, Math.sin(arc) * Math.cos(t)).addScaledVector(L.e2, Math.sin(arc) * Math.sin(t)).normalize();
-        const rad = ground(v) + .03; pos.push(v.x * rad, v.y * rad, v.z * rad); uv.push(a / N, k);
+        const rad = ground(v) + .03; pos.push(v.x * rad, v.y * rad, v.z * rad); uv.push(a / N, k); ins.push(L.rim[a] * (1 - k * 1.03));
       }
       for (let r = 0; r < RG; r++) for (let a = 0; a < N; a++) { const p0 = base + r * N + a, p1 = base + r * N + (a + 1) % N; idx.push(p0, p0 + N, p1, p1, p0 + N, p1 + N); }
       base += (RG + 1) * N;
     });
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aIn', new THREE.Float32BufferAttribute(ins, 1)); g.setIndex(idx);
     const m = new THREE.Mesh(g, waterMat); m.renderOrder = 2; m.frustumCulled = false; scene.add(m); return m;
   })();
+  const life = makeLife({ scene, kit, ground, lakeAt, LAKES, R, FIRE, at, lite, reduce: calm, waterMat });      // scene-rebuild
+  life.portal(PORTAL);
   /* a soft blue air round the whole planet */
   {
     const air = new THREE.Mesh(new THREE.SphereGeometry(9 * 1.16, 96, 64), new THREE.ShaderMaterial({
@@ -945,6 +865,7 @@ async function start() {
   /* ---------- the fire ---------- */
   const fire = new THREE.Group(); plant(fire, UP, 0, R - ground(UP)); scene.add(fire);
   obstacles.push({ dir: at(0, 0), rad: .5 });
+  kit.obstacles.forEach((o) => obstacles.push(o));          // scene-rebuild: trunks, boulders, the stump, the log seat
   /* pass 105: the planet is a forest to walk in. Firs (the light copy of the planet's own) stand all over it, never
      closer than 2.6 m to one another, and never: on the clearing of the camp, on the lantern path (it stays open to the
      portal), by a place, on the race field, in the station, in or by water, on what is not lawn, or between the title
@@ -1753,7 +1674,7 @@ async function start() {
     const cap = lite ? 1.4e6 : 3.6e6;                    // pass 71: a Retina screen gets most of its pixels (it was 1.7 M, soft)
     const s = dbg.scale || Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2, Math.sqrt(cap / (cssW * cssH))) * gov.scale;
     const w = Math.max(8, Math.round(cssW * s)), h = Math.max(8, Math.round(cssH * s));
-    renderer.setSize(w, h, false); rtScene.setSize(w, h); bufH = h;
+    renderer.setSize(w, h, false); rtScene.setSize(w, h); bufH = h; life.U.bufH.value = h;
     rtB.forEach((rt, i) => rt.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1))));
     camera.aspect = cssW / cssH;
     film.uniforms.psRes.value.set(Math.round(448 * cssW / cssH), 448);              // pass 97: the PS2's 448 lines, as wide as the window
@@ -2487,6 +2408,8 @@ async function start() {
 
   /* ---------- the frame ---------- */
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+  { const skip = () => { if (life.introK < 1 && life.introT0 !== undefined) life.introT0 = Math.min(life.introT0, uTime.value - LIFE.intro.seconds * .8); };      // scene-rebuild: a scroll, a click or a key ends the opening glide
+    ['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, skip, { passive: true })); }
   window.addEventListener('pointermove', (e) => { mouse.x = e.clientX / window.innerWidth * 2 - 1; mouse.y = e.clientY / window.innerHeight * 2 - 1; ptr.x = e.clientX; ptr.y = e.clientY; ptr.mouse = e.pointerType === 'mouse'; }, { passive: true });
   /* over the title screen Evi is the cursor: she flies where the hand points; Play sends her back to him */
   const ptr = { x: -1, y: -1, mouse: false, on: false, fine: window.matchMedia('(hover: hover) and (pointer: fine)').matches };
@@ -2574,9 +2497,10 @@ async function start() {
     // fire, sparks, smoke
     const fl = .5 + .5 * Math.sin(t * 11.3) * Math.sin(t * 7.1 + 1.3) + .2 * Math.sin(t * 23.);
     fireLight.position.copy(FIRE).addScaledVector(UP, .22);
-    fireLight.intensity = 9 + amp * 2.2 * fl;
-    fireFill.position.copy(FIRE).addScaledVector(UP, 1.0); fireFill.intensity = 7 + amp * 1.5 * fl;
-    fireGlow.material.uniforms.k.value = 1 + amp * .14 * fl;
+    const flare = 1 + life.state.fire * LIFE.react.fire;      // scene-rebuild: the fire answers the menu
+    fireLight.intensity = (9 + amp * 2.2 * fl) * flare;
+    fireFill.position.copy(FIRE).addScaledVector(UP, 1.0); fireFill.intensity = (7 + amp * 1.5 * fl) * flare;
+    fireGlow.material.uniforms.k.value = (1 + amp * .14 * fl) * (1 + .35 * life.state.fire);
     waterMat.uniforms.uFlick.value = .8 + amp * .3 * fl; portalGlow.material.uniforms.k.value = 1 + amp * .22 * Math.sin(t * 1.1);
     const fy = Math.atan2(camera.position.x - fire.position.x, camera.position.z - fire.position.z);
     flames.forEach((f, i) => { f.rotation.y = fy + i * .5; });
@@ -2591,12 +2515,18 @@ async function start() {
       setPt(smoke, i, v1, .22 + u * .6, .30, .21, .26, .2 * Math.sin(Math.PI * u) * (1 - u * .35));
     }
     flySeed.forEach((d, i) => {
-      d.a += dt * d.s * amp;
+      d.a += dt * d.s * amp * (1 + life.state.swirl * LIFE.react.swirl);
       v1.copy(d.dir).applyAxisAngle(d.ax, Math.sin(d.a) * .25).multiplyScalar(d.g + d.h + .25 * Math.sin(d.a * 1.7));
+      life.shove(v1);                                        // scene-rebuild: they scatter from the pointer
       const k = (.35 + .65 * (.5 + .5 * Math.sin(d.a * 3.1))) * 8.5; setPt(flies, i, v1, .075, .3 * k, .62 * k, 1 * k, 1);      // pass 101: easier to see, a warmer green-white
     });
     [sparks, smoke, flies].forEach((p) => { p.geometry.attributes.position.needsUpdate = true; p.geometry.attributes.aColor.needsUpdate = true; p.geometry.attributes.aSize.needsUpdate = true; });
 
+    if (mode !== 'walk' && ptr.mouse && !calm && (mouse.x !== life.mx || mouse.y !== life.my)) {      // scene-rebuild: where the pointer touches the ground or the water
+      life.mx = mouse.x; life.my = mouse.y; v1.set(mouse.x, -mouse.y, .5).unproject(camera).sub(camera.position).normalize();
+      life.pointer(camera.position.x, camera.position.y, camera.position.z, v1.x, v1.y, v1.z, t);
+    }
+    life.update(t, dt, { rest: mode !== 'walk' });
     // the camera: the picture's, the follower's, or on its way between them
     mouse.sx += (mouse.x - mouse.sx) * (1 - Math.pow(.02, dt)); mouse.sy += (mouse.y - mouse.sy) * (1 - Math.pow(.02, dt));
     aimRest(camera.aspect);
@@ -2617,10 +2547,24 @@ async function start() {
       restCam.updateMatrixWorld(true);
       dimK = 1 - sst(.28, .76, dv);                          // black well before the ground is reached
     }
+    if (life.introT0 === undefined) life.introT0 = t + INTRO_END / 1000 * .55;      // scene-rebuild: the opening glide (see below) and the picture coming up out of the dark
+    { const u = clamp((t - life.introT0) / LIFE.intro.seconds, 0, 1); life.introK = calm ? 1 : Math.max(life.introK, 1 - Math.pow(1 - u, 3)); life.introU = calm ? 1 : Math.max(life.introU || 0, u); }
+    if (dive.state !== 1 && life.introU < 1) { dimK *= sst(0, .5, life.introU); film.uniforms.dim.value = Math.min(film.uniforms.dim.value, dimK + .02); }
     film.uniforms.dim.value += (dimK - film.uniforms.dim.value) * (dive.state ? 1 : .2);
     if (amp && blend < 1 && dive.state !== 1) {                                // a slight lean with the pointer: it is a place, not a picture
       restCam.position.addScaledVector(v1.set(1, 0, 0).applyQuaternion(restCam.quaternion), mouse.sx * .22)
         .addScaledVector(v2.set(0, 1, 0).applyQuaternion(restCam.quaternion), -mouse.sy * .1);
+    }
+    /* scene-rebuild: the title camera breathes, turns a little toward the pointer, and at the start glides in from
+       further out while the picture comes up out of the dark (skipped by a scroll, a click or a key; none of it with
+       reduced motion) */
+    if (amp && blend < 1 && dive.state !== 1) {
+      const B = LIFE.breathe, w = t * 6.2832 / B.period, e = 1 - life.introK;
+      restCam.position.addScaledVector(v1.set(1, 0, 0).applyQuaternion(restCam.quaternion), Math.sin(w) * B.pos)
+        .addScaledVector(v2.set(0, 1, 0).applyQuaternion(restCam.quaternion), Math.sin(w * .63 + 1.3) * B.pos * .6 + LIFE.intro.up * e)
+        .addScaledVector(v3.set(0, 0, 1).applyQuaternion(restCam.quaternion), LIFE.intro.back * e);
+      restCam.rotateY(-mouse.sx * LIFE.tilt.yaw + Math.sin(w * .8) * B.rot); restCam.rotateX(-mouse.sy * LIFE.tilt.pitch + Math.cos(w * .55) * B.rot);
+      restCam.updateMatrixWorld(true);
     }
     if (blend > 0) {
       const tall = camera.aspect < 1 ? 1.4 : 1;              // a phone held upright stands further back
@@ -2843,6 +2787,8 @@ async function start() {
     fireLight.shadow.autoUpdate = false;
     fireLight.shadow.needsUpdate = frameNo < 4 || (nearFire && frameNo % (walking ? 2 : 4) === 0) || (!nearFire && wasNear);
     wasNear = nearFire;
+    kit.focus(mode === 'walk' ? player.n : CAMP, (lite ? 1 : 0) + (gov.level >= 2 ? 1 : 0));      // scene-rebuild: which level of detail each model is drawn at
+    kit.U.lift.value = KIT.lift * landU.uGlow.value;
     // grass below the horizon is not drawn
     const cd0 = camera.position.length(), lim0 = Math.acos(Math.min(1, 7.6 / cd0)) + .1;
     v2.copy(camera.position).divideScalar(cd0);
@@ -2943,6 +2889,7 @@ async function start() {
   }      // "Playground" on the other pages comes straight here
 
   window.__world = { dbg, player, me, bones, THREE, grassChunks, SITQ, GQ, guitar, CHORDS, PLACES, inside, openJournal, toMenu: () => { if (mode === 'walk') leaveWalk(); },      // pass 96: the logo in the bar brings him back to the title screen
+    react: (name) => { const r = life.react(name, uTime.value); if (r && r.star && mode === 'rest') meteor.next = 0; return !!r; }, life, kit, LIFE, KIT,      // scene-rebuild: the menu's hover reactions (main.js), and the knobs
     setSound, get muted() { return MUTE; }, home, homeAct, homeLoad, openHatch, meteor, sitByFire, enterPlace, keys, ROOM, Q, STATIONQ, station, buildStation, GQ, CHORDS, DOORQ, HATCHQ, CHAIRQ, buildDoor, buildHatch, buildChair, gems, say, sayDone, dive, setDive, menuTalk, indoors, outside, reachArm, inside, goInside, takeLift, elev, acts, mixer, TUNE, PLACES, travelTo, enterPlace, music, DOOR, HATCH, phone, phoneSeat, ring, sitToPlay, standUp, SONGS, get sitting() { return sitting; }, get jump() { return jump; }, land, LAKES, lakeAt, route, go, planetParts, landU, waterMat, FIRE, at, mirror, toRiver, exitMirror, water, ground, POSE, guitar, bones, info, dbg, perf, gov, ease, me, bones, THREE, scene, camera, restCam, renderer, film, lights: { key, rim, hemi, fireLight, fireFill }, mats: M, player, cam, POSE, REST, enter, leave: leaveWalk, obstacles,
     get mode() { return mode; }, resize: () => { cssW = 0; resize(); },
     /* run frames by hand (a hidden tab gets no animation frames): n frames of dt seconds */

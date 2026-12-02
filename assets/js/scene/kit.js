@@ -1,0 +1,214 @@
+/* The planet, rebuilt from separate pieces (scene-rebuild):
+     terrain   public/models/terrain/terrain.glb   the ground, built in code from the land data (scripts/build_terrain.mjs)
+     cabin     public/models/hero/cabin.glb        split out of the old fused model, placed by cabin.json
+     props     public/models/<category>/<id>.glb   every tree, rock, bush, fern, flower, mushroom, stump, log: its own model,
+                                                   instanced where scripts/build_scene.mjs says (public/models/scene.json)
+   Nothing here knows about the game: world.js gives it the land (ground, lakeAt) and takes back meshes and a few knobs.
+
+   SETTINGS at the top are the ones worth tweaking.                                                                      */
+import * as THREE from 'three';
+import { makeLoader, MODELS } from './loaders.js';
+
+export const KIT = {
+  lodNear: 10.5, lodMid: 17,          // metres from the focus (the camp, or the walker): LOD0 inside, LOD1, then LOD2
+  smallLod: .34,                      // instances smaller than this (metres) always use the lightest level
+  plantFar: 21,                       // plants further than this from the focus are not drawn (they are behind the planet)
+  sway: { tree: .014, plant: .02 },   // wind: how far a tip moves, as a share of the asset's height
+  lift: .11,                          // everything keeps this much of its own colour in any light (the old model did the same)
+  contact: .5,                        // darkness of the soft shadow under big things
+  tint: {                             // per-asset colour correction, so that 22 separately generated models sit in one palette
+    rock_boulder_A: [.96, .96, .9], rock_boulder_B: [1.02, .99, 1.16], rock_boulder_C: [1.02, .99, 1.16], rock_medium_A: [.98, .97, 1.12], rock_medium_B: [.98, .97, 1.12],
+    stone_pond_A: [1.7, 1.65, 1.8], pebbles_A: [1.15, 1.12, 1.25], tree_conifer_warm_A: [.86, .74, .62], tree_conifer_warm_B: [1.08, 1.0, .9], tree_conifer_warm_C: [.88, .66, .42], log_fallen_A: [1.15, 1.0, .82],
+  },
+};
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+let rs = 1234567; const rnd = () => { rs = (rs * 16807) % 2147483647; return rs / 2147483647; };
+
+/* a small tiling noise picture (four different noises in its four channels): the ground's painted look comes from it */
+function noiseTexture(size = 128) {
+  const data = new Uint8Array(size * size * 4);
+  for (let ch = 0; ch < 4; ch++) {
+    const oct = [[8, .6], [16, .28], [32, .12]].map(([p, w]) => { const g = new Float32Array(p * p); for (let i = 0; i < g.length; i++) g[i] = rnd(); return { p, w, g }; });
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      let v = 0;
+      for (const { p, w, g } of oct) {
+        const fx = x / size * p, fy = y / size * p, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+        const a = g[(y0 % p) * p + (x0 % p)], b = g[(y0 % p) * p + ((x0 + 1) % p)], c = g[((y0 + 1) % p) * p + (x0 % p)], d = g[((y0 + 1) % p) * p + ((x0 + 1) % p)];
+        v += w * (a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy);
+      }
+      data[(y * size + x) * 4 + ch] = Math.max(0, Math.min(255, Math.round(v * 255)));
+    }
+  }
+  const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+  return t;
+}
+
+/* ---------- the ground ---------- */
+function terrainMaterial(U) {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .96, metalness: 0 });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { uNoise: U.noise, uTime: U.time, uLift: U.lift, uFire: U.fire, uWater: U.water });
+    sh.vertexShader = 'attribute vec4 aSplat; attribute vec2 aShore; varying vec4 vSplat; varying vec2 vShore; varying vec3 vWp;\n' + sh.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vSplat = aSplat; vShore = aShore; vWp = (modelMatrix * vec4(transformed, 1.)).xyz;');
+    sh.fragmentShader = `varying vec4 vSplat; varying vec2 vShore; varying vec3 vWp; uniform sampler2D uNoise; uniform float uTime, uLift, uWater; uniform vec4 uFire;
+      vec4 triN(vec3 p) { vec3 n = abs(normalize(vWp)); n *= n; n /= (n.x + n.y + n.z); return texture2D(uNoise, p.yz) * n.x + texture2D(uNoise, p.zx) * n.y + texture2D(uNoise, p.xy) * n.z; }
+      float caust(vec2 p, float t) { vec2 q = p; float c = 0.; for (int i = 0; i < 3; i++) { float f = float(i) + 1.; q = p * (1.3 + .5 * f) + vec2(cos(t * .6 + q.y * 1.7 + f), sin(t * .5 + q.x * 1.9 - f)) * .55; c += 1. / (.35 + 14. * abs(sin(q.x * 3.1) * sin(q.y * 3.1))); } return c / 3.; }
+      vec4 tA, tB; float tWet, tBed;\n` + sh.fragmentShader
+      .replace('#include <map_fragment>', `
+        tA = triN(vWp * .11); tB = triN(vWp * .47 + 3.7);
+        float fine = triN(vWp * 1.9).g;
+        float wd = vSplat.r, wg = vSplat.g, wr = vSplat.b;
+        wg = smoothstep(.3, .7, wg + (tB.r - .5) * .55);                       // the lawn's edge is a painted edge, not a blur
+        wr = smoothstep(.3, .7, wr + (tB.g - .5) * .6);
+        wd = max(wd, (1. - wg) * (1. - wr));
+        vec3 grassC = mix(vec3(.026, .052, .030), vec3(.060, .100, .034), tA.r) * (.8 + .5 * tB.b);
+        vec3 dirtC = mix(vec3(.070, .046, .030), vec3(.150, .100, .058), tA.g) * (.75 + .5 * fine);
+        vec3 rockC = mix(vec3(.105, .098, .140), vec3(.215, .200, .265), tA.b) * (.72 + .56 * tB.a);
+        rockC *= 1. - .45 * smoothstep(.04, .0, abs(tB.r - .5)) * smoothstep(.2, .6, tA.a);     // cracks
+        rockC = mix(rockC, vec3(.070, .095, .040), smoothstep(.62, .8, tA.r) * smoothstep(.35, .6, vSplat.g + tB.b * .3) * .7);      // moss creeps over stone where the lawn is near
+        vec3 c = (dirtC * wd + grassC * wg + rockC * wr) / max(.001, wd + wg + wr);
+        tBed = smoothstep(-.02, .1, vShore.x); tWet = vSplat.a;
+        c *= 1. - .5 * tWet * (1. - tBed);                                      // the bank is damp toward the water
+        vec3 bedC = mix(vec3(.050, .085, .090), vec3(.150, .190, .160), tB.g) * (.7 + .6 * fine);      // sand and small stones under the water
+        float depth = vShore.y;
+        bedC *= mix(1., .32, smoothstep(.0, .7, depth));
+        float ca = caust(vWp.xz * 1.6, uTime) * smoothstep(.02, .18, depth) * (1. - smoothstep(.25, .75, depth));
+        bedC += vec3(.25, .62, .7) * ca * .26 * uWater;
+        c = mix(c, bedC, tBed);
+        diffuseColor.rgb *= c;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec3 bump = (vec3(tB.r, tB.g, tB.b) - .5) * (.55 * vSplat.b + .3 * vSplat.r) * (1. - tBed); normal = normalize(normal + bump); }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance += diffuseColor.rgb * uLift;`);
+  };
+  return m;
+}
+
+/* ---------- every other model: wind, its own light, its glow ---------- */
+function patchProp(mat, U, { kind, glow = 0, height = 1, sway = 0 }) {
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { uTime: U.time, uLift: U.lift, uPulse: U.pulse, uSway: { value: sway * height }, uH: { value: height }, uGlowK: { value: glow } });
+    sh.vertexShader = 'uniform float uTime, uSway, uH;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+        float ph = dot(instanceMatrix[3].xyz, vec3(1.7, 2.3, 3.1));
+      #else
+        float ph = 0.;
+      #endif
+      { float hk = clamp(position.y / uH, 0., 1.); hk *= hk;
+        transformed.x += (sin(uTime * 1.15 + ph) + .45 * sin(uTime * 2.7 + ph * 1.9)) * uSway * hk;
+        transformed.z += (cos(uTime * .9 + ph * 1.3) + .4 * sin(uTime * 2.3 + ph * .7)) * uSway * hk * .7; }`);
+    sh.fragmentShader = 'uniform float uTime, uLift, uGlowK, uPulse;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      { vec3 bc = diffuseColor.rgb; float mk = ${kind === 'glowcap' ? 'smoothstep(.02, .22, max(bc.g, bc.b) - bc.r) + smoothstep(.55, .9, min(bc.r, min(bc.g, bc.b)))' : kind === 'glowpetal' ? 'smoothstep(.03, .2, bc.b - bc.r) * smoothstep(.25, .6, bc.b)' : '0.'};
+        totalEmissiveRadiance += bc * (uLift + uGlowK * mk * uPulse); }`);
+  };
+  mat.customProgramCacheKey = () => 'prop:' + kind + ':' + (sway > 0);
+}
+
+export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = false, time, glow, focus }) {
+  const loader = makeLoader(renderer);
+  const U = { time, lift: { value: KIT.lift }, pulse: { value: 1 }, fire: { value: new THREE.Vector4(0, R, 0, 0) }, water: { value: 1 }, noise: { value: noiseTexture() } };
+  const kit = { U, parts: [], obstacles: [], sets: [], cabin: null, terrain: null, anchors: {}, info: {} };
+  const model = (rel) => loader.loadAsync(MODELS + rel);
+  const json = (rel) => fetch(MODELS + rel).then((r) => { if (!r.ok) throw new Error(rel + ' ' + r.status); return r.json(); });
+
+  /* the ground */
+  const [terrainFile, plan, cabinInfo] = await Promise.all([model('terrain/terrain.glb'), json('scene.json'), json('hero/cabin.json').catch(() => null)]);
+  {
+    let pick = null; terrainFile.scene.traverse((o) => { if (o.isMesh && (!pick || o.name === (lite ? 'LOD1' : 'LOD0'))) pick = o; });
+    const g = pick.geometry;
+    g.setAttribute('aSplat', g.getAttribute('color')); g.deleteAttribute('color');
+    g.setAttribute('aShore', g.getAttribute('_shore')); g.deleteAttribute('_shore');
+    g.computeBoundingSphere(); g.computeBoundingBox();
+    const m = new THREE.Mesh(g, terrainMaterial(U)); m.name = 'terrain'; m.receiveShadow = true; m.castShadow = true; m.matrixAutoUpdate = false;
+    scene.add(m); kit.terrain = m; kit.parts.push(m);
+  }
+
+  /* the cabin */
+  if (cabinInfo) {
+    try {
+      const file = await model('hero/cabin.glb'), cab = file.scene;
+      cab.position.fromArray(cabinInfo.position); cab.quaternion.fromArray(cabinInfo.quaternion); cab.updateMatrixWorld(true);
+      cab.traverse((o) => {
+        if (!o.isMesh) return;
+        o.castShadow = true; o.receiveShadow = true; o.geometry.computeBoundingSphere();
+        const mt = o.material; mt.envMapIntensity = .5;
+        if (/window/i.test(mt.name)) { kit.windows = mt; mt.emissiveIntensity = 2.6; mt.toneMapped = true; }
+        else { mt.onBeforeCompile = (sh) => { sh.uniforms.uLift = U.lift; sh.fragmentShader = 'uniform float uLift;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uLift;'); }; }
+        /* a world-space copy for clicks (the game's ray tests are not recursive) */
+        const hit = new THREE.Mesh(o.geometry, mt); hit.matrixAutoUpdate = false; o.updateWorldMatrix(true, false); hit.matrix.copy(o.matrixWorld); hit.matrixWorld.copy(o.matrixWorld); hit.visible = false; hit.userData.cabin = true;
+        kit.parts.push(hit);
+      });
+      scene.add(cab); kit.cabin = cab; kit.cabinInfo = cabinInfo;
+    } catch (e) { console.warn('cabin', e); }
+  }
+
+  /* the props */
+  const ids = Object.keys(plan.instances), files = await Promise.all(ids.map((id) => model(plan.assets[id].file).catch((e) => { console.warn('prop', id, e); return null; })));
+  const o3 = new THREE.Object3D(), up = V(0, 1, 0), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), col = new THREE.Color();
+  const contact = [];
+  ids.forEach((id, n) => {
+    const file = files[n]; if (!file) return;
+    const A = plan.assets[id], list = plan.instances[id], lods = [];
+    file.scene.traverse((o) => { if (o.isMesh) { const k = /LOD(\d)/.exec(o.name) || /LOD(\d)/.exec(o.parent ? o.parent.name : ''); lods[k ? +k[1] : 0] = o; } });
+    const src = lods.find(Boolean); if (!src) return;
+    const mat = src.material, kind = A.kind, glowKind = id.startsWith('mushrooms') ? 'glowcap' : id.startsWith('flowers') ? 'glowpetal' : kind;
+    mat.envMapIntensity = .45; if (mat.normalScale) mat.normalScale.set(.8, .8);
+    if (mat.map) mat.map.anisotropy = lite ? 2 : 8;
+    const tint = KIT.tint[id]; if (tint) mat.color.setRGB(tint[0], tint[1], tint[2]);
+    patchProp(mat, U, { kind: glowKind, glow: A.glow || 0, height: A.size[1], sway: kind === 'tree' ? KIT.sway.tree : kind === 'plant' ? KIT.sway.plant : 0 });
+    const geos = [0, 1, 2].map((k) => (lods[k] || lods[k - 1] || lods[k - 2] || src).geometry);
+    const cast = kind !== 'plant' && !id.startsWith('stone_') && !id.startsWith('pebbles');
+    const meshes = geos.map((g, k) => {
+      if (k > 0 && g === geos[k - 1]) return null;
+      const im = new THREE.InstancedMesh(g, mat, list.length); im.count = 0; im.frustumCulled = false; im.name = id + ':LOD' + k;
+      im.castShadow = cast && k < 2; im.receiveShadow = true; im.matrixAutoUpdate = false; scene.add(im); return im;
+    });
+    const items = list.map(([dx, dy, dz, yaw, s, sink]) => {
+      const dir = V(dx, dy, dz).normalize(), r = ground(dir) - sink;
+      q0.setFromUnitVectors(up, dir); q1.setFromAxisAngle(up, yaw); o3.quaternion.copy(q0).multiply(q1); o3.position.copy(dir).multiplyScalar(r); o3.scale.setScalar(s); o3.updateMatrix();
+      const b = .9 + rnd() * .2, w = (rnd() - .5) * .08;
+      const it = { dir, m: o3.matrix.clone(), c: new THREE.Color(b * (1 + w), b, b * (1 - w)), size: Math.max(A.size[0], A.size[1], A.size[2]) * s };
+      const foot = Math.max(A.size[0], A.size[2]) * s * .5;
+      if (A.collide > 0) kit.obstacles.push({ dir, rad: Math.max(.16, foot * A.collide * (kind === 'tree' ? .28 : 1)) });
+      if (lakeAt(dir) < -.05 && (kind === 'tree' || kind === 'rock' && foot > .2 || kind === 'prop' || id.startsWith('bush'))) contact.push({ dir, r: (kind === 'tree' ? foot * .55 : foot * 1.25) });
+      return it;
+    });
+    kit.sets.push({ id, kind, meshes, items, lodCount: geos.filter((g, k) => k === 0 || g !== geos[k - 1]).length });
+  });
+  kit.anchors = plan.anchors || {};
+
+  /* soft dark discs under big things, so nothing floats */
+  if (contact.length) {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.45, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+    const tex = new THREE.CanvasTexture(c), geo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshBasicMaterial({ map: tex, color: 0x02030a, transparent: true, opacity: KIT.contact, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false });
+    const im = new THREE.InstancedMesh(geo, mat, contact.length); im.frustumCulled = false; im.renderOrder = 1; im.matrixAutoUpdate = false;
+    contact.forEach((o, i) => { q0.setFromUnitVectors(up, o.dir); o3.quaternion.copy(q0); o3.position.copy(o.dir).multiplyScalar(ground(o.dir) + .03); o3.scale.set(o.r, 1, o.r); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); });
+    scene.add(im); kit.contact = im;
+  }
+
+  /* which level of detail each instance is drawn at: by how far it is from where the eye is looking (the camp, or the walker) */
+  let last = null, lastBias = -1;
+  kit.focus = (dir, bias = 0, force = false) => {
+    if (!force && last && bias === lastBias && last.angleTo(dir) * R < 2.5) return false;
+    last = (last || V(0, 1, 0)).copy(dir); lastBias = bias; let tris = 0, shown = 0;
+    for (const set of kit.sets) {
+      const n = [0, 0, 0];
+      for (const it of set.items) {
+        const d = it.dir.angleTo(dir) * R;
+        if (set.kind === 'plant' && d > KIT.plantFar) continue;
+        let k = d < KIT.lodNear ? 0 : d < KIT.lodMid ? 1 : 2; if (it.size < KIT.smallLod) k = 2; else if (it.size < .7 && k === 0 && set.kind !== 'tree') k = d < 6 ? 0 : 1;
+        k = Math.min(2, k + bias); while (k > 0 && !set.meshes[k]) k--;
+        const im = set.meshes[k]; im.setMatrixAt(n[k], it.m); im.setColorAt(n[k], it.c); n[k]++;
+      }
+      set.meshes.forEach((im, k) => { if (!im) return; im.count = n[k]; im.visible = n[k] > 0; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; tris += n[k] * (im.geometry.index ? im.geometry.index.count : im.geometry.attributes.position.count) / 3; shown += n[k]; });
+    }
+    kit.info = { instances: shown, triangles: Math.round(tris), terrain: kit.terrain.geometry.index.count / 3 };
+    return true;
+  };
+  kit.focus(focus || V(0, 1, 0), lite ? 1 : 0, true);
+  return kit;
+}

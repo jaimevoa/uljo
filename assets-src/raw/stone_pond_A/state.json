@@ -1,0 +1,49 @@
+{
+ "id": "stone_pond_A",
+ "attempts": [
+  {
+   "n": 1,
+   "preview": {
+    "task_id": "01a235b1-1fad-7644-98b1-455273cfb30d",
+    "status": "SUCCEEDED",
+    "cost": 5,
+    "body": {
+     "mode": "preview",
+     "prompt": "Single isolated flat water-worn river stone, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A wide flat oval stepping stone, very smooth rounded edges, slightly domed top, like a river pebble.",
+     "target_formats": [
+      "glb"
+     ],
+     "origin_at": "bottom",
+     "ai_model": "meshy-t2.5",
+     "model_type": "smart-topology",
+     "target_polycount": 1600
+    },
+    "progress": 100
+   },
+   "preview_qc": {
+    "ok": true,
+    "reasons": [
+     "checked by eye (thumbnail)"
+    ]
+   },
+   "prompt": "Single isolated flat water-worn river stone, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A wide flat oval stepping stone, very smooth rounded edges, slightly domed top, like a river pebble.",
+   "refine": {
+    "task_id": "01a235b3-a633-728d-8262-a3a0fb80053a",
+    "status": "SUCCEEDED",
+    "cost": 10,
+    "body": {
+     "mode": "refine",
+     "preview_task_id": "01a235b1-1fad-7644-98b1-455273cfb30d",
+     "enable_pbr": true,
+     "texture_prompt": "Dark slate blue-grey, damp looking, darker wet band at the bottom edge. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+     "target_formats": [
+      "glb"
+     ]
+    },
+    "progress": 100
+   },
+   "texture_prompt": "Dark slate blue-grey, damp looking, darker wet band at the bottom edge. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin."
+  }
+ ],
+ "accepted": 1
+}

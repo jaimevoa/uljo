@@ -35,3 +35,16 @@
 {"ts": "2026-12-02T07:42:00Z", "asset": "mushrooms_A", "attempt": 1, "op": "refine", "task_id": "01a235b3-f603-747b-9c7e-3c2ddbef9b8e", "cost": 10, "cost_source": "delta", "balance_after": 132}
 {"ts": "2026-12-02T07:42:04Z", "asset": "flowers_A", "attempt": 1, "op": "refine", "task_id": "01a235b4-076a-74e5-b0f7-7970c9489524", "cost": 10, "cost_source": "delta", "balance_after": 122}
 {"ts": "2026-12-02T07:42:07Z", "asset": "log_seat_A", "attempt": 1, "op": "refine", "task_id": "01a235b4-163d-7220-9337-bdd5c41469fd", "cost": 10, "cost_source": "delta", "balance_after": 112}
+{"ts": "2026-12-02T09:23:06Z", "asset": "tree_conifer_warm_A", "attempt": 1, "op": "refine", "task_id": "01a23610-88c1-768b-9357-c0a177ee028c", "cost": 10, "cost_source": "delta", "balance_after": 102}
+{"ts": "2026-12-02T09:23:11Z", "asset": "tree_pine_dark_B", "attempt": 1, "op": "refine", "task_id": "01a23610-9967-7473-ba88-0bab8e39019a", "cost": 10, "cost_source": "delta", "balance_after": 92}
+{"ts": "2026-12-02T09:23:15Z", "asset": "tree_conifer_warm_B", "attempt": 1, "op": "refine", "task_id": "01a23610-ac08-72e0-9d12-31527df56d69", "cost": 10, "cost_source": "delta", "balance_after": 82}
+{"ts": "2026-12-02T09:23:20Z", "asset": "rock_boulder_B", "attempt": 1, "op": "refine", "task_id": "01a23610-bbfc-750e-8fad-ad84537e0395", "cost": 10, "cost_source": "delta", "balance_after": 72}
+{"ts": "2026-12-02T09:23:24Z", "asset": "rock_boulder_C", "attempt": 1, "op": "refine", "task_id": "01a23610-cf33-74d4-8a70-2cac61df583d", "cost": 10, "cost_source": "delta", "balance_after": 62}
+{"ts": "2026-12-02T09:33:40Z", "asset": "tree_conifer_warm_C", "attempt": 1, "op": "preview", "task_id": "01a2361a-2af0-7080-8538-c713ad790e4a", "cost": 5, "cost_source": "delta", "balance_after": 57}
+{"ts": "2026-12-02T09:33:45Z", "asset": "rock_medium_B", "attempt": 1, "op": "preview", "task_id": "01a2361a-458b-773b-9332-3f7bcac4168c", "cost": 5, "cost_source": "delta", "balance_after": 52}
+{"ts": "2026-12-02T09:33:49Z", "asset": "flowers_B", "attempt": 1, "op": "preview", "task_id": "01a2361a-57bb-7226-8535-8cfb8a7d9ecd", "cost": 5, "cost_source": "delta", "balance_after": 47}
+{"ts": "2026-12-02T09:33:55Z", "asset": "pebbles_A", "attempt": 1, "op": "preview", "task_id": "01a2361a-674b-77e5-83ae-e594f7667c7f", "cost": 5, "cost_source": "delta", "balance_after": 42}
+{"ts": "2026-12-02T09:35:25Z", "asset": "tree_conifer_warm_C", "attempt": 1, "op": "refine", "task_id": "01a2361b-cbd0-7534-8e3f-59d49e918869", "cost": 10, "cost_source": "delta", "balance_after": 32}
+{"ts": "2026-12-02T09:35:29Z", "asset": "rock_medium_B", "attempt": 1, "op": "refine", "task_id": "01a2361b-dcd9-75e2-9630-6cb23d13a07b", "cost": 10, "cost_source": "delta", "balance_after": 22}
+{"ts": "2026-12-02T09:35:33Z", "asset": "flowers_B", "attempt": 1, "op": "refine", "task_id": "01a2361b-eee7-75df-adbf-c1c91daf3e5a", "cost": 10, "cost_source": "delta", "balance_after": 12}
+{"ts": "2026-12-02T09:35:38Z", "asset": "pebbles_A", "attempt": 1, "op": "refine", "task_id": "01a2361b-ff68-73d7-8d60-459342e297dc", "cost": 10, "cost_source": "delta", "balance_after": 2}

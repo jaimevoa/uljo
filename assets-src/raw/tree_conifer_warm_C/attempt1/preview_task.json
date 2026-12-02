@@ -1,0 +1,44 @@
+{
+ "id": "01a2361a-2af0-7080-8538-c713ad790e4a",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 3137438387,
+ "prompt": "Single isolated tall thin autumn larch tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Very tall and sparse, a long bare lower trunk, then eight small widely spaced tiers of short drooping boughs, a thin leaning tip.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796204018985,
+ "progress": 100,
+ "started_at": 1796204018999,
+ "finished_at": 1796204032428,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361a-2af0-7080-8538-c713ad790e4a/output/model.glb?Expires=4949769600&Signature=G1hRYtdezR4WTHGFg91dzF00Dj7zmG35-U1QC3C~8pDFp6JS0nOUUFmIejHYxxJVyhi90AxAj9Sr7-s-f3zkdAbhkF4ScZ-Vos~UGVS1Z8b7Ph2KkpGreQdVRYiWO3kPsDkNWtvXR85S-ao4OwIhg468YCsLChDEOitSHCjn0YJ0hEJwxibV30mDiJ~TuzaYsGECT5AxP0twezQ0XDdFfD655UF1E1Mxq4AJBH5KWh96~62iU2UmJIMiV48tgQcv0Hec3SgiBqVqUqjBv~D8VYuIKYdBK4j0ESrCJ4~WPdaLJeqxCRyPVms1cGWpgmgP~CEDf80N4~eCKQHsqIR1ow__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361a-2af0-7080-8538-c713ad790e4a/output/preview.png?Expires=4949769600&Signature=dbk5wWis2Ux2ArUSWQ5MW~61OR8NblRxqNwPD-Sne1c9QdDyBV1Y0EREK47a689dwGHEMyy4LR6F9HjslLgQquIwAvW7PGBwZzuFaeWT7iEJ2qov4ZR0S50OIGYeCQxLw9ZONORTfErJlAetGzCE6561g1zAKmJQ~rSLUl3qkz~aOk-mW3oeOZXiUmsIhsxWP4CBY2Vd4KsOzyXrqTy3iSjHKFcM6wA2rN~4xh9u5GcOqp58JX~bVH3HhnQIvmHKk2F7VvUMSsNjqROoAVny05SgIOKc7NPBc~cD5ORrqEXUdj1qOs-R0PKkOX9qFSXfPTuL0KZr63HLB5IugT3VNQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated tall thin autumn larch tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Very tall and sparse, a long bare lower trunk, then eight small widely spaced tiers of short drooping boughs, a thin leaning tip.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 12000
+ },
+ "output": {
+  "seed": 3137438387,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361a-2af0-7080-8538-c713ad790e4a/output/model.glb?Expires=4949769600&Signature=G1hRYtdezR4WTHGFg91dzF00Dj7zmG35-U1QC3C~8pDFp6JS0nOUUFmIejHYxxJVyhi90AxAj9Sr7-s-f3zkdAbhkF4ScZ-Vos~UGVS1Z8b7Ph2KkpGreQdVRYiWO3kPsDkNWtvXR85S-ao4OwIhg468YCsLChDEOitSHCjn0YJ0hEJwxibV30mDiJ~TuzaYsGECT5AxP0twezQ0XDdFfD655UF1E1Mxq4AJBH5KWh96~62iU2UmJIMiV48tgQcv0Hec3SgiBqVqUqjBv~D8VYuIKYdBK4j0ESrCJ4~WPdaLJeqxCRyPVms1cGWpgmgP~CEDf80N4~eCKQHsqIR1ow__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361a-2af0-7080-8538-c713ad790e4a/output/preview.png?Expires=4949769600&Signature=dbk5wWis2Ux2ArUSWQ5MW~61OR8NblRxqNwPD-Sne1c9QdDyBV1Y0EREK47a689dwGHEMyy4LR6F9HjslLgQquIwAvW7PGBwZzuFaeWT7iEJ2qov4ZR0S50OIGYeCQxLw9ZONORTfErJlAetGzCE6561g1zAKmJQ~rSLUl3qkz~aOk-mW3oeOZXiUmsIhsxWP4CBY2Vd4KsOzyXrqTy3iSjHKFcM6wA2rN~4xh9u5GcOqp58JX~bVH3HhnQIvmHKk2F7VvUMSsNjqROoAVny05SgIOKc7NPBc~cD5ORrqEXUdj1qOs-R0PKkOX9qFSXfPTuL0KZr63HLB5IugT3VNQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

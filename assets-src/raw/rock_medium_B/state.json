@@ -1,0 +1,49 @@
+{
+ "id": "rock_medium_B",
+ "attempts": [
+  {
+   "n": 1,
+   "preview": {
+    "task_id": "01a2361a-458b-773b-9332-3f7bcac4168c",
+    "status": "SUCCEEDED",
+    "cost": 5,
+    "body": {
+     "mode": "preview",
+     "prompt": "Single isolated medium wedge-shaped rock, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A low pointed wedge, one long sloping face and one steep broken face, a small chip missing.",
+     "target_formats": [
+      "glb"
+     ],
+     "origin_at": "bottom",
+     "ai_model": "meshy-t2.5",
+     "model_type": "smart-topology",
+     "target_polycount": 3000
+    },
+    "progress": 100
+   },
+   "preview_qc": {
+    "ok": true,
+    "reasons": [
+     "checked by eye (thumbnail)"
+    ]
+   },
+   "prompt": "Single isolated medium wedge-shaped rock, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A low pointed wedge, one long sloping face and one steep broken face, a small chip missing.",
+   "refine": {
+    "task_id": "01a2361b-dcd9-75e2-9630-6cb23d13a07b",
+    "status": "SUCCEEDED",
+    "cost": 10,
+    "body": {
+     "mode": "refine",
+     "preview_task_id": "01a2361a-458b-773b-9332-3f7bcac4168c",
+     "enable_pbr": true,
+     "texture_prompt": "Lavender-grey stone with a touch of moss on the slope. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+     "target_formats": [
+      "glb"
+     ]
+    },
+    "progress": 100
+   },
+   "texture_prompt": "Lavender-grey stone with a touch of moss on the slope. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin."
+  }
+ ],
+ "accepted": 1
+}

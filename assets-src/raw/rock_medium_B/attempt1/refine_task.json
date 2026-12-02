@@ -1,0 +1,58 @@
+{
+ "id": "01a2361b-dcd9-75e2-9630-6cb23d13a07b",
+ "type": "text-to-3d-refine",
+ "mode": "refine",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 3923500147,
+ "prompt": "Single isolated medium wedge-shaped rock, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A low pointed wedge, one long sloping face and one steep broken face, a small chip missing.",
+ "texture_prompt": "Lavender-grey stone with a touch of moss on the slope. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796204127890,
+ "progress": 100,
+ "started_at": 1796204127902,
+ "finished_at": 1796204171441,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361b-dcd9-75e2-9630-6cb23d13a07b/output/model.glb?Expires=4949769600&Signature=Bs568Drd7iDFnlWqmvg9foTu-u-94u8t7CHopvJheptqbnfxIRHEu9gT5XlXU4EPRe2z5egUgCiMctovtNqKQpVXqNredtMkTmMaO30ZXvAXfy-~NbpoN49R3M3lUJQY~aa~JNBVStDFCJFnnI2MGVZoFt08E8aDBVnYMPUBpcXn9jXSI7PJNwTmFBNAOf6CH7PNjeAjoT5xab3PFLCkM1sW~3aDEBXKYRdvsK4Lx0IQLmXNYx1BFmNkCL7un~oUqvMc~FKpjLWjnje1Da2niF9r49AEdL0ZqdpU0b1AFQIfoff~TQM575hnuWypDNsdtZj~rS2LAePT7qRYkmXgwA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361b-dcd9-75e2-9630-6cb23d13a07b/output/preview.png?Expires=4949769600&Signature=mcDI517qItBoEsHO6MkomHwwLaDH7ftk1C7t7A-g211tQMMr19Rk6hgQSDx6WmO68JWPvPbbsDVzHP~XgJPOWghRcGJMHrdl46XAjrW~GlBeHkQ6PZRoMzushQ4SbKEghkGLvz1rNOJD8vkg-VNZg9ee6xlPhV5vjWJpigX9cw6dCuCcmDWkx8ksVIe7k9d5kKoelvFVCX-JKa2VndnT~5z75KrM0jnI0bhYUMF3Wu4gP-EbPvgA6JDNIuY4Sse4TNo6GJwzH73azYPtq6oH4sGeao-W-Fm0M9n3n73bQqGXOSVs~6bXqFH2fbrbvH~O5EyV1xoMMubwVYn4LQoMWw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [
+  {
+   "base_color": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361b-dcd9-75e2-9630-6cb23d13a07b/output/texture_0.png?Expires=4949769600&Signature=YqcOBcKAWi4u5RxhX8bspDSwJ~1qRhwFK2t9WsxdmproEQidKf~r8zormD58hBA~5JPvHwut47m6m4~aS7q7Ybf5MS5e06WGQgiKKuwHqQFkQPKty9WvEU48vGMNq73bo7aLeGnqponvOE1zvwIlgn7maFOlhPhVzcO~hI4jrqQNxHu9X18NgdovqEzu1eNBDNEJqHNsHMQbiMbRzb5BSpzaJVm~wSYn8T~8llTGg41060hUh-lrPw9l44nL9Ol4sRL1CM~Eui9MG90o46izbcB~GI9KNVrVqNuB1oAZ4EV0~-AtG9xCySN5L1bxGZ~Hlt8C95PE0KadjrItxy6mbw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "metallic": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361b-dcd9-75e2-9630-6cb23d13a07b/output/texture_0_metallic.png?Expires=4949769600&Signature=VhRyqvzFGYdqavm6ArhZe6oYjnQF5KYw7duedZ~gtCHieiHwL412WLlSrHWWbK4dgldDPT2IvYH2Wj5qZ~-cPEXNIAcLiDTyFHDq8210YN8t8oyLX7ynGK3TpYlUeFQ4poqqbZDwv-Pb-zj0Jqj~kuX0PRK5IQXJTpx8MzNDt1veZ2v1kJXfvu1ViXLl68~6rHdXry7eQQ9ri0Rh-9AND~5brr6AQN5l6h0pZbE-hXTO6VYiTqBf5MgF34onYlUnC5Av2~DJmy2IYDeeuMXTN9-245HIXlC12RmI0gFLD7RwKuOrEi8XLw0lVXCJD40OOwJ9qg3rRJdmsVRHiLMfeQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "roughness": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361b-dcd9-75e2-9630-6cb23d13a07b/output/texture_0_roughness.png?Expires=4949769600&Signature=lcomsAoWksC~XOvlNUscxM4~4QQcFBqQ5kDBu3xFzUYOZodxhpBB67XBx4QnC3bDH0DD6YRmwt3-GCgLcQPN-xbIuUVdOKEX~NzCe8n16AKlS~Nxqa3LLFRqGcXfxXE2rimdKUgY13jvRnXb0bmJCK0HUE3AXHCo3Bv7SKInBX5eLktcc9Xh0JrTjQMaaBQnIoCoBptkhcmdqzvxe40HKp2yfHjq49E-rdhxZIdiDrxaXqkzsXkLh6CxqZnjFM1rJZ7ephck-zPoqapkES~cwqpSVOPQ4RXxfNsvccq-jE-zPamEg4Z3oMPmdC-~7lEOxqmC3B-w-WiOYVZgcq4xMQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "normal": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361b-dcd9-75e2-9630-6cb23d13a07b/output/texture_0_normal.png?Expires=4949769600&Signature=k0pHNiECgp-XwSlWIlith~RlfNo3elJdDSh3jgd5nliFHppK-sfYOmAJfsxR2eYJ8~ps5TVaT9vsqIFT2A4l8Xp8R07~hDoXKRIUvIf1Q5YmaabkzfLuTRrq9-PxO62m~vzD3qfE4hWUwcLckUDAJAgprnYw8FSeQP1piutvvZcDm68b0a0xs9bl1g-Mk8B3D1kSDsio2nKZV-7zNVYNn3zY7t2~FlFOeitgBAdB4PBgwoayWR9XZYTihzfr6YXqOf7bvnE8KH57xFQvcEb5392UUERbRwcjfn1dRCt2Xh66AlsYF-KxhJCsUyzwGSUSkcos9lxtUybHMLtg-C8Wiw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  }
+ ],
+ "consumed_credits": 10,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "enable_pbr": true,
+  "mode": "refine",
+  "preview_task_id": "01a2361a-458b-773b-9332-3f7bcac4168c",
+  "target_formats": [
+   "glb"
+  ],
+  "texture_prompt": "Lavender-grey stone with a touch of moss on the slope. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin."
+ },
+ "output": {
+  "seed": 3923500147,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361b-dcd9-75e2-9630-6cb23d13a07b/output/model.glb?Expires=4949769600&Signature=Bs568Drd7iDFnlWqmvg9foTu-u-94u8t7CHopvJheptqbnfxIRHEu9gT5XlXU4EPRe2z5egUgCiMctovtNqKQpVXqNredtMkTmMaO30ZXvAXfy-~NbpoN49R3M3lUJQY~aa~JNBVStDFCJFnnI2MGVZoFt08E8aDBVnYMPUBpcXn9jXSI7PJNwTmFBNAOf6CH7PNjeAjoT5xab3PFLCkM1sW~3aDEBXKYRdvsK4Lx0IQLmXNYx1BFmNkCL7un~oUqvMc~FKpjLWjnje1Da2niF9r49AEdL0ZqdpU0b1AFQIfoff~TQM575hnuWypDNsdtZj~rS2LAePT7qRYkmXgwA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361b-dcd9-75e2-9630-6cb23d13a07b/output/preview.png?Expires=4949769600&Signature=mcDI517qItBoEsHO6MkomHwwLaDH7ftk1C7t7A-g211tQMMr19Rk6hgQSDx6WmO68JWPvPbbsDVzHP~XgJPOWghRcGJMHrdl46XAjrW~GlBeHkQ6PZRoMzushQ4SbKEghkGLvz1rNOJD8vkg-VNZg9ee6xlPhV5vjWJpigX9cw6dCuCcmDWkx8ksVIe7k9d5kKoelvFVCX-JKa2VndnT~5z75KrM0jnI0bhYUMF3Wu4gP-EbPvgA6JDNIuY4Sse4TNo6GJwzH73azYPtq6oH4sGeao-W-Fm0M9n3n73bQqGXOSVs~6bXqFH2fbrbvH~O5EyV1xoMMubwVYn4LQoMWw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": [
+   {
+    "base_color": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361b-dcd9-75e2-9630-6cb23d13a07b/output/texture_0.png?Expires=4949769600&Signature=YqcOBcKAWi4u5RxhX8bspDSwJ~1qRhwFK2t9WsxdmproEQidKf~r8zormD58hBA~5JPvHwut47m6m4~aS7q7Ybf5MS5e06WGQgiKKuwHqQFkQPKty9WvEU48vGMNq73bo7aLeGnqponvOE1zvwIlgn7maFOlhPhVzcO~hI4jrqQNxHu9X18NgdovqEzu1eNBDNEJqHNsHMQbiMbRzb5BSpzaJVm~wSYn8T~8llTGg41060hUh-lrPw9l44nL9Ol4sRL1CM~Eui9MG90o46izbcB~GI9KNVrVqNuB1oAZ4EV0~-AtG9xCySN5L1bxGZ~Hlt8C95PE0KadjrItxy6mbw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+    "metallic": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361b-dcd9-75e2-9630-6cb23d13a07b/output/texture_0_metallic.png?Expires=4949769600&Signature=VhRyqvzFGYdqavm6ArhZe6oYjnQF5KYw7duedZ~gtCHieiHwL412WLlSrHWWbK4dgldDPT2IvYH2Wj5qZ~-cPEXNIAcLiDTyFHDq8210YN8t8oyLX7ynGK3TpYlUeFQ4poqqbZDwv-Pb-zj0Jqj~kuX0PRK5IQXJTpx8MzNDt1veZ2v1kJXfvu1ViXLl68~6rHdXry7eQQ9ri0Rh-9AND~5brr6AQN5l6h0pZbE-hXTO6VYiTqBf5MgF34onYlUnC5Av2~DJmy2IYDeeuMXTN9-245HIXlC12RmI0gFLD7RwKuOrEi8XLw0lVXCJD40OOwJ9qg3rRJdmsVRHiLMfeQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+    "roughness": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361b-dcd9-75e2-9630-6cb23d13a07b/output/texture_0_roughness.png?Expires=4949769600&Signature=lcomsAoWksC~XOvlNUscxM4~4QQcFBqQ5kDBu3xFzUYOZodxhpBB67XBx4QnC3bDH0DD6YRmwt3-GCgLcQPN-xbIuUVdOKEX~NzCe8n16AKlS~Nxqa3LLFRqGcXfxXE2rimdKUgY13jvRnXb0bmJCK0HUE3AXHCo3Bv7SKInBX5eLktcc9Xh0JrTjQMaaBQnIoCoBptkhcmdqzvxe40HKp2yfHjq49E-rdhxZIdiDrxaXqkzsXkLh6CxqZnjFM1rJZ7ephck-zPoqapkES~cwqpSVOPQ4RXxfNsvccq-jE-zPamEg4Z3oMPmdC-~7lEOxqmC3B-w-WiOYVZgcq4xMQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+    "normal": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361b-dcd9-75e2-9630-6cb23d13a07b/output/texture_0_normal.png?Expires=4949769600&Signature=k0pHNiECgp-XwSlWIlith~RlfNo3elJdDSh3jgd5nliFHppK-sfYOmAJfsxR2eYJ8~ps5TVaT9vsqIFT2A4l8Xp8R07~hDoXKRIUvIf1Q5YmaabkzfLuTRrq9-PxO62m~vzD3qfE4hWUwcLckUDAJAgprnYw8FSeQP1piutvvZcDm68b0a0xs9bl1g-Mk8B3D1kSDsio2nKZV-7zNVYNn3zY7t2~FlFOeitgBAdB4PBgwoayWR9XZYTihzfr6YXqOf7bvnE8KH57xFQvcEb5392UUERbRwcjfn1dRCt2Xh66AlsYF-KxhJCsUyzwGSUSkcos9lxtUybHMLtg-C8Wiw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+    "metallic_roughness": null,
+    "emission": null
+   }
+  ]
+ }
+}

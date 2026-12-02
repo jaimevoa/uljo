@@ -1,0 +1,32 @@
+{
+ "id": "campfire_base_A",
+ "attempts": [
+  {
+   "n": 1,
+   "preview": {
+    "task_id": "01a235b1-8dc1-7270-b17c-f8801150abe5",
+    "status": "SUCCEEDED",
+    "cost": 5,
+    "body": {
+     "mode": "preview",
+     "prompt": "Single isolated campfire base without flames, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A ring of eight rounded stones around four charred logs stacked like a small teepee, no fire, no flames, no smoke.",
+     "target_formats": [
+      "glb"
+     ],
+     "origin_at": "bottom",
+     "ai_model": "meshy-t2.5",
+     "model_type": "smart-topology",
+     "target_polycount": 3000
+    },
+    "progress": 100
+   },
+   "preview_qc": {
+    "ok": true,
+    "reasons": [
+     "checked by eye (thumbnail)"
+    ]
+   },
+   "prompt": "Single isolated campfire base without flames, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A ring of eight rounded stones around four charred logs stacked like a small teepee, no fire, no flames, no smoke."
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "id": "01a2361a-458b-773b-9332-3f7bcac4168c",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 714427907,
+ "prompt": "Single isolated medium wedge-shaped rock, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A low pointed wedge, one long sloping face and one steep broken face, a small chip missing.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796204023645,
+ "progress": 100,
+ "started_at": 1796204023655,
+ "finished_at": 1796204039785,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361a-458b-773b-9332-3f7bcac4168c/output/model.glb?Expires=4949769600&Signature=La6NwaJQStS2S9eo1AxV~Pr-zADUbaoeEIjgYfg10UiRTHHrXuVtCxrBBgjYISTAZ1J2y6VOLKwsnSjkyn1ANAYXBStIVNcdmvbAuXRLUOYXfHntEqvDR6CVuzAlf7B1m4W9d2R-NNMG1EDYcO1tAJ9xA6Z1bKUkA7~6t6UYkCFD1NGDEa4zJk9shqjriue1cLj-POguDnWwjUj1T-hV9h~BNHvlb4onYRAayyh-XIyXpBspGcgJbriyFXGkR1~S0VgJFLaL6fBV712Lv1~3SSSxltFgIm9YZKaCG~FJ8g8TO5vGakha5UGtYQo~84kQrjAmN8zHH3isjH6EHNdN5g__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361a-458b-773b-9332-3f7bcac4168c/output/preview.png?Expires=4949769600&Signature=J1-j6ZLblBeYad9p1DCcNjTGBGHhDwXLfA0LDyXzoTKewxxEZ-PHpt3qSnD6XMLEgaKGw4qPQ4lHR~pO5Ppu0TsFHwucrVLhwZJ1nKNE3GMv8i0c9NDq5dlj85V24qapz2eW0JPiav0KFaTtIx81WNBNx7SV2dylR5BsfrXtbS0NRJZRFLtooi8ESAet-pywZedsQnQn~h~QUJW5xMoNZNJzfavHPzXGPNmqf0R1g2JeLpr0S2EqYw6Tdhy-k9iiSEYARyylnI7LvO3jnCT1Xp74rV0n5YXOVn4Tm4-rFSb3F0Qm6VTQb0JNV~nDvot1vKlbzOWyzBDf~4fjSkHXNw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated medium wedge-shaped rock, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A low pointed wedge, one long sloping face and one steep broken face, a small chip missing.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 3000
+ },
+ "output": {
+  "seed": 714427907,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361a-458b-773b-9332-3f7bcac4168c/output/model.glb?Expires=4949769600&Signature=La6NwaJQStS2S9eo1AxV~Pr-zADUbaoeEIjgYfg10UiRTHHrXuVtCxrBBgjYISTAZ1J2y6VOLKwsnSjkyn1ANAYXBStIVNcdmvbAuXRLUOYXfHntEqvDR6CVuzAlf7B1m4W9d2R-NNMG1EDYcO1tAJ9xA6Z1bKUkA7~6t6UYkCFD1NGDEa4zJk9shqjriue1cLj-POguDnWwjUj1T-hV9h~BNHvlb4onYRAayyh-XIyXpBspGcgJbriyFXGkR1~S0VgJFLaL6fBV712Lv1~3SSSxltFgIm9YZKaCG~FJ8g8TO5vGakha5UGtYQo~84kQrjAmN8zHH3isjH6EHNdN5g__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361a-458b-773b-9332-3f7bcac4168c/output/preview.png?Expires=4949769600&Signature=J1-j6ZLblBeYad9p1DCcNjTGBGHhDwXLfA0LDyXzoTKewxxEZ-PHpt3qSnD6XMLEgaKGw4qPQ4lHR~pO5Ppu0TsFHwucrVLhwZJ1nKNE3GMv8i0c9NDq5dlj85V24qapz2eW0JPiav0KFaTtIx81WNBNx7SV2dylR5BsfrXtbS0NRJZRFLtooi8ESAet-pywZedsQnQn~h~QUJW5xMoNZNJzfavHPzXGPNmqf0R1g2JeLpr0S2EqYw6Tdhy-k9iiSEYARyylnI7LvO3jnCT1Xp74rV0n5YXOVn4Tm4-rFSb3F0Qm6VTQb0JNV~nDvot1vKlbzOWyzBDf~4fjSkHXNw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

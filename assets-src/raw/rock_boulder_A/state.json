@@ -1,0 +1,49 @@
+{
+ "id": "rock_boulder_A",
+ "attempts": [
+  {
+   "n": 1,
+   "preview": {
+    "task_id": "01a235aa-0e05-71dc-8d68-62299dbe627a",
+    "status": "SUCCEEDED",
+    "cost": 20,
+    "body": {
+     "mode": "preview",
+     "prompt": "Single isolated large rounded granite boulder, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Big smooth dome shape, wider than tall, a few broad chiselled facets, one shallow crack, soft worn edges, thick moss cap only on the top surfaces.",
+     "target_formats": [
+      "glb"
+     ],
+     "origin_at": "bottom",
+     "ai_model": "meshy-7.1",
+     "model_type": "standard",
+     "should_remesh": true,
+     "topology": "triangle",
+     "target_polycount": 12000
+    }
+   },
+   "preview_qc": {
+    "ok": true,
+    "reasons": [
+     "checked by eye (thumbnail)"
+    ]
+   },
+   "prompt": "Single isolated large rounded granite boulder, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Big smooth dome shape, wider than tall, a few broad chiselled facets, one shallow crack, soft worn edges, thick moss cap only on the top surfaces.",
+   "refine": {
+    "task_id": "01a235ad-fa56-71bf-a4ac-ac1541ce63c8",
+    "status": "SUCCEEDED",
+    "cost": 10,
+    "body": {
+     "mode": "refine",
+     "enable_pbr": true,
+     "texture_prompt": "Lavender-grey stone with cooler violet shadows painted in the cracks; mossy olive cap on top only. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+     "target_formats": [
+      "glb"
+     ]
+    }
+   },
+   "texture_prompt": "Lavender-grey stone with cooler violet shadows painted in the cracks; mossy olive cap on top only. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin."
+  }
+ ],
+ "accepted": 1,
+ "note": "pilot"
+}

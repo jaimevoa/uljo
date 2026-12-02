@@ -18,6 +18,21 @@
     "target_polycount": 24000
    },
    "progress": 100
+  },
+  "refine": {
+   "task_id": "01a23610-88c1-768b-9357-c0a177ee028c",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a235b0-c040-773c-aae6-1a25e59951ab",
+    "enable_pbr": true,
+    "texture_prompt": "Golden amber and ochre needles, deeper rust orange in the folds; warm grey-brown plated bark. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   },
+   "progress": 100
   }
  },
  "tree_pine_dark_B": {
@@ -58,6 +73,21 @@
     "ai_model": "meshy-t2.5",
     "model_type": "smart-topology",
     "target_polycount": 20000
+   },
+   "progress": 100
+  },
+  "refine": {
+   "task_id": "01a23610-9967-7473-ba88-0bab8e39019a",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a235b3-4e56-73e5-b8ab-dd583efb348a",
+    "enable_pbr": true,
+    "texture_prompt": "Deep blue-green needles with mossy olive undersides; thick dark brown bark with grey lichen patches. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
    },
    "progress": 100
   }
@@ -102,6 +132,21 @@
     "target_polycount": 12000
    },
    "progress": 100
+  },
+  "refine": {
+   "task_id": "01a23610-ac08-72e0-9d12-31527df56d69",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a235b3-63b0-76de-9284-f5be6197e91e",
+    "enable_pbr": true,
+    "texture_prompt": "Rust orange and burnt amber needles with a few golden tips; dark brown bark. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   },
+   "progress": 100
   }
  },
  "rock_boulder_B": {
@@ -144,6 +189,21 @@
     "target_polycount": 8000
    },
    "progress": 100
+  },
+  "refine": {
+   "task_id": "01a23610-bbfc-750e-8fad-ad84537e0395",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a235b3-72ca-71c8-9e82-ec3c589762f2",
+    "enable_pbr": true,
+    "texture_prompt": "Lavender-grey layered stone, darker slate in the strata; thin mossy olive on top surfaces only. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   },
+   "progress": 100
   }
  },
  "rock_boulder_C": {
@@ -184,6 +244,21 @@
     "ai_model": "meshy-t2.5",
     "model_type": "smart-topology",
     "target_polycount": 8000
+   },
+   "progress": 100
+  },
+  "refine": {
+   "task_id": "01a23610-cf33-74d4-8a70-2cac61df583d",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a235b3-822a-7344-bc91-7e2ece8c1b16",
+    "enable_pbr": true,
+    "texture_prompt": "Lavender-grey stone with a faint blue tint; small mossy olive tufts on ledges only. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
    },
    "progress": 100
   }
@@ -644,5 +719,141 @@
    }
   },
   "note": "pilot"
+ },
+ "tree_conifer_warm_C": {
+  "preview": {
+   "task_id": "01a2361a-2af0-7080-8538-c713ad790e4a",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated tall thin autumn larch tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Very tall and sparse, a long bare lower trunk, then eight small widely spaced tiers of short drooping boughs, a thin leaning tip.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 12000
+   },
+   "progress": 100
+  },
+  "refine": {
+   "task_id": "01a2361b-cbd0-7534-8e3f-59d49e918869",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a2361a-2af0-7080-8538-c713ad790e4a",
+    "enable_pbr": true,
+    "texture_prompt": "Pale gold and straw yellow needles; silvery brown bark. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   },
+   "progress": 100
+  }
+ },
+ "rock_medium_B": {
+  "preview": {
+   "task_id": "01a2361a-458b-773b-9332-3f7bcac4168c",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated medium wedge-shaped rock, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A low pointed wedge, one long sloping face and one steep broken face, a small chip missing.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 3000
+   },
+   "progress": 100
+  },
+  "refine": {
+   "task_id": "01a2361b-dcd9-75e2-9630-6cb23d13a07b",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a2361a-458b-773b-9332-3f7bcac4168c",
+    "enable_pbr": true,
+    "texture_prompt": "Lavender-grey stone with a touch of moss on the slope. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   },
+   "progress": 100
+  }
+ },
+ "flowers_B": {
+  "preview": {
+   "task_id": "01a2361a-57bb-7226-8535-8cfb8a7d9ecd",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated small clump of star flowers, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A low cushion of tiny round leaves dotted with five-petal star-shaped flowers.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 1600
+   },
+   "progress": 100
+  },
+  "refine": {
+   "task_id": "01a2361b-eee7-75df-adbf-c1c91daf3e5a",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a2361a-57bb-7226-8535-8cfb8a7d9ecd",
+    "enable_pbr": true,
+    "texture_prompt": "Warm amber and cream petals, mossy olive leaves. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   },
+   "progress": 100
+  }
+ },
+ "pebbles_A": {
+  "preview": {
+   "task_id": "01a2361a-674b-77e5-83ae-e594f7667c7f",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated small cluster of five pebbles, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Five smooth rounded pebbles of different sizes touching each other in a tight group.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 1500
+   },
+   "progress": 100
+  },
+  "refine": {
+   "task_id": "01a2361b-ff68-73d7-8d60-459342e297dc",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a2361a-674b-77e5-83ae-e594f7667c7f",
+    "enable_pbr": true,
+    "texture_prompt": "Lavender-grey and slate pebbles, one warmer tan one. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   },
+   "progress": 100
+  }
  }
 }

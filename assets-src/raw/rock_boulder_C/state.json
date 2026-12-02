@@ -1,0 +1,75 @@
+{
+ "id": "rock_boulder_C",
+ "attempts": [
+  {
+   "n": 1,
+   "preview": {
+    "task_id": "01a235b0-ff81-7247-812f-74b71a2459bf",
+    "status": "SUCCEEDED",
+    "cost": 5,
+    "body": {
+     "mode": "preview",
+     "prompt": "Single isolated tall leaning standing stone, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A tall narrow monolith leaning slightly, twice as tall as wide, faceted like a rough crystal with a chipped pointed top, small moss tufts on its upper ledges.",
+     "target_formats": [
+      "glb"
+     ],
+     "origin_at": "bottom",
+     "ai_model": "meshy-t2.5",
+     "model_type": "smart-topology",
+     "target_polycount": 8000
+    },
+    "progress": 100
+   },
+   "preview_qc": {
+    "ok": false,
+    "reasons": [
+     "rejected by eye: preview shape rejected by eye (see DECISIONS.md)"
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "preview": {
+    "task_id": "01a235b3-822a-7344-bc91-7e2ece8c1b16",
+    "status": "SUCCEEDED",
+    "cost": 5,
+    "body": {
+     "mode": "preview",
+     "prompt": "Single isolated massive standing stone, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A heavy natural monolith leaning slightly, about twice as tall as wide with a broad base, rough irregular faceted sides, one diagonal crack, a blunt chipped top, small moss tufts on its upper ledges.",
+     "target_formats": [
+      "glb"
+     ],
+     "origin_at": "bottom",
+     "ai_model": "meshy-t2.5",
+     "model_type": "smart-topology",
+     "target_polycount": 8000
+    },
+    "progress": 100
+   },
+   "preview_qc": {
+    "ok": true,
+    "reasons": [
+     "checked by eye (thumbnail)"
+    ]
+   },
+   "prompt": "Single isolated massive standing stone, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A heavy natural monolith leaning slightly, about twice as tall as wide with a broad base, rough irregular faceted sides, one diagonal crack, a blunt chipped top, small moss tufts on its upper ledges.",
+   "refine": {
+    "task_id": "01a23610-cf33-74d4-8a70-2cac61df583d",
+    "status": "SUCCEEDED",
+    "cost": 10,
+    "body": {
+     "mode": "refine",
+     "preview_task_id": "01a235b3-822a-7344-bc91-7e2ece8c1b16",
+     "enable_pbr": true,
+     "texture_prompt": "Lavender-grey stone with a faint blue tint; small mossy olive tufts on ledges only. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+     "target_formats": [
+      "glb"
+     ]
+    },
+    "progress": 100
+   },
+   "texture_prompt": "Lavender-grey stone with a faint blue tint; small mossy olive tufts on ledges only. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin."
+  }
+ ],
+ "accepted": 2
+}

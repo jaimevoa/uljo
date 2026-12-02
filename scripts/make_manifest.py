@@ -216,7 +216,7 @@ def build():
         if len(prompt) > PROMPT_MAX: sys.exit(f"{a['id']}: prompt is {len(prompt)} chars (max {PROMPT_MAX})")
         if len(tex) > PROMPT_MAX: sys.exit(f"{a['id']}: texture prompt is {len(tex)} chars (max {PROMPT_MAX})")
         cat = a["category"]
-        lods = a["id"].startswith(("tree_", "rock_boulder", "rock_medium"))
+        lods = True      # every asset carries LOD1 (50 %) and LOD2 (20 %): small things far from the camera are drawn light
         e = dict(a["extra"])
         # two quality tiers (prices checked against Meshy's official clients, Nov 2026):
         #   hero — the assets in HERO: the newest model at full detail (20-credit preview + 10-credit texture);
@@ -233,7 +233,8 @@ def build():
             material_name=a["id"], lods=lods,
             # trees and boulders keep a 1k normal map; small props get 512 or none (download budget)
             normal_map=cat in ("trees", "rocks", "props"),
-            normal_resolution=min(a["texres"], 1024 if a["id"].startswith(("tree_", "rock_boulder")) else 512),
+            # normal maps are the heavy part of the download (UASTC): 512 px everywhere keeps the scene under budget
+            normal_resolution=min(a["texres"], 512),
             keep_parts=bool(e.pop("keep_parts", False)),
             scale_axis=e.pop("scale_axis", "height"),
             expect=dict(aspect=a["aspect"], min_tris=400),

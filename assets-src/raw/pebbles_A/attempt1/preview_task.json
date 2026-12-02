@@ -1,0 +1,44 @@
+{
+ "id": "01a2361a-674b-77e5-83ae-e594f7667c7f",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 1833685804,
+ "prompt": "Single isolated small cluster of five pebbles, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Five smooth rounded pebbles of different sizes touching each other in a tight group.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796204033889,
+ "progress": 100,
+ "started_at": 1796204033899,
+ "finished_at": 1796204048539,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361a-674b-77e5-83ae-e594f7667c7f/output/model.glb?Expires=4949769600&Signature=n-hXdDcJQy8HS0CmYmkH7hKfc1AO~vzxXgTWTpAir8IWu61KEzpeepR0SK~PUvYhAFIV-gv25h6itLRHcKRKO6e0vXJf-NfvZ~opcaWPF6DT2F8Df9SlpvhNzFCdFKavJQB47825ndaMmKHMMIx6ToyD54jNT6JUMnzHv5ooXoX5dWVf~0nKpQJb7NmYZBlnY18Nm~1W2z2wg2qw3kApfyPwgAQyuLQtzPHlR~Dszhq3rjkmZ-7eleecAkRFX3zEPkOgjuQhpKlvLiFXj2Gx5nCej0r2piqJj0wyCsDJ-~WRs44Z5cEzrC4SWuYoIj5f5rKslEgL4o6x7wKnshwGZw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361a-674b-77e5-83ae-e594f7667c7f/output/preview.png?Expires=4949769600&Signature=RDX4oFbWnO2DnsT~b4z8-9pv9jnXDSZNTgyGBG-tv0i3d6ZkV9rOkO9axOwwORoXZFPB~ZaoH0wucmlHvWHSRIHLQpA1aoUi53hnMJW30j2hLWcHHFeP~6ch~2a7Qs607u10xeyQ0clweGWrZys6D7YHwm7gb1iF5C6~-l2sJXV8vHLKFFfoDlM82hP6AfDKtVyQKNIHQ9Neh308Z8ckRXOeG9GJ7OmoUg1HjervtcGqixwYbYC-t6fiwoTpJhyDXGWh1ryLE0k2XDz5YpSAzUEFxkq4-hAeCoG2zBqzGk6ut5rwcj1p7F20cZUU107U0vvr9vKrjhDnZnAA6jJAdA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated small cluster of five pebbles, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Five smooth rounded pebbles of different sizes touching each other in a tight group.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 1500
+ },
+ "output": {
+  "seed": 1833685804,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361a-674b-77e5-83ae-e594f7667c7f/output/model.glb?Expires=4949769600&Signature=n-hXdDcJQy8HS0CmYmkH7hKfc1AO~vzxXgTWTpAir8IWu61KEzpeepR0SK~PUvYhAFIV-gv25h6itLRHcKRKO6e0vXJf-NfvZ~opcaWPF6DT2F8Df9SlpvhNzFCdFKavJQB47825ndaMmKHMMIx6ToyD54jNT6JUMnzHv5ooXoX5dWVf~0nKpQJb7NmYZBlnY18Nm~1W2z2wg2qw3kApfyPwgAQyuLQtzPHlR~Dszhq3rjkmZ-7eleecAkRFX3zEPkOgjuQhpKlvLiFXj2Gx5nCej0r2piqJj0wyCsDJ-~WRs44Z5cEzrC4SWuYoIj5f5rKslEgL4o6x7wKnshwGZw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361a-674b-77e5-83ae-e594f7667c7f/output/preview.png?Expires=4949769600&Signature=RDX4oFbWnO2DnsT~b4z8-9pv9jnXDSZNTgyGBG-tv0i3d6ZkV9rOkO9axOwwORoXZFPB~ZaoH0wucmlHvWHSRIHLQpA1aoUi53hnMJW30j2hLWcHHFeP~6ch~2a7Qs607u10xeyQ0clweGWrZys6D7YHwm7gb1iF5C6~-l2sJXV8vHLKFFfoDlM82hP6AfDKtVyQKNIHQ9Neh308Z8ckRXOeG9GJ7OmoUg1HjervtcGqixwYbYC-t6fiwoTpJhyDXGWh1ryLE0k2XDz5YpSAzUEFxkq4-hAeCoG2zBqzGk6ut5rwcj1p7F20cZUU107U0vvr9vKrjhDnZnAA6jJAdA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "id": "tree_pine_dark_A",
+ "attempts": [
+  {
+   "n": 1,
+   "preview": {
+    "task_id": "01a235a9-fcf0-7692-8daf-264d600d625d",
+    "status": "SUCCEEDED",
+    "cost": 20,
+    "body": {
+     "mode": "preview",
+     "prompt": "Single isolated tall narrow spruce tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Slender spire silhouette, nine clear tiers of drooping layered boughs tapering to a sharp tip, needle masses sculpted as chunky overlapping clumps, short straight trunk with furrowed bark visible at the bottom.",
+     "target_formats": [
+      "glb"
+     ],
+     "origin_at": "bottom",
+     "ai_model": "meshy-7.1",
+     "model_type": "standard",
+     "should_remesh": true,
+     "topology": "triangle",
+     "target_polycount": 27000
+    }
+   },
+   "preview_qc": {
+    "ok": true,
+    "reasons": [
+     "checked by eye (thumbnail)"
+    ]
+   },
+   "prompt": "Single isolated tall narrow spruce tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Slender spire silhouette, nine clear tiers of drooping layered boughs tapering to a sharp tip, needle masses sculpted as chunky overlapping clumps, short straight trunk with furrowed bark visible at the bottom.",
+   "refine": {
+    "task_id": "01a235ad-dafd-7366-a8bb-c520c7b7a673",
+    "status": "SUCCEEDED",
+    "cost": 10,
+    "body": {
+     "mode": "refine",
+     "enable_pbr": true,
+     "texture_prompt": "Deep blue-green needles, darker teal in the folds, slightly lighter tips; dark umber furrowed bark. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+     "target_formats": [
+      "glb"
+     ]
+    }
+   },
+   "texture_prompt": "Deep blue-green needles, darker teal in the folds, slightly lighter tips; dark umber furrowed bark. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin."
+  }
+ ],
+ "accepted": 1,
+ "note": "pilot"
+}

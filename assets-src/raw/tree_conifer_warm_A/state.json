@@ -1,0 +1,51 @@
+{
+ "id": "tree_conifer_warm_A",
+ "attempts": [
+  {
+   "n": 1,
+   "preview": {
+    "task_id": "01a235b0-c040-773c-aae6-1a25e59951ab",
+    "status": "SUCCEEDED",
+    "cost": 20,
+    "body": {
+     "mode": "preview",
+     "prompt": "Single isolated autumn larch tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Classic cone silhouette, seven airy tiers of upswept feathery boughs with gaps between them showing the trunk, pointed top, straight slim trunk with plated bark.",
+     "target_formats": [
+      "glb"
+     ],
+     "origin_at": "bottom",
+     "ai_model": "meshy-7.1",
+     "model_type": "standard",
+     "should_remesh": true,
+     "topology": "triangle",
+     "target_polycount": 24000
+    },
+    "progress": 100
+   },
+   "preview_qc": {
+    "ok": true,
+    "reasons": [
+     "checked by eye (thumbnail)"
+    ]
+   },
+   "prompt": "Single isolated autumn larch tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Classic cone silhouette, seven airy tiers of upswept feathery boughs with gaps between them showing the trunk, pointed top, straight slim trunk with plated bark.",
+   "refine": {
+    "task_id": "01a23610-88c1-768b-9357-c0a177ee028c",
+    "status": "SUCCEEDED",
+    "cost": 10,
+    "body": {
+     "mode": "refine",
+     "preview_task_id": "01a235b0-c040-773c-aae6-1a25e59951ab",
+     "enable_pbr": true,
+     "texture_prompt": "Golden amber and ochre needles, deeper rust orange in the folds; warm grey-brown plated bark. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+     "target_formats": [
+      "glb"
+     ]
+    },
+    "progress": 100
+   },
+   "texture_prompt": "Golden amber and ochre needles, deeper rust orange in the folds; warm grey-brown plated bark. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin."
+  }
+ ],
+ "accepted": 1
+}

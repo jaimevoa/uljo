@@ -1,0 +1,1560 @@
+[
+ {
+  "id": "bush_leafy_A",
+  "file": "public/models/plants/bush_leafy_A.glb",
+  "bytes": 426092,
+  "triangles": [
+   2500,
+   1250,
+   500
+  ],
+  "vertices": 3180,
+  "bbox": [
+   1.4507,
+   1.1,
+   1.4827
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 216072
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 90151
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "52 broken normals (NaN / zero) rebuilt as smooth normals",
+   "LOD0: error limit relaxed to 10 % (measured 6.39 %)",
+   "LOD1: error limit relaxed to 25 % (measured 12.24 %)",
+   "LOD2: error limit relaxed to 25 % (measured 20.69 %)",
+   "normal map dropped (normal_map false)",
+   "metal map is dark (mean 0.000 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/bush_leafy_A/model.glb",
+   "bytes": 7112740,
+   "triangles": 4253
+  },
+  "seconds": 4.9,
+  "timings_ms": {
+   "read": 26,
+   "clean": 63,
+   "place": 2,
+   "simplify": 61,
+   "material": 418,
+   "build": 7,
+   "textures": 4268,
+   "geometry": 35,
+   "write": 12,
+   "stats": 0
+  }
+ },
+ {
+  "id": "bush_leafy_B",
+  "file": "public/models/plants/bush_leafy_B.glb",
+  "bytes": 474392,
+  "triangles": [
+   2500,
+   1250,
+   500
+  ],
+  "vertices": 3312,
+  "bbox": [
+   1.1331,
+   0.7,
+   1.0861
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 200584
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 152297
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "26 broken normals (NaN / zero) rebuilt as smooth normals",
+   "LOD0: error limit relaxed to 5 % (measured 4.94 %)",
+   "LOD1: error limit relaxed to 10 % (measured 8.41 %)",
+   "LOD2: error limit relaxed to 25 % (measured 12.87 %)",
+   "normal map dropped (normal_map false)",
+   "metal map is dark (mean 0.000 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/bush_leafy_B/model.glb",
+   "bytes": 7436804,
+   "triangles": 4425
+  },
+  "seconds": 5.3,
+  "timings_ms": {
+   "read": 29,
+   "clean": 66,
+   "place": 2,
+   "simplify": 57,
+   "material": 442,
+   "build": 8,
+   "textures": 4688,
+   "geometry": 35,
+   "write": 10,
+   "stats": 0
+  }
+ },
+ {
+  "id": "fern_A",
+  "file": "public/models/plants/fern_A.glb",
+  "bytes": 189416,
+  "triangles": [
+   1500,
+   749,
+   299
+  ],
+  "vertices": 2235,
+  "bbox": [
+   0.4339,
+   0.5981,
+   0.452
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 60361
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 47600
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "186 broken normals (NaN / zero) rebuilt as smooth normals",
+   "LOD1: error limit relaxed to 5 % (measured 2.97 %)",
+   "LOD2: error limit relaxed to 5 % (measured 4.21 %)",
+   "normal map dropped (normal_map false)",
+   "metal map is dark (mean 0.005 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/fern_A/model.glb",
+   "bytes": 6918488,
+   "triangles": 2417
+  },
+  "seconds": 1.7,
+  "timings_ms": {
+   "read": 23,
+   "clean": 35,
+   "place": 1,
+   "simplify": 18,
+   "material": 417,
+   "build": 5,
+   "textures": 1115,
+   "geometry": 27,
+   "write": 12,
+   "stats": 0
+  }
+ },
+ {
+  "id": "flowers_A",
+  "file": "public/models/plants/flowers_A.glb",
+  "bytes": 168800,
+  "triangles": [
+   799,
+   400,
+   160
+  ],
+  "vertices": 889,
+  "bbox": [
+   0.2893,
+   0.3416,
+   0.2641
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 91750
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 40065
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "12 broken normals (NaN / zero) rebuilt as smooth normals",
+   "LOD0: error limit relaxed to 5 % (measured 3.58 %)",
+   "LOD1: error limit relaxed to 10 % (measured 6.81 %)",
+   "LOD2: error limit relaxed to 25 % (measured 11.96 %)",
+   "normal map dropped (normal_map false)",
+   "metal map is dark (mean 0.002 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/flowers_A/model.glb",
+   "bytes": 7284748,
+   "triangles": 1318
+  },
+  "seconds": 2.1,
+  "timings_ms": {
+   "read": 21,
+   "clean": 28,
+   "place": 2,
+   "simplify": 24,
+   "material": 375,
+   "build": 4,
+   "textures": 1577,
+   "geometry": 22,
+   "write": 12,
+   "stats": 0
+  }
+ },
+ {
+  "id": "flowers_B",
+  "file": "public/models/plants/flowers_B.glb",
+  "bytes": 144652,
+  "triangles": [
+   800,
+   400,
+   160
+  ],
+  "vertices": 840,
+  "bbox": [
+   0.3427,
+   0.1974,
+   0.3141
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 71086
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 37218
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "LOD0: error limit relaxed to 10 % (measured 6.61 %)",
+   "LOD1: error limit relaxed to 25 % (measured 13.04 %)",
+   "LOD2: error limit relaxed to 25 % (measured 24.60 %)",
+   "normal map dropped (normal_map false)",
+   "metal map is dark (mean 0.000 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/flowers_B/model.glb",
+   "bytes": 7304152,
+   "triangles": 1580
+  },
+  "seconds": 2,
+  "timings_ms": {
+   "read": 28,
+   "clean": 25,
+   "place": 1,
+   "simplify": 23,
+   "material": 408,
+   "build": 3,
+   "textures": 1496,
+   "geometry": 25,
+   "write": 6,
+   "stats": 0
+  }
+ },
+ {
+  "id": "log_fallen_A",
+  "file": "public/models/props/log_fallen_A.glb",
+  "bytes": 423668,
+  "triangles": [
+   1500,
+   750,
+   300
+  ],
+  "vertices": 1198,
+  "bbox": [
+   0.1518,
+   0.15,
+   0.5
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 191923
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 55813
+   },
+   {
+    "slot": "normal",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "uastc",
+    "bytes": 130613
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "LOD2: error limit relaxed to 5 % (measured 3.46 %)",
+   "metal map is dark (mean 0.000 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/log_fallen_A/model.glb",
+   "bytes": 6884072,
+   "triangles": 3158
+  },
+  "seconds": 12.5,
+  "timings_ms": {
+   "read": 29,
+   "clean": 42,
+   "place": 1,
+   "simplify": 29,
+   "material": 372,
+   "build": 4,
+   "textures": 11997,
+   "geometry": 41,
+   "write": 24,
+   "stats": 0
+  }
+ },
+ {
+  "id": "log_seat_A",
+  "file": "public/models/props/log_seat_A.glb",
+  "bytes": 258792,
+  "triangles": [
+   800,
+   400,
+   162
+  ],
+  "vertices": 637,
+  "bbox": [
+   0.2287,
+   0.45,
+   0.2467
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 86108
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 29150
+   },
+   {
+    "slot": "normal",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "uastc",
+    "bytes": 116118
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "LOD1: error limit relaxed to 5 % (measured 3.46 %)",
+   "LOD2: error limit relaxed to 10 % (measured 9.94 %)",
+   "metal map is dark (mean 0.000 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/log_seat_A/model.glb",
+   "bytes": 8204724,
+   "triangles": 1654
+  },
+  "seconds": 7,
+  "timings_ms": {
+   "read": 31,
+   "clean": 27,
+   "place": 1,
+   "simplify": 18,
+   "material": 399,
+   "build": 3,
+   "textures": 6474,
+   "geometry": 21,
+   "write": 8,
+   "stats": 0
+  }
+ },
+ {
+  "id": "mushrooms_A",
+  "file": "public/models/plants/mushrooms_A.glb",
+  "bytes": 158780,
+  "triangles": [
+   1000,
+   504,
+   200
+  ],
+  "vertices": 908,
+  "bbox": [
+   0.2914,
+   0.32,
+   0.2635
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 84475
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 37159
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "LOD0: error limit relaxed to 5 % (measured 2.19 %)",
+   "LOD1: error limit relaxed to 5 % (measured 4.93 %)",
+   "LOD2: error limit relaxed to 25 % (measured 24.28 %)",
+   "normal map dropped (normal_map false)",
+   "metal map is dark (mean 0.000 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/mushrooms_A/model.glb",
+   "bytes": 7530900,
+   "triangles": 2106
+  },
+  "seconds": 2.6,
+  "timings_ms": {
+   "read": 27,
+   "clean": 31,
+   "place": 1,
+   "simplify": 22,
+   "material": 419,
+   "build": 4,
+   "textures": 2021,
+   "geometry": 34,
+   "write": 10,
+   "stats": 0
+  }
+ },
+ {
+  "id": "pebbles_A",
+  "file": "public/models/rocks/pebbles_A.glb",
+  "bytes": 275100,
+  "triangles": [
+   700,
+   350,
+   140
+  ],
+  "vertices": 648,
+  "bbox": [
+   0.1589,
+   0.0633,
+   0.1164
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 79331
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 31658
+   },
+   {
+    "slot": "normal",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "uastc",
+    "bytes": 135584
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "LOD1: error limit relaxed to 5 % (measured 2.95 %)",
+   "LOD2: error limit relaxed to 10 % (measured 7.61 %)",
+   "metal map is dark (mean 0.000 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/pebbles_A/model.glb",
+   "bytes": 9106724,
+   "triangles": 1514
+  },
+  "seconds": 6.8,
+  "timings_ms": {
+   "read": 37,
+   "clean": 25,
+   "place": 1,
+   "simplify": 13,
+   "material": 457,
+   "build": 5,
+   "textures": 6273,
+   "geometry": 18,
+   "write": 7,
+   "stats": 0
+  }
+ },
+ {
+  "id": "rock_boulder_A",
+  "file": "public/models/rocks/rock_boulder_A.glb",
+  "bytes": 693000,
+  "triangles": [
+   3985,
+   1982,
+   796
+  ],
+  "vertices": 6134,
+  "bbox": [
+   1.9391,
+   1.5986,
+   1.9286
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 246692
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 143455
+   },
+   {
+    "slot": "normal",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "uastc",
+    "bytes": 127092
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "LOD0: error limit relaxed to 100 % (measured 1.09 %)",
+   "LOD0: simplifier flags Permissive",
+   "LOD1: error limit relaxed to 100 % (measured 2.21 %)",
+   "LOD1: simplifier flags Permissive",
+   "LOD2: error limit relaxed to 100 % (measured 5.26 %)",
+   "LOD2: simplifier flags Permissive",
+   "metal map is dark (mean 0.000 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/rock_boulder_A/model.glb",
+   "bytes": 11195028,
+   "triangles": 12209
+  },
+  "seconds": 11.6,
+  "timings_ms": {
+   "read": 966,
+   "clean": 158,
+   "place": 5,
+   "simplify": 346,
+   "material": 437,
+   "build": 8,
+   "textures": 9564,
+   "geometry": 53,
+   "write": 13,
+   "stats": 0
+  }
+ },
+ {
+  "id": "rock_boulder_B",
+  "file": "public/models/rocks/rock_boulder_B.glb",
+  "bytes": 463340,
+  "triangles": [
+   4000,
+   2000,
+   800
+  ],
+  "vertices": 2788,
+  "bbox": [
+   1.3914,
+   1.1,
+   1.2772
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 165854
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 94048
+   },
+   {
+    "slot": "normal",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "uastc",
+    "bytes": 108205
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "LOD2: error limit relaxed to 5 % (measured 4.93 %)",
+   "metal map is dark (mean 0.000 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/rock_boulder_B/model.glb",
+   "bytes": 5987660,
+   "triangles": 8408
+  },
+  "seconds": 12.2,
+  "timings_ms": {
+   "read": 42,
+   "clean": 113,
+   "place": 3,
+   "simplify": 67,
+   "material": 461,
+   "build": 10,
+   "textures": 11403,
+   "geometry": 62,
+   "write": 13,
+   "stats": 0
+  }
+ },
+ {
+  "id": "rock_boulder_C",
+  "file": "public/models/rocks/rock_boulder_C.glb",
+  "bytes": 469536,
+  "triangles": [
+   4000,
+   2000,
+   800
+  ],
+  "vertices": 2848,
+  "bbox": [
+   1.1582,
+   2.3999,
+   1.3169
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 159512
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 81211
+   },
+   {
+    "slot": "normal",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "uastc",
+    "bytes": 132889
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "LOD2: error limit relaxed to 5 % (measured 3.31 %)",
+   "metal map is dark (mean 0.000 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/rock_boulder_C/model.glb",
+   "bytes": 6737756,
+   "triangles": 8418
+  },
+  "seconds": 13.7,
+  "timings_ms": {
+   "read": 45,
+   "clean": 112,
+   "place": 3,
+   "simplify": 51,
+   "material": 476,
+   "build": 11,
+   "textures": 12951,
+   "geometry": 48,
+   "write": 13,
+   "stats": 0
+  }
+ },
+ {
+  "id": "rock_medium_A",
+  "file": "public/models/rocks/rock_medium_A.glb",
+  "bytes": 230152,
+  "triangles": [
+   1500,
+   750,
+   300
+  ],
+  "vertices": 1234,
+  "bbox": [
+   0.5786,
+   0.7,
+   0.6122
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 38559
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 21046
+   },
+   {
+    "slot": "normal",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "uastc",
+    "bytes": 122942
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "LOD1: error limit relaxed to 5 % (measured 4.59 %)",
+   "LOD2: error limit relaxed to 25 % (measured 12.44 %)",
+   "metal map is dark (mean 0.000 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/rock_medium_A/model.glb",
+   "bytes": 5620128,
+   "triangles": 3154
+  },
+  "seconds": 10.2,
+  "timings_ms": {
+   "read": 28,
+   "clean": 41,
+   "place": 1,
+   "simplify": 37,
+   "material": 444,
+   "build": 7,
+   "textures": 9562,
+   "geometry": 31,
+   "write": 7,
+   "stats": 0
+  }
+ },
+ {
+  "id": "rock_medium_B",
+  "file": "public/models/rocks/rock_medium_B.glb",
+  "bytes": 271500,
+  "triangles": [
+   1500,
+   750,
+   300
+  ],
+  "vertices": 1216,
+  "bbox": [
+   0.6377,
+   0.55,
+   0.76
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 59621
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 30527
+   },
+   {
+    "slot": "normal",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "uastc",
+    "bytes": 135455
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "LOD1: error limit relaxed to 5 % (measured 3.46 %)",
+   "LOD2: error limit relaxed to 10 % (measured 9.01 %)",
+   "metal map is dark (mean 0.000 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/rock_medium_B/model.glb",
+   "bytes": 7987252,
+   "triangles": 3158
+  },
+  "seconds": 7.9,
+  "timings_ms": {
+   "read": 28,
+   "clean": 37,
+   "place": 1,
+   "simplify": 23,
+   "material": 423,
+   "build": 6,
+   "textures": 7345,
+   "geometry": 35,
+   "write": 9,
+   "stats": 0
+  }
+ },
+ {
+  "id": "stone_pond_A",
+  "file": "public/models/rocks/stone_pond_A.glb",
+  "bytes": 144772,
+  "triangles": [
+   800,
+   400,
+   160
+  ],
+  "vertices": 543,
+  "bbox": [
+   0.2109,
+   0.1376,
+   0.2188
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 22215
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 6464
+   },
+   {
+    "slot": "normal",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "uastc",
+    "bytes": 92084
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "LOD1: error limit relaxed to 5 % (measured 3.18 %)",
+   "LOD2: error limit relaxed to 10 % (measured 7.65 %)",
+   "metal map is dark (mean 0.000 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/stone_pond_A/model.glb",
+   "bytes": 4690080,
+   "triangles": 1680
+  },
+  "seconds": 7.2,
+  "timings_ms": {
+   "read": 17,
+   "clean": 23,
+   "place": 1,
+   "simplify": 14,
+   "material": 383,
+   "build": 4,
+   "textures": 6685,
+   "geometry": 21,
+   "write": 8,
+   "stats": 0
+  }
+ },
+ {
+  "id": "stump_A",
+  "file": "public/models/props/stump_A.glb",
+  "bytes": 311220,
+  "triangles": [
+   1500,
+   749,
+   299
+  ],
+  "vertices": 1397,
+  "bbox": [
+   0.8959,
+   0.55,
+   0.933
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 89187
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "etc1s",
+    "bytes": 33252
+   },
+   {
+    "slot": "normal",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "uastc",
+    "bytes": 135805
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "LOD1: error limit relaxed to 5 % (measured 4.55 %)",
+   "LOD2: error limit relaxed to 25 % (measured 17.55 %)",
+   "metal map is dark (mean 0.000 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/stump_A/model.glb",
+   "bytes": 10057132,
+   "triangles": 3129
+  },
+  "seconds": 7.4,
+  "timings_ms": {
+   "read": 31,
+   "clean": 49,
+   "place": 2,
+   "simplify": 41,
+   "material": 466,
+   "build": 8,
+   "textures": 6751,
+   "geometry": 29,
+   "write": 7,
+   "stats": 0
+  }
+ },
+ {
+  "id": "tree_conifer_warm_A",
+  "file": "public/models/trees/tree_conifer_warm_A.glb",
+  "bytes": 751284,
+  "triangles": [
+   7941,
+   3906,
+   1580
+  ],
+  "vertices": 16546,
+  "bbox": [
+   4.6387,
+   6.9785,
+   4.3882
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 144740
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 98182
+   },
+   {
+    "slot": "normal",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "uastc",
+    "bytes": 72843
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "LOD0: error limit relaxed to 100 % (measured 2.34 %)",
+   "LOD0: simplifier flags Permissive",
+   "LOD1: error limit relaxed to 100 % (measured 4.04 %)",
+   "LOD1: simplifier flags Permissive",
+   "LOD2: error limit relaxed to 100 % (measured 7.49 %)",
+   "LOD2: simplifier flags Permissive",
+   "metal map is dark (mean 0.000 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/tree_conifer_warm_A/model.glb",
+   "bytes": 7309212,
+   "triangles": 22974
+  },
+  "seconds": 12.6,
+  "timings_ms": {
+   "read": 65,
+   "clean": 279,
+   "place": 8,
+   "simplify": 578,
+   "material": 433,
+   "build": 13,
+   "textures": 11075,
+   "geometry": 90,
+   "write": 27,
+   "stats": 0
+  }
+ },
+ {
+  "id": "tree_conifer_warm_B",
+  "file": "public/models/trees/tree_conifer_warm_B.glb",
+  "bytes": 736036,
+  "triangles": [
+   5999,
+   3000,
+   1200
+  ],
+  "vertices": 7084,
+  "bbox": [
+   1.7695,
+   4.6001,
+   1.791
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 223278
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 148919
+   },
+   {
+    "slot": "normal",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "uastc",
+    "bytes": 124145
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "362 broken normals (NaN / zero) rebuilt as smooth normals",
+   "LOD1: error limit relaxed to 5 % (measured 3.12 %)",
+   "LOD2: error limit relaxed to 10 % (measured 7.96 %)",
+   "metal map is dark (mean 0.002 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/tree_conifer_warm_B/model.glb",
+   "bytes": 8367180,
+   "triangles": 11169
+  },
+  "seconds": 14.3,
+  "timings_ms": {
+   "read": 52,
+   "clean": 127,
+   "place": 4,
+   "simplify": 93,
+   "material": 472,
+   "build": 9,
+   "textures": 13441,
+   "geometry": 72,
+   "write": 20,
+   "stats": 0
+  }
+ },
+ {
+  "id": "tree_conifer_warm_C",
+  "file": "public/models/trees/tree_conifer_warm_C.glb",
+  "bytes": 643564,
+  "triangles": [
+   6000,
+   2999,
+   1199
+  ],
+  "vertices": 5340,
+  "bbox": [
+   2.9111,
+   8.5996,
+   2.8887
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 234810
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 110253
+   },
+   {
+    "slot": "normal",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "uastc",
+    "bytes": 123665
+   }
+  ],
+  "removed": {
+   "floaters": 10,
+   "ground_plane": 0
+  },
+  "notes": [
+   "106 broken normals (NaN / zero) rebuilt as smooth normals",
+   "10 floater(s) removed (889 triangles)",
+   "metal map is dark (mean 0.004 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/tree_conifer_warm_C/model.glb",
+   "bytes": 9367624,
+   "triangles": 9853
+  },
+  "seconds": 11.4,
+  "timings_ms": {
+   "read": 45,
+   "clean": 114,
+   "place": 3,
+   "simplify": 47,
+   "material": 425,
+   "build": 9,
+   "textures": 10686,
+   "geometry": 61,
+   "write": 12,
+   "stats": 0
+  }
+ },
+ {
+  "id": "tree_pine_dark_A",
+  "file": "public/models/trees/tree_pine_dark_A.glb",
+  "bytes": 987984,
+  "triangles": [
+   8999,
+   4453,
+   1784
+  ],
+  "vertices": 18181,
+  "bbox": [
+   2.6777,
+   8.8594,
+   2.5391
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 249651
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 145915
+   },
+   {
+    "slot": "normal",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "uastc",
+    "bytes": 114083
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "LOD0: error limit relaxed to 100 % (measured 1.35 %)",
+   "LOD0: simplifier flags Permissive",
+   "LOD1: error limit relaxed to 100 % (measured 2.34 %)",
+   "LOD1: simplifier flags Permissive",
+   "LOD2: error limit relaxed to 100 % (measured 4.47 %)",
+   "LOD2: simplifier flags Permissive",
+   "metal map is dark (mean 0.001 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/tree_pine_dark_A/model.glb",
+   "bytes": 12020440,
+   "triangles": 27825
+  },
+  "seconds": 11.5,
+  "timings_ms": {
+   "read": 87,
+   "clean": 422,
+   "place": 12,
+   "simplify": 970,
+   "material": 577,
+   "build": 17,
+   "textures": 9296,
+   "geometry": 90,
+   "write": 31,
+   "stats": 0
+  }
+ },
+ {
+  "id": "tree_pine_dark_B",
+  "file": "public/models/trees/tree_pine_dark_B.glb",
+  "bytes": 868444,
+  "triangles": [
+   9997,
+   4998,
+   1999
+  ],
+  "vertices": 11173,
+  "bbox": [
+   4.2339,
+   8,
+   3.5322
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 226184
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 157497
+   },
+   {
+    "slot": "normal",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "uastc",
+    "bytes": 122128
+   }
+  ],
+  "removed": {
+   "floaters": 0,
+   "ground_plane": 0
+  },
+  "notes": [
+   "LOD1: error limit relaxed to 5 % (measured 2.70 %)",
+   "LOD2: error limit relaxed to 10 % (measured 6.30 %)",
+   "metal map is dark (mean 0.001 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/tree_pine_dark_B/model.glb",
+   "bytes": 9450180,
+   "triangles": 19927
+  },
+  "seconds": 13.5,
+  "timings_ms": {
+   "read": 65,
+   "clean": 221,
+   "place": 6,
+   "simplify": 211,
+   "material": 505,
+   "build": 17,
+   "textures": 12311,
+   "geometry": 83,
+   "write": 34,
+   "stats": 0
+  }
+ },
+ {
+  "id": "tree_pine_dark_C",
+  "file": "public/models/trees/tree_pine_dark_C.glb",
+  "bytes": 756944,
+  "triangles": [
+   3999,
+   1999,
+   799
+  ],
+  "vertices": 6129,
+  "bbox": [
+   1.0925,
+   2.5974,
+   1.043
+  ],
+  "textures": [
+   {
+    "slot": "baseColor",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 267286
+   },
+   {
+    "slot": "metallicRoughness",
+    "size": [
+     1024,
+     1024
+    ],
+    "codec": "etc1s",
+    "bytes": 165838
+   },
+   {
+    "slot": "normal",
+    "size": [
+     512,
+     512
+    ],
+    "codec": "uastc",
+    "bytes": 121360
+   }
+  ],
+  "removed": {
+   "floaters": 46,
+   "ground_plane": 0
+  },
+  "notes": [
+   "110 broken normals (NaN / zero) rebuilt as smooth normals",
+   "46 floater(s) removed (773 triangles)",
+   "LOD0: error limit relaxed to 5 % (measured 2.53 %)",
+   "LOD1: error limit relaxed to 5 % (measured 3.98 %)",
+   "LOD2: error limit relaxed to 10 % (measured 6.28 %)",
+   "metal map is dark (mean 0.001 < 0.08): metalness 1 → 0"
+  ],
+  "input": {
+   "file": "assets-src/raw/tree_pine_dark_C/model.glb",
+   "bytes": 10616528,
+   "triangles": 15432
+  },
+  "seconds": 11.1,
+  "timings_ms": {
+   "read": 568,
+   "clean": 147,
+   "place": 4,
+   "simplify": 152,
+   "material": 453,
+   "build": 10,
+   "textures": 9718,
+   "geometry": 45,
+   "write": 13,
+   "stats": 0
+  }
+ }
+]

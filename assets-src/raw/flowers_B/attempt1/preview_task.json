@@ -1,0 +1,44 @@
+{
+ "id": "01a2361a-57bb-7226-8535-8cfb8a7d9ecd",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 1427337595,
+ "prompt": "Single isolated small clump of star flowers, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A low cushion of tiny round leaves dotted with five-petal star-shaped flowers.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796204027628,
+ "progress": 100,
+ "started_at": 1796204027639,
+ "finished_at": 1796204043705,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361a-57bb-7226-8535-8cfb8a7d9ecd/output/model.glb?Expires=4949769600&Signature=C4XpLFztYZybULRYY93dG93SR2WHWtPhmFsZQy2fEfcTIBzLmgwYSqkOkPgTm2TUTl5Doum9UKFFIgV~PAufm~BvURajKd4NjZ-~WsybY3GWX63d-DVZ96NVr~ajXtp0~OTjzCHAVhHsHrY2tOItWq748vxM1ea52cV4E7a4F4gj29KS~uAX~sPVCoDVDWv0azzK9a1j5E30F02LdtW4ic3~su4aXTf4URNJwaAbSkaW99Af-dkwj0C3rWqN6eAnZSF7o-WCLtsmhd8Idh7RHABD614icRXtNkmlpC~UbsKmvPHLPlu8j5jF7jrkJjRhkb7wIs6CTGWyCiS0d26A3A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361a-57bb-7226-8535-8cfb8a7d9ecd/output/preview.png?Expires=4949769600&Signature=Atc~prtvE3jzjP1rz1y~1pP3hZOxgZedxXPwMDLAqwHhUAzqBdQK46E0WwCgKI3U-yfLJUcY~TbZZTDYlBQzoFeCAKiQaM6IzRXcILAjzn6j7xFOehhQvr4zJKDUG2e-zCs2uXJjHjwLi0t0qypoF8CL4vuk-Psmn~0c1XXWprEMTRBD~DX0a5xKyV7-7FfiEIP2CxNe4Nja30l~vfO5HUu2llsQoHxrdvt18xiM-kGRdUxnj7pel1IANrS2qkzBTIoruazSh50RBaTRLRIGxpFgiwRAMuxT75ek5H4eOpCJIwpXB1XIab6eqj1XBVuXk3OUd8ekF5pvcSTt-HXbFg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated small clump of star flowers, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A low cushion of tiny round leaves dotted with five-petal star-shaped flowers.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 1600
+ },
+ "output": {
+  "seed": 1427337595,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361a-57bb-7226-8535-8cfb8a7d9ecd/output/model.glb?Expires=4949769600&Signature=C4XpLFztYZybULRYY93dG93SR2WHWtPhmFsZQy2fEfcTIBzLmgwYSqkOkPgTm2TUTl5Doum9UKFFIgV~PAufm~BvURajKd4NjZ-~WsybY3GWX63d-DVZ96NVr~ajXtp0~OTjzCHAVhHsHrY2tOItWq748vxM1ea52cV4E7a4F4gj29KS~uAX~sPVCoDVDWv0azzK9a1j5E30F02LdtW4ic3~su4aXTf4URNJwaAbSkaW99Af-dkwj0C3rWqN6eAnZSF7o-WCLtsmhd8Idh7RHABD614icRXtNkmlpC~UbsKmvPHLPlu8j5jF7jrkJjRhkb7wIs6CTGWyCiS0d26A3A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a2361a-57bb-7226-8535-8cfb8a7d9ecd/output/preview.png?Expires=4949769600&Signature=Atc~prtvE3jzjP1rz1y~1pP3hZOxgZedxXPwMDLAqwHhUAzqBdQK46E0WwCgKI3U-yfLJUcY~TbZZTDYlBQzoFeCAKiQaM6IzRXcILAjzn6j7xFOehhQvr4zJKDUG2e-zCs2uXJjHjwLi0t0qypoF8CL4vuk-Psmn~0c1XXWprEMTRBD~DX0a5xKyV7-7FfiEIP2CxNe4Nja30l~vfO5HUu2llsQoHxrdvt18xiM-kGRdUxnj7pel1IANrS2qkzBTIoruazSh50RBaTRLRIGxpFgiwRAMuxT75ek5H4eOpCJIwpXB1XIab6eqj1XBVuXk3OUd8ekF5pvcSTt-HXbFg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}
