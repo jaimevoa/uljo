@@ -1024,8 +1024,8 @@ async function start() {
   const sparks = points(34, softMats[0]); sparks.renderOrder = 6;
   const sparkSeed = Array.from({ length: 34 }, () => ({ o: rnd(), a: rnd() * 6.2832, r: rr(.03, .16), s: rr(.5, 1.1), w: rr(.6, 1.6) }));
   const smoke = points(22, softMats[1]); smoke.renderOrder = 3;
-  const flies = points(84, softMats[0]); flies.renderOrder = 6;
-  const flySeed = Array.from({ length: 84 }, (_, i) => { const dir = i < 56 ? at(rr(-9, 9), rr(-9, 9)) : anyDir(); return { dir, g: land.hull(dir), h: rr(.35, 2.2), a: rnd() * 6.2832, s: rr(.2, .6), ax: V(rr(-1, 1), rr(-1, 1), rr(-1, 1)).normalize() }; });     // more of them over the lawn and its water
+  const flies = points(50, softMats[0]); flies.renderOrder = 6;      // pass 106: fewer (84), and blue
+  const flySeed = Array.from({ length: 50 }, (_, i) => { const dir = i < 34 ? at(rr(-9, 9), rr(-9, 9)) : anyDir(); return { dir, g: land.hull(dir), h: rr(.35, 2.2), a: rnd() * 6.2832, s: rr(.2, .6), ax: V(rr(-1, 1), rr(-1, 1), rr(-1, 1)).normalize() }; });     // more of them over the lawn and its water
 
   /* ---------- Jaime: the Meshy character, moved by the animations made there ---------- */
   const me = new THREE.Group(); scene.add(me);
@@ -2593,7 +2593,7 @@ async function start() {
     flySeed.forEach((d, i) => {
       d.a += dt * d.s * amp;
       v1.copy(d.dir).applyAxisAngle(d.ax, Math.sin(d.a) * .25).multiplyScalar(d.g + d.h + .25 * Math.sin(d.a * 1.7));
-      const k = (.35 + .65 * (.5 + .5 * Math.sin(d.a * 3.1))) * 8.5; setPt(flies, i, v1, .075, .7 * k, .9 * k, .55 * k, 1);      // pass 101: easier to see, a warmer green-white
+      const k = (.35 + .65 * (.5 + .5 * Math.sin(d.a * 3.1))) * 8.5; setPt(flies, i, v1, .075, .3 * k, .62 * k, 1 * k, 1);      // pass 101: easier to see, a warmer green-white
     });
     [sparks, smoke, flies].forEach((p) => { p.geometry.attributes.position.needsUpdate = true; p.geometry.attributes.aColor.needsUpdate = true; p.geometry.attributes.aSize.needsUpdate = true; });
 

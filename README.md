@@ -2680,3 +2680,9 @@ the other videos for the television; the vinyl sleeves' pictures; the cut-off bu
   in code, by his wish).
 - Not done: modelled phones and tablets from Meshy (no way into Meshy from this session). The Ronroco video was never
   removed: it is a YouTube film on My Universe's television, which the Claude preview cannot play.
+
+## Hundred-and-sixth pass (2026-12-02) — Contact me on the right, blue fireflies, fewer
+
+- **Contact me** stands at the top right of every page (it was top left); the bar keeps room for it on that side, and on a
+  phone the menu button sits just left of it.
+- **Fireflies** are blue and fewer: 50 in the game (were 84), 20 over the lab's title (were 34).

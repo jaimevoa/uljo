@@ -3061,3 +3061,7 @@ html.only-journal body{overflow:hidden}
 html.only-journal main,html.only-journal .topbar,html.only-journal .contact-fab,html.only-journal .navi,html.only-journal .skip{visibility:hidden!important}
 html.only-journal body::before,html.only-journal body::after{display:none!important}
 html.only-journal .jbook{visibility:visible!important}
+/* PASS 106 — Contact me stands at the top right (it was top left) */
+.contact-fab{left:auto;right:clamp(.75rem,1.6vw,1.4rem)}
+.topbar{padding-left:clamp(1rem,2.5vw,2rem);padding-right:calc(clamp(.75rem,1.6vw,1.4rem) + 8.4rem)}
+@media (max-width:48em){.topbar{padding-left:clamp(1rem,2.5vw,2rem);padding-right:calc(.75rem + 7rem)}}

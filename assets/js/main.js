@@ -3183,7 +3183,7 @@
     var sec = document.querySelector('[data-lab]'), pin = sec && sec.querySelector('.lab__pin');
     if (!pin || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var cv = document.createElement('canvas'); cv.className = 'lab__flies'; cv.setAttribute('aria-hidden', 'true'); pin.appendChild(cv);
-    var x = cv.getContext('2d'), W = 0, H = 0, dpr = 1, raf = 0, t0 = performance.now(), N = 34, F = [];
+    var x = cv.getContext('2d'), W = 0, H = 0, dpr = 1, raf = 0, t0 = performance.now(), N = 20, F = [];      /* pass 106: fewer (34), and blue */
     for (var i = 0; i < N; i++) F.push({ x: Math.random(), y: .12 + Math.random() * .8, a: Math.random() * 6.28, s: .25 + Math.random() * .5, r: 1.6 + Math.random() * 2.2, p: Math.random() * 6.28, w: .6 + Math.random() * 1.3 });
     function size() { dpr = Math.min(window.devicePixelRatio || 1, 2); W = pin.clientWidth; H = pin.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     function draw(now) {
@@ -3197,7 +3197,7 @@
           var f = F[i], px = (f.x + Math.sin(t * .11 * f.w + f.a) * .06 + t * .004 * (i % 2 ? 1 : -1)) % 1; if (px < 0) px += 1;
           var py = f.y + Math.sin(t * .17 * f.w + f.p) * .05, gl = .35 + .65 * Math.pow(.5 + .5 * Math.sin(t * f.s * 2.2 + f.p), 2);
           var X = px * W, Y = py * H, R = f.r * 5;
-          var g = x.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, 'rgba(255,246,190,' + (.95 * gl).toFixed(3) + ')'); g.addColorStop(.22, 'rgba(214,240,140,' + (.5 * gl).toFixed(3) + ')'); g.addColorStop(1, 'rgba(160,220,120,0)');
+          var g = x.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, 'rgba(214,238,255,' + (.95 * gl).toFixed(3) + ')'); g.addColorStop(.22, 'rgba(110,180,255,' + (.5 * gl).toFixed(3) + ')'); g.addColorStop(1, 'rgba(60,130,255,0)');
           x.fillStyle = g; x.beginPath(); x.arc(X, Y, R, 0, 6.283); x.fill();
         }
       }
