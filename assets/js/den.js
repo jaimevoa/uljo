@@ -180,12 +180,15 @@ function pointerBox(words) {
         setTimeout(() => {
           dlg.hidden = true; document.documentElement.classList.remove('has-jbook'); fly.classList.add('is-held'); fly.style.transform = ''; void fly.offsetWidth; fly.classList.remove('is-held');
           if (canvas) canvas.style.visibility = ''; pending = false; busy = false; if (st) st.draw();
+          if (ONLY) { try { window.parent.postMessage({ uljo: 'journal-closed' }, '*'); } catch (e) {} }      // pass 105: shown alone, in his house: the house puts it away
           if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
         }, calm ? 0 : 700);
       }, calm ? 0 : 820);
     }, calm || !had ? 0 : 520);
   };
+  const ONLY = document.documentElement.classList.contains('only-journal');
   const ask = () => { if (busy || open || pending) return; if (!ready || calm) { show(); return; } pending = true; busy = true; st.draw(); };
+  if (ONLY) setTimeout(() => { if (!open && !busy) show(); }, 350);      // pass 105: alone in a frame: it opens by itself
   openers.forEach((b) => b.addEventListener('click', ask));
   if (!st) { if (hit) hit.classList.add('is-plain'); return; }
   st.camera.position.set(0, 0, 7.6); st.scene.add(g); g.add(tilt);

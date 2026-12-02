@@ -24,7 +24,8 @@ import * as THREE from 'three';                           // mapped to assets/ve
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { DRACOLoader } from '../vendor/DRACOLoader.js';
 import { makeQuests } from './quests.js?v=19';
-import { MeshoptSimplifier } from '../vendor/meshopt_simplifier.js';      // pass 104: a light copy of the fir, for the wall of trees
+import { MeshoptSimplifier } from '../vendor/meshopt_simplifier.js';      // pass 104: a light copy of the fir
+import { swapTrees, liteFir, YARD } from './planet-trees.js?v=1';
 
 const hero = document.querySelector('[data-hero]');
 const canvas = document.querySelector('[data-world]');
@@ -166,9 +167,8 @@ async function start() {
      build_planet.py asked it, ray by ray: a grid of 512 × 256 directions (its two poles on ±X, away from the lawn),
      and for each one the height of the ground, of the hull (roofs, crowns), the distance to the nearest thing in
      the way, and the kind of ground. */
-  /* pass 104: the walk is the camp and no further: a ring WALL metres from CAMP (along the ground) counts as a thing in
-     the way, and a wall of firs stands on it. What lies beyond (the portal, the car's station, the ring race, the tower,
-     the lantern path) is out of reach and no longer drawn. */
+  /* pass 104 walled the walk in at a ring round the camp; pass 105 took the wall away again: the whole planet is a forest
+     to walk in (CAMP is still the middle of the clearing) */
   const CAMP = at(.7, -.2), WALL = 7.3;
   const campDist = (d) => Math.acos(clamp(d.dot(CAMP), -1, 1)) * R;
   const land = (() => {
@@ -186,7 +186,7 @@ async function start() {
     return { W, H, SD, smin, sstep, cell,
       ground: (d) => { uv(d); return tmin + tap(T) * tstep; },                          // where his feet are
       hull: (d) => { uv(d); return tmin + tap(T) * tstep + tap(HU) * hstep; },           // the top of whatever stands there
-      free: (d) => { uv(d); return Math.min(smin + tap(SD) * sstep, WALL - campDist(d)); },                            // metres to the nearest thing in the way (negative inside it)
+      free: (d) => { uv(d); return smin + tap(SD) * sstep; },                            // metres to the nearest thing in the way (negative inside it)
       kind: (d) => KD[cell(d)],                                                          // 1 a lawn · 2 water
       dirOf: (c, out) => { const j = Math.floor(c / W), i = c - j * W, th = (j + .5) / H * Math.PI, ph = (i + .5) / W * 2 * Math.PI - Math.PI; return out.set(Math.cos(th), Math.sin(th) * Math.cos(ph), Math.sin(th) * Math.sin(ph)); } };
   })();
@@ -247,7 +247,13 @@ async function start() {
         float g = degrees(atan(length(vec2(dot(d, sr), dot(d, su) * 1.3)), dot(d, sun)));     // how far from the sunset; the glow lies wide
         /* pass 104: one plain dark blue, a shade lighter toward the ground's edge: no sunset, no green band, no coloured
            clouds (they read as made by a machine). The stars are all there is in it. */
-        vec3 col = mix(vec3(.0042, .0075, .024), vec3(.0026, .0042, .015), smoothstep(-.2, .7, d.y));
+        vec3 col = mix(vec3(.0052, .0095, .03), vec3(.003, .005, .018), smoothstep(-.2, .7, d.y));
+        /* pass 105: a little of the sunset back: a low, soft ember where the sun went, a faint violet round it; the rest
+           stays the dark of space */
+        float low = smoothstep(.2, -.05, d.y - sun.y);
+        col = mix(col, vec3(.04, .018, .048), (1. - smoothstep(6., 30., g)) * .3);
+        col = mix(col, vec3(.17, .055, .05), (1. - smoothstep(3., 15., g)) * .3 * (.4 + .6 * low));
+        col = mix(col, vec3(.46, .19, .08), (1. - smoothstep(1., 7.5, g)) * low * .42);
         gl_FragColor = vec4(col, 1.);
       }`
   });
@@ -293,6 +299,9 @@ async function start() {
       const big = rnd() < .12, k = big ? rr(3.2, 6) : rr(.8, 2.4);
       c.push(col.r * k, col.g * k, col.b * k); s.push(big ? rr(9, 14) : rr(2.2, 4.6)); ph.push(rnd());
     }
+    { let sd = 99; const r2 = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };      // pass 105: a thousand more, small and white-blue (its own dice: nothing else moves)
+      for (let i = 0; i < 1100; i++) { const u = r2() * 2 - 1, t = r2() * 6.2832, q = Math.sqrt(1 - u * u), k = .9 + r2() * 1.8;
+        p.push(q * Math.cos(t) * 280, u * 280, q * Math.sin(t) * 280); col.set([0xffffff, 0xdcefff, 0xbfe0ff, 0xfff1d6][Math.floor(r2() * 4)]); c.push(col.r * k, col.g * k, col.b * k); s.push(1.8 + r2() * 2.4); ph.push(r2()); } }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
@@ -361,7 +370,7 @@ async function start() {
   PLACES.push({ id: 'portal', label: 'Portal', name: 'The portal', verb: 'Jump in', dir: PORTAL.clone().normalize(), spot: at(10.75, 3.75), near: 3.5, pick: 2.5, tag: [-1, 0], href: 'play.html', tint: 0xc08cff });
   { const hc = at(2.4, -3.3); hc.multiplyScalar(ground(hc) + 1.7); landU.uHouse.value.set(hc.x, hc.y, hc.z, 3.7); }
   const planetParts = []; let cutMat = null;
-  const wallFront = [];                                    // the firs of the wall that stand between the title picture's eye and the camp: only there on the walk
+  let firKit = null;                                       // the fir lifted out of the planet (and its light copy), for the forest
   {
     let src = null; planetFile.scene.traverse((m) => { if (m.isMesh) src = m; });
     src.updateWorldMatrix(true, false);
@@ -396,101 +405,17 @@ async function start() {
        it), blue (a roof, a rock) or the house; what is then left hanging in the air goes too. One fir that stands alone
        is lifted out of the same model the same way, and copies of it are planted.
        pass 104: over the whole planet (it was seven places round the camp), and the fir also in a light version. */
-    const firs = (() => {
-      const pos = g0.attributes.position, uv = g0.attributes.uv, nor = g0.attributes.normal, idx = g0.index.array, N = pos.count, NT = idx.length / 3;
-      try {
-        const img = mt.map && mt.map.image; if (!img || !uv) return null;
-        const S = 1024, cv = document.createElement('canvas'); cv.width = cv.height = S;
-        const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, S, S);
-        const px = cx.getImageData(0, 0, S, S).data, flip = mt.map.flipY;
-        const FIRD = at(-2.15, 6.1), FIRC = Math.cos(1.7 / R);
-        const hgt = new Float32Array(N), kind = new Uint8Array(N), wid = new Int32Array(N);      // kind: 1 orange · 2 green · 4 blue · 8 the house · 16 by the fir to copy
-        const v = new THREE.Vector3(), d = new THREE.Vector3(), weld = new Map(); let nw = 0;
-        for (let i = 0; i < N; i++) {
-          const X = pos.getX(i), Y = pos.getY(i), Z = pos.getZ(i);
-          const key = (Math.round(X * 1500) + 32768) * 4294967296 + (Math.round(Y * 1500) + 32768) * 65536 + (Math.round(Z * 1500) + 32768);
-          let w = weld.get(key); if (w === undefined) { w = nw++; weld.set(key, w); } wid[i] = w;
-          v.set(X, Y, Z); const rl = v.length(); d.copy(v).divideScalar(rl); hgt[i] = rl - ground(d);
-          let u = uv.getX(i), t = uv.getY(i); u -= Math.floor(u); t -= Math.floor(t); if (flip) t = 1 - t;
-          const o = (Math.min(S - 1, t * S | 0) * S + Math.min(S - 1, u * S | 0)) * 4, cr = px[o], cg = px[o + 1], cb = px[o + 2];
-          const a = Math.acos(Math.min(1, d.y)), sn = Math.hypot(d.x, d.z) || 1e-9, mx = a * R * d.x / sn, mz = a * R * d.z / sn;
-          kind[i] = (cr > 150 && cg > 80 && cg < 215 && cb < 110 && cr > cg * 1.12 ? 1 : 0) | (cg > cr * 1.05 && cg > cb * 1.05 && cg < 140 ? 2 : 0) | (cb > cr * 1.08 ? 4 : 0)
-            | (d.y > 0 && mx > .95 && mx < 4.4 && mz > -5.4 && mz < -1.4 ? 8 : 0) | (d.dot(FIRD) > FIRC ? 16 : 0);
-        }
-        /* which triangles touch (points at the same spot are one point): only those with something off the ground */
-        const HI = .22, tris = [], cntP = new Uint32Array(nw + 1);
-        for (let t = 0; t < idx.length; t += 3) if (hgt[idx[t]] > HI || hgt[idx[t + 1]] > HI || hgt[idx[t + 2]] > HI) { tris.push(t); cntP[wid[idx[t]]]++; cntP[wid[idx[t + 1]]]++; cntP[wid[idx[t + 2]]]++; }
-        const offP = new Uint32Array(nw + 1); for (let i = 0, a = 0; i <= nw; i++) { offP[i] = a; a += cntP[i] || 0; }
-        const lst = new Uint32Array(tris.length * 3), fill = offP.slice();
-        tris.forEach((t, n) => { for (let j = 0; j < 3; j++) lst[fill[wid[idx[t + j]]]++] = n; });
-        const flood = (got, st, ok) => { while (st.length) { const n = st.pop(), t = tris[n]; for (let j = 0; j < 3; j++) { const w = wid[idx[t + j]]; for (let q = offP[w], e = offP[w] + cntP[w]; q < e; q++) { const m = lst[q]; if (!got[m] && ok(tris[m], m)) { got[m] = 1; st.push(m); } } } } return got; };
-        const grow = (seed, ok) => { const got = new Uint8Array(tris.length), st = []; tris.forEach((t, n) => { if (seed(t)) { got[n] = 1; st.push(n); } }); return flood(got, st, ok); };
-        const all = (t, f) => f(idx[t]) && f(idx[t + 1]) && f(idx[t + 2]), cnt = (t, f) => (f(idx[t]) ? 1 : 0) + (f(idx[t + 1]) ? 1 : 0) + (f(idx[t + 2]) ? 1 : 0);
-        const yel = grow((t) => cnt(t, (i) => (kind[i] & 1) && !(kind[i] & 24)) >= 2 && all(t, (i) => hgt[i] > .7 && !(kind[i] & 24)),
-          (t) => all(t, (i) => hgt[i] > HI && !(kind[i] & 30)));
-        const fir = grow((t) => cnt(t, (i) => kind[i] & 2) >= 2 && all(t, (i) => hgt[i] > 1 && (kind[i] & 16)),
-          (t) => all(t, (i) => hgt[i] > .15 && (kind[i] & 16)));
-        /* what no longer reaches the ground through what remains */
-        { const got = new Uint8Array(tris.length), st = [];
-          tris.forEach((t, n) => { if (!yel[n] && (hgt[idx[t]] <= HI || hgt[idx[t + 1]] <= HI || hgt[idx[t + 2]] <= HI)) { got[n] = 1; st.push(n); } });
-          flood(got, st, (t, m) => !yel[m]);
-          tris.forEach((t, n) => { if (!yel[n] && !got[n]) yel[n] = 1; }); }
-        /* the yellow trees leave the planet */
-        const gone = new Uint8Array(NT); let ny = 0; tris.forEach((t, n) => { if (yel[n]) { gone[t / 3] = 1; ny++; } });
-        const keep = new Uint32Array(idx.length - ny * 3); for (let t = 0, o = 0; t < idx.length; t += 3) if (!gone[t / 3]) { keep[o++] = idx[t]; keep[o++] = idx[t + 1]; keep[o++] = idx[t + 2]; }
-        g0.setIndex(new THREE.BufferAttribute(keep, 1));
-        /* the fir, as a thing of its own: its foot at the origin, standing along Y */
-        const fp = [], fn = [], fu = [], fi = [], map = new Map(), e1 = V(0, 0, 0), e2 = V(0, 0, 0), ax = V(0, 0, 0); let nf = 0, low = 0;
-        tris.forEach((t, n) => { if (fir[n]) for (let j = 0; j < 3; j++) { const i = idx[t + j]; if (hgt[i] < .7) { ax.add(v.fromBufferAttribute(pos, i)); low++; } } });
-        if (!low) return null;
-        ax.normalize(); e1.copy(ax).cross(Math.abs(ax.y) < .95 ? UP : V(1, 0, 0)).normalize(); e2.copy(ax).cross(e1);
-        const foot = ax.clone().multiplyScalar(ground(ax)); let top = 0;
-        tris.forEach((t, n) => { if (!fir[n]) return; for (let j = 0; j < 3; j++) { const i = idx[t + j]; let k = map.get(i);
-          if (k === undefined) { k = nf++; map.set(i, k); v.fromBufferAttribute(pos, i).sub(foot); fp.push(v.dot(e1), v.dot(ax), v.dot(e2)); top = Math.max(top, v.dot(ax));
-            if (nor) { d.fromBufferAttribute(nor, i); fn.push(d.dot(e1), d.dot(ax), d.dot(e2)); } fu.push(uv.getX(i), uv.getY(i)); }
-          fi.push(k); } });
-        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(fu, 2));
-        if (nor) g.setAttribute('normal', new THREE.Float32BufferAttribute(fn, 3)); else g.computeVertexNormals();
-        g.setIndex(fi); g.computeBoundingSphere(); g.computeBoundingBox();
-        return { geo: g, top, cut: ny, tris: fi.length / 3 };
-      } catch (e) { console.warn('trees', e); return null; }
-    })();
+    const firs = swapTrees(THREE, g0, mt, ground, R);      // pass 105: now in planet-trees.js, shared with My Universe
     if (firs && firs.tris > 200) {
       /* where the yellow trees stood round the camp (x, z on the lawn's map), how tall, which way round */
-      [[-.1, -4.3, 1, .4], [-1.05, -1.05, .5, 2.1], [-6.5, 1.25, .92, 1.3], [-4.35, 2.4, .76, 3.9], [-6.5, -2.4, .9, 5.2], [-2.75, -8.25, .9, .9],
-       [4.0, -8.4, 1, 2.6], [5.3, -7.4, .84, 4.4], [4.7, -9.4, .8, .2], [1.38, 7.2, .56, 3.3]].forEach(([x, z, k, yaw]) => {
+      YARD.forEach(([x, z, k, yaw]) => {
         const dir = at(x, z), m = new THREE.Mesh(firs.geo, mt);
         plant(m, dir, yaw, R - ground(dir) + .2 * k); m.scale.setScalar(k);
         m.castShadow = true; m.receiveShadow = true; scene.add(m);
       });
       /* pass 104: the wall of firs on the ring where the walk ends: two rows, close, of a light copy of the same fir */
-      let lite2 = firs.geo;
-      try {
-        await MeshoptSimplifier.ready;
-        const ia = new Uint32Array(firs.geo.index.array), pa = new Float32Array(firs.geo.attributes.position.array);
-        const out = MeshoptSimplifier.simplify(ia, pa, 3, Math.min(ia.length, 1400 * 3), .25);
-        if (out && out[0] && out[0].length >= 300) { lite2 = new THREE.BufferGeometry(); for (const n in firs.geo.attributes) lite2.setAttribute(n, firs.geo.attributes[n]); lite2.setIndex(new THREE.BufferAttribute(out[0], 1)); lite2.boundingSphere = firs.geo.boundingSphere; lite2.boundingBox = firs.geo.boundingBox; }
-      } catch (e) { console.warn('fir', e); }
-      let sd = 7; const rw = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };      // its own dice: nothing else on the planet moves for it
-      const t1 = V(0, 0, 0).crossVectors(CAMP, V(0, 0, 1)).normalize(), t2 = V(0, 0, 0).crossVectors(CAMP, t1).normalize(), o3 = new THREE.Object3D(), rows = { back: [], front: [] };
-      [[WALL + .75, 1.2, 1.25], [WALL + 1.75, 1.45, 1.5], [WALL + 2.9, 1.9, 1.7]].forEach(([rho, gap, big], row) => {
-        const n = Math.round(2 * Math.PI * R * Math.sin(rho / R) / gap);
-        for (let i = 0; i < n; i++) {
-          const ph = (i + row * .5 + (rw() - .5) * .5) / n * 2 * Math.PI, rr = (rho + (rw() - .5) * .5) / R;
-          const dir = CAMP.clone().multiplyScalar(Math.cos(rr)).addScaledVector(t1, Math.sin(rr) * Math.cos(ph)).addScaledVector(t2, Math.sin(rr) * Math.sin(ph)).normalize();
-          const k = big * (.8 + rw() * .45), yaw = rw() * 6.2832;
-          if (lakeAt(dir) > -.25) continue;                                      // not standing in a lake
-          plant(o3, dir, yaw, R - ground(dir) + .22 * k); o3.scale.set(k, k * (.9 + rw() * .3), k); o3.updateMatrix();
-          const a = Math.acos(Math.min(1, dir.y)), mz = a * R * dir.z / (Math.hypot(dir.x, dir.z) || 1e-9);
-          (mz > 4.6 ? rows.front : rows.back).push(o3.matrix.clone());
-        }
-      });
-      Object.keys(rows).forEach((name) => {
-        const im = new THREE.InstancedMesh(lite2, mt, rows[name].length); rows[name].forEach((m, i) => im.setMatrixAt(i, m));
-        im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false; scene.add(im);
-        if (name === 'front') wallFront.push(im);
-      });
-      window.__wall = { back: rows.back.length, front: rows.front.length, lite: lite2.index.count / 3 };
+      const lite2 = await liteFir(THREE, firs.geo, MeshoptSimplifier);
+      firKit = { lite: lite2, full: firs.geo, mat: mt };
     }
     window.__trees = firs && { cut: firs.cut, fir: firs.tris, top: +firs.top.toFixed(2) };
     const K = 28, cs = [], idx = g0.index.array, pos = g0.attributes.position, bins = Array.from({ length: K }, () => []), tv = new THREE.Vector3();
@@ -578,7 +503,7 @@ async function start() {
     let top = 0; [[0, 0], [-.4, -.4], [.4, -.4], [-.4, .4], [.4, .4]].forEach((d) => { top += land.hull(at(cx + d[0], cz + d[1])); }); top = top / 5 + q.lift;
     const Lx = q.x1 - q.x0, Lz = q.z1 - q.z0, Wx = Lx + q.grow, Wz = Lz + q.grow, T = .07;
     planetParts.forEach((m) => { if (m.geometry.boundingSphere.center.distanceTo(mid.clone().multiplyScalar(top)) < m.geometry.boundingSphere.radius + 1.5) m.material = cutMat; });
-    landU.uCutB.value.makeBasis(ex.clone().multiplyScalar(Lx / 2 - .02), ey.clone().multiplyScalar(.32), ez.clone().multiplyScalar(Lz / 2 - .02)).setPosition(mid.clone().multiplyScalar(top - .2)).invert();      // the painted planks are not drawn
+    landU.uCutB.value.makeBasis(ex.clone().multiplyScalar(Lx / 2 + .3), ey.clone().multiplyScalar(.32), ez.clone().multiplyScalar(Lz / 2 + .3)).setPosition(mid.clone().multiplyScalar(top - .2)).invert();      // the painted planks are not drawn
     if (hatchFrame) scene.remove(hatchFrame);
     const frame = hatchFrame = framed(ex, ey, ez, mid.clone().multiplyScalar(top - T / 2).addScaledVector(ex, -Wx / 2)), pivot = new THREE.Group(); frame.add(pivot);
     hatchWood = hatchWood || new THREE.MeshStandardMaterial({ map: planks(4, '#6e4426', 'rgba(25,12,4,.8)'), roughness: .85 }); const wood = hatchWood, edge = new THREE.MeshStandardMaterial({ color: 0x3f2410, roughness: .9 });
@@ -600,6 +525,18 @@ async function start() {
     HATCH.lamp = new THREE.PointLight(0xffb86a, 0, 3.2, 1.5); HATCH.lamp.position.set(Wx / 2, -1.3, 0); frame.add(HATCH.lamp);
     HATCH.set = (k) => { pivot.rotation.z = 1.95 * k; HATCH.lamp.intensity = 7 * k; };
     HATCH.set(HATCH.k || 0);
+    /* pass 105: no hatch (he asked): its lid, its shaft and its steps are not drawn; where the model's painted hatch is
+       cut out, a patch of plain ground lies level with the lawn */
+    frame.visible = false;
+    if (HATCH.patch) scene.remove(HATCH.patch);
+    { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#3f6a2c'; x.fillRect(0, 0, 128, 128);
+      let sd = 5; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+      for (let i = 0; i < 900; i++) { x.fillStyle = ['rgba(92,138,58,.5)', 'rgba(46,84,34,.5)', 'rgba(120,150,70,.35)', 'rgba(70,96,40,.45)'][i % 4]; x.fillRect(r() * 128, r() * 128, 2 + r() * 4, 2 + r() * 4); }
+      { x.globalCompositeOperation = 'destination-in'; const gr = x.createRadialGradient(64, 64, 34, 64, 64, 66); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); }      // its edges melt into the lawn round it
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+      const pg = new THREE.PlaneGeometry(Lx + 1.5, Lz + 1.5); pg.rotateX(-Math.PI / 2);
+      const pm = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ map: tx, roughness: 1, emissive: new THREE.Color(.01, .02, .008), transparent: true, depthWrite: false })); pm.renderOrder = 1;
+      pm.matrixAutoUpdate = false; pm.matrix.makeBasis(ex, ey, ez).setPosition(mid.clone().multiplyScalar(top - .035)); pm.receiveShadow = true; scene.add(pm); HATCH.patch = pm; }
   }
   buildHatch();
   /* a press on E opens the lid where it lies (no close-up of it any more); he then walks down the steps himself, and
@@ -1008,6 +945,29 @@ async function start() {
   /* ---------- the fire ---------- */
   const fire = new THREE.Group(); plant(fire, UP, 0, R - ground(UP)); scene.add(fire);
   obstacles.push({ dir: at(0, 0), rad: .5 });
+  /* pass 105: the planet is a forest to walk in. Firs (the light copy of the planet's own) stand all over it, never
+     closer than 2.6 m to one another, and never: on the clearing of the camp, on the lantern path (it stays open to the
+     portal), by a place, on the race field, in the station, in or by water, on what is not lawn, or between the title
+     picture's eye and the camp. Each trunk is a thing he walks round. */
+  if (firKit) {
+    let sd = 20261202; const rw = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };      // its own dice
+    const spots = [], o3 = new THREE.Object3D(), GAP = 2.6, mats = [];
+    const mapOf = (d) => { const a = Math.acos(clamp(d.y, -1, 1)), q = Math.hypot(d.x, d.z) || 1e-9; return [a * R * d.x / q, a * R * d.z / q]; };
+    for (let tries = 0; tries < 40000 && spots.length < 95; tries++) {
+      const u = rw() * 2 - 1, t = rw() * 6.2832, q = Math.sqrt(1 - u * u), dir = V(q * Math.cos(t), u, q * Math.sin(t));
+      if ((land.kind(dir) & 2) || land.free(dir) < .7 || lakeAt(dir) > -.7) continue;
+      if (campDist(dir) < 5.6 || onTrail(dir, 1.9) || inStation(dir, 1.6) || dir.dot(FIELD.c) > .93) continue;
+      if (PLACES.some((pl) => pl.dir.angleTo(dir) * R < 3)) continue;
+      const m = mapOf(dir); if (dir.y > 0 && m[1] > 3.6 && Math.abs(m[0]) < 6.5) continue;                 // the title picture looks in from there
+      if (spots.some((o) => o.dir.angleTo(dir) * R < GAP * (.5 + .5 * Math.max(o.k, 1)))) continue;
+      const k = .85 + rw() * .75, yaw = rw() * 6.2832, sy = .92 + rw() * .25; spots.push({ dir, k, yaw, sy });
+      plant(o3, dir, yaw, R - ground(dir) + .22 * k); o3.scale.set(k, k * sy, k); o3.updateMatrix(); mats.push(o3.matrix.clone());
+      obstacles.push({ dir, rad: .34 * k });
+    }
+    const im = new THREE.InstancedMesh(firKit.lite, firKit.mat, mats.length); mats.forEach((m, i) => im.setMatrixAt(i, m));
+    im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false; scene.add(im);
+    window.__forest = { firs: mats.length, tris: firKit.lite.index.count / 3, spots: spots.map((o) => [+o.dir.x.toFixed(5), +o.dir.y.toFixed(5), +o.dir.z.toFixed(5), +o.k.toFixed(3), +o.sy.toFixed(3), +o.yaw.toFixed(3)]) };      // (written to assets/models/forest.json for My Universe: see the README, pass 105)
+  }
   {
     const logs = new THREE.Mesh(geo.fire, M.wood); logs.receiveShadow = true; fire.add(logs);
     const em = new THREE.Mesh(geo.embers, new THREE.MeshBasicMaterial({ color: hdr(1, .32, .05, 5), fog: false })); fire.add(em);
@@ -1404,6 +1364,7 @@ async function start() {
      on a small table: it plays Desiderium. */
   const elev = { doors: [], car: new THREE.Group(), group: new THREE.Group(), booth: new THREE.Group(), at: V(-.9, 0, -2.1), k: .8 };
   const home = { loaded: false, loading: null, map: null, near: '', disc: null, spin: 0, playing: false, led: null, fire: null, t: 0 };
+  const JT = V(2.62, 0, 1.2);                                // pass 105: the little table his journal lies on
   const TT = V(2.62, 0, -.3);                                // the record player's table, in metres from the middle of the room
   {
     const flatM = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .85 }, o));
@@ -1435,6 +1396,14 @@ async function start() {
     add(new THREE.BoxGeometry(.56, .04, .86), wood, 0, .6, 0, tbl); add(new THREE.BoxGeometry(.5, .03, .8), flatM(0x5c371d), 0, .2, 0, tbl);
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach((q) => add(new THREE.BoxGeometry(.045, .6, .045), wood, q[0] * .24, .3, q[1] * .39, tbl));
     home.table = tbl;
+    /* pass 105: his journal lies on a second small table beside it. E there opens it: the same journal as on My Universe,
+       its pages and his pictures, laid over the room (openJournal) */
+    { const jt = new THREE.Group(); jt.position.copy(JT); elev.group.add(jt); home.jtable = jt;
+      const wd = flatM(0x6b4526, { emissive: 0x1c1008 });
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(.36, .36, .045, 28), wd); top.position.y = .56; jt.add(top);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(.045, .06, .54, 12), wd); leg.position.y = .27; jt.add(leg);
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(.2, .22, .03, 20), wd); foot.position.y = .015; jt.add(foot);
+      home.jlamp = new THREE.PointLight(0xffc98a, 2.2, 2.2, 1.6); home.jlamp.position.set(-.1, 1.05, 0); jt.add(home.jlamp); }
     elev.group.visible = false;
   }
   function homeLoad() {
@@ -1459,6 +1428,12 @@ async function start() {
         home.led = new THREE.PointLight(0xffb060, 0, 1.4, 1.6); home.led.position.set(-.12 * K, .3 * K, .56 * K); tg.add(home.led);
       }
       home.loaded = true;
+      loadGLB('../models/journal.glb?v=1').then((j) => {      // pass 105: the leather journal, lying on its table
+        const b = new THREE.Box3().setFromObject(j.scene), sz = b.getSize(new THREE.Vector3()), k = .46 / Math.max(sz.x, sz.z);
+        j.scene.traverse((o) => { if (o.isMesh) { const mt = o.material; mt.metalness = 0; mt.roughness = .7; mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.3, .27, .24); } });
+        j.scene.scale.setScalar(k); j.scene.position.set(-(b.min.x + b.max.x) / 2 * k, .585 - b.min.y * k, -(b.min.z + b.max.z) / 2 * k);
+        const g = new THREE.Group(); g.rotation.y = -.5; g.add(j.scene); home.jtable.add(g);
+      }).catch(() => {});
     }).catch((e) => { console.warn('[world] no home', e); home.loading = null; });
     return home.loading;
   }
@@ -1469,6 +1444,7 @@ async function start() {
     if (x > 3.02 || z > 2.62) return null;                   // its two open sides: no further
     if (Math.abs(x - elev.at.x) < 1.34 && z < elev.at.z + .66) return null;      // the booth
     if (Math.abs(x - TT.x) < .5 && Math.abs(z - TT.z) < .66) return null;         // the record player's table
+    if (Math.hypot(x - JT.x, z - JT.z) < .5) return null;                         // the journal's table
     const h = homeH(x, z); if (h == null) return null;
     return (h - y < .2 && y - h < .4) ? h : null;
   }
@@ -1492,7 +1468,7 @@ async function start() {
     p.x += dx / d * st; p.z += dz / d * st; v1.set(dx / d, 0, dz / d); inside.fwd.lerp(v1, 1 - Math.pow(.002, dt)).normalize();
     player.speed = sp; player.phase += sp * dt * 3.1; return false;
   }
-  const HOME_CTA = { lift: ['The elevator', 'Go down'], tt: ['Record player', 'Play Desiderium'], out: ['', 'Go outside'] };
+  const HOME_CTA = { lift: ['The elevator', 'Go down'], tt: ['Record player', 'Play Desiderium'], journal: ['My journal', 'Open my journal'], out: ['', 'Go outside'] };
   function homeNear(kind) {
     if (kind === home.near) return; home.near = kind;
     if (!placeEl) return;
@@ -1503,8 +1479,22 @@ async function start() {
     if (!inside.on || inside.kind !== 'house' || inside.state !== 2) return;
     if (home.near === 'lift') { inside.state = 3; inside.t = 0; inside.path = [[elev.at.x, elev.at.z + 1.05], [elev.at.x, elev.at.z + .02]]; homeNear(''); }
     else if (home.near === 'tt') { home.playing = !home.playing; musicTo(home.playing ? .8 : 0, 1.1); soundOn(); const k = home.near; home.near = ''; homeNear(k); }
+    else if (home.near === 'journal') openJournal();
     else if (home.near === 'out') outside();
   }
+  /* pass 105: the journal, opened in the house: My Universe's own journal (about.html?embed&journal shows nothing else)
+     laid over the room; closing it there (its cross, Escape, a click beside it) puts it away here */
+  let journalEl = null;
+  function openJournal() {
+    if (journalEl) return;
+    for (const k in keys) keys[k] = false; player.speed = 0;
+    const o = journalEl = document.createElement('div'); o.className = 'world-journal';
+    o.innerHTML = '<iframe title="Jaime\u2019s journal" src="about.html?embed&journal" allowtransparency="true"></iframe>';
+    document.body.appendChild(o); requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add('is-on')));
+    if (placeEl) placeEl.classList.remove('is-on');
+  }
+  function closeJournal() { if (!journalEl) return; const o = journalEl; journalEl = null; o.classList.remove('is-on'); setTimeout(() => o.remove(), 450); const k = home.near; home.near = ''; homeNear(k); }
+  window.addEventListener('message', (e) => { if (e.data && e.data.uljo === 'journal-closed') closeJournal(); });
   function goInside() {                                    // through the door
     const go = () => {
       inside.on = true; inside.kind = 'house'; inside.base = ROOM; inside.state = 1; inside.t = 0; inside.drop = 0; inside.doors = 1; inside.path = null;
@@ -1553,7 +1543,7 @@ async function start() {
     if (inside.state === 1) { if (homeGo(1.25, 1.75, dt, 1.5)) inside.state = 2; }
     else if (inside.state === 2) {
       homeRoam(dt); inside.doors = Math.min(1, inside.doors + dt * 1.2);
-      homeNear(Math.hypot(p.x - elev.at.x, p.z - elev.at.z - 1.1) < 1.15 ? 'lift' : Math.hypot(p.x - TT.x + .5, p.z - TT.z) < 1.05 ? 'tt' : (p.z > 2.25 || p.x > 2.7) ? 'out' : '');
+      homeNear(Math.hypot(p.x - elev.at.x, p.z - elev.at.z - 1.1) < 1.15 ? 'lift' : Math.hypot(p.x - TT.x + .5, p.z - TT.z) < .78 ? 'tt' : Math.hypot(p.x - JT.x + .5, p.z - JT.z) < .78 ? 'journal' : (p.z > 2.25 || p.x > 2.7) ? 'out' : '');
     }
     else if (inside.state === 3) { if (!inside.path.length) { inside.state = 4; inside.t = 0; inside.fwd.set(0, 0, 1); player.speed = 0; } else if (homeGo(inside.path[0][0], inside.path[0][1], dt, 1.5)) inside.path.shift(); }
     else if (inside.state === 4) { player.speed = 0; inside.fwd.lerp(v1.set(0, 0, 1), 1 - Math.pow(.01, dt)).normalize(); inside.doors = Math.max(0, 1 - inside.t / .9); if (inside.t > 1.1) { inside.state = 5; inside.t = 0; } }
@@ -1624,7 +1614,7 @@ async function start() {
   /* At rest: across the lake, a little above the lawn — the fire, the guitarist before his door, the house
      and its lit windows behind, the water in front. On a narrow screen it turns to keep the fire and the
      guitarist in the middle. */
-  const REST = { pos: V(0, FIRE.y + 5.0, 14.6), fov: 26.5 };      // pass 101: a little closer (it was 31)
+  const REST = { pos: V(0, FIRE.y + 6.6, 13.2), fov: 22.5 };      // pass 105: closer, and from higher: the horizon stands higher in the picture (it was +5.0, 14.6, 26.5)      // pass 101: a little closer (it was 31)
   const restCam = new THREE.PerspectiveCamera(30, 1.4, .1, 500);
   const REST_AIM = FIRE.clone().lerp(SEAT.clone().multiplyScalar(FIRE.length()), .55);
   let fix = null;                                          // set while walking: how the full screen relates to the hero's frame
@@ -1942,7 +1932,8 @@ async function start() {
   window.addEventListener('pageshow', () => { leavingTo = null; jump = null; player.shrink = 1; DOOR.k = HATCH.k = 0; HATCH.want = 0; HATCH.going = false; if (flashEl) flashEl.classList.remove('is-on'); document.body.classList.remove('is-landing'); });
 
   /* the map: the top of the planet from above, the campfire in the middle (the picture is made by build_planet.py) */
-  const mapEl = document.querySelector('[data-world-map]'), mapC = mapEl && mapEl.querySelector('canvas'), mapX = mapC && mapC.getContext('2d');
+  { const m0 = document.querySelector('[data-world-map]'); if (m0) m0.remove(); }      // pass 105: no map any more (he asked)
+  const mapEl = null, mapC = null, mapX = null;
   const MAPR = 116, MAPC = 132, MAPM = 8.5;                 // it shows 8.5 m round the fire
   const mapImg = new Image(); if (mapEl) mapImg.src = new URL('../models/planet-map.webp?v=3', import.meta.url).href;
   const MAPK = Math.SQRT2;                                   // pass 91: the map is square: its round picture is drawn √2 larger, so that it fills it
@@ -1963,7 +1954,7 @@ async function start() {
     x.beginPath(); x.arc(MAPC, MAPC, 5, 0, 6.2832); x.fillStyle = '#ffb04a'; x.fill();
     x.font = '600 21px "Space Grotesk", system-ui, sans-serif'; x.textBaseline = 'middle'; x.lineJoin = 'round';
     PLACES.forEach((p) => {
-      if ((NO_PHONE && p.id === 'contact') || campDist(p.dir) > WALL) return;
+      if (NO_PHONE && p.id === 'contact') return;
       const m = mapXY(p.dir), col = '#' + new THREE.Color(p.tint).getHexString();
       x.beginPath(); x.arc(m[0], m[1], p === nearP ? 10 : 7.5, 0, 6.2832); x.fillStyle = col; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.9)'; x.stroke();
       x.textAlign = p.tag[0] > 0 ? 'left' : p.tag[0] < 0 ? 'right' : 'center';
@@ -2202,7 +2193,7 @@ async function start() {
       try { sessionStorage.setItem('uljo-through', String(Date.now())); } catch (e) {}
       const ov = document.createElement('div'); ov.className = 'world-to-me'; ov.setAttribute('aria-hidden', 'true'); document.body.appendChild(ov);
       requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('is-on')));
-      setTimeout(() => { window.location.href = 'about.html'; }, 520);
+      setTimeout(() => { window.location.href = 'about.html'; }, 1500);      // pass 105: his face comes up over the water in 1.4 s (it was half a second)
     }, 380);
   }
   if (about) { const a = about.querySelector('a'); if (a) a.addEventListener('click', (e) => { if (mirror.state === 2) { e.preventDefault(); toUniverse(); } }); }
@@ -2297,6 +2288,7 @@ async function start() {
   const MOVE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
   window.addEventListener('keydown', (e) => {
     if (mode !== 'walk') return;
+    if (journalEl) { if (e.code === 'Escape') closeJournal(); return; }      // the journal is open: the keys are its own
     if (Q.key(e)) { e.preventDefault(); return; }           // a quest has the keys: the studio's keyboard, the phone's shutter
     if (e.code === 'Escape') { if (mirror.state) exitMirror(); else leaveWalk(); return; }
     if (inside.on) {                                        // at home: he walks; E is the elevator, the record player, the way out
@@ -2521,7 +2513,6 @@ async function start() {
 
     // standing up / the camera coming round
     const walking = mode === 'walk';
-    for (let i = 0; i < wallFront.length; i++) wallFront[i].visible = walking || blend > .02;
     player.stand = clamp(player.stand + (walking && !sitting ? dt / 1.95 : -dt / (sitting ? .8 : .5)), 0, 1);       // as long as it takes him to get up
     blend = clamp(blend + (walking ? dt / 1.5 : -dt / .4), 0, 1);
     const st = player.stand * player.stand * (3 - 2 * player.stand);
@@ -2602,7 +2593,7 @@ async function start() {
     flySeed.forEach((d, i) => {
       d.a += dt * d.s * amp;
       v1.copy(d.dir).applyAxisAngle(d.ax, Math.sin(d.a) * .25).multiplyScalar(d.g + d.h + .25 * Math.sin(d.a * 1.7));
-      const k = (.3 + .7 * (.5 + .5 * Math.sin(d.a * 3.1))) * 5.4; setPt(flies, i, v1, .052, .62 * k, .9 * k, .7 * k, 1);      // pass 101: easier to see, a warmer green-white
+      const k = (.35 + .65 * (.5 + .5 * Math.sin(d.a * 3.1))) * 8.5; setPt(flies, i, v1, .075, .7 * k, .9 * k, .55 * k, 1);      // pass 101: easier to see, a warmer green-white
     });
     [sparks, smoke, flies].forEach((p) => { p.geometry.attributes.position.needsUpdate = true; p.geometry.attributes.aColor.needsUpdate = true; p.geometry.attributes.aSize.needsUpdate = true; });
 
@@ -2775,7 +2766,7 @@ async function start() {
       let np = null, nd = 1e9;
       for (let i = 0; i < PLACES.length; i++) { const p = PLACES[i], d = placeDist(p, player.n); if (d < p.near && d < nd) { nd = d; np = p; } }
       if (!np) np = Q.near();                              // the bulb, the car
-      if (np && np.id === 'studio' && HATCH.want) np = null;      // the hatch is open: nothing more to press, the stairs are there
+      if (np && np.id === 'studio') np = null;               // pass 105: no hatch, so nothing to open there
       if (!np && !travel && player.n.y > Math.cos(2.9 / R)) np = FIRE_P;      // by the fire
       if (!np && player.n.dot(FIELD.c) > .9) {             // out on the far field
         if (player.n.angleTo(RACE.gates[0].dir) * R < 1.8 && !RACE.on) np = RACE_P;
@@ -2943,9 +2934,6 @@ async function start() {
 
   resize();
   if (lite || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4) { gov.level = gov.base = 1; ease(); }     // a modest machine starts a step down
-  /* pass 104: what stands beyond the wall of firs (the lanterns of the path, the portal's light, the station, the tower,
-     the rings) is out of reach, and not drawn */
-  scene.children.forEach((o) => { const l = o.position.length(); if (l > 5 && l < 40 && campDist(v1.copy(o.position).divideScalar(l)) > WALL + 1.2) o.visible = false; });
   pose(0, {}); placeMe(); holdGuitar(0);
   loop();
   musicTo(menuVol(), 3); onScroll(); menuTalk(document.querySelector('[data-intro]') ? 5200 : 2200);
@@ -2954,7 +2942,7 @@ async function start() {
     setTimeout(() => { if (mode === 'rest') { window.scrollTo(0, 0); enter(); } }, document.querySelector('[data-intro]') ? 3400 : 700);
   }      // "Playground" on the other pages comes straight here
 
-  window.__world = { dbg, player, me, bones, THREE, grassChunks, SITQ, GQ, guitar, CHORDS, toMenu: () => { if (mode === 'walk') leaveWalk(); },      // pass 96: the logo in the bar brings him back to the title screen
+  window.__world = { dbg, player, me, bones, THREE, grassChunks, SITQ, GQ, guitar, CHORDS, PLACES, inside, openJournal, toMenu: () => { if (mode === 'walk') leaveWalk(); },      // pass 96: the logo in the bar brings him back to the title screen
     setSound, get muted() { return MUTE; }, home, homeAct, homeLoad, openHatch, meteor, sitByFire, enterPlace, keys, ROOM, Q, STATIONQ, station, buildStation, GQ, CHORDS, DOORQ, HATCHQ, CHAIRQ, buildDoor, buildHatch, buildChair, gems, say, sayDone, dive, setDive, menuTalk, indoors, outside, reachArm, inside, goInside, takeLift, elev, acts, mixer, TUNE, PLACES, travelTo, enterPlace, music, DOOR, HATCH, phone, phoneSeat, ring, sitToPlay, standUp, SONGS, get sitting() { return sitting; }, get jump() { return jump; }, land, LAKES, lakeAt, route, go, planetParts, landU, waterMat, FIRE, at, mirror, toRiver, exitMirror, water, ground, POSE, guitar, bones, info, dbg, perf, gov, ease, me, bones, THREE, scene, camera, restCam, renderer, film, lights: { key, rim, hemi, fireLight, fireFill }, mats: M, player, cam, POSE, REST, enter, leave: leaveWalk, obstacles,
     get mode() { return mode; }, resize: () => { cssW = 0; resize(); },
     /* run frames by hand (a hidden tab gets no animation frames): n frames of dt seconds */

@@ -910,10 +910,23 @@
         var g = ctx.createGain(); g.gain.value = 0;
         near = ctx.createGain(); near.gain.value = nearness();
         src.connect(g); g.connect(near); near.connect(master); src.start();
-        g.gain.setTargetAtTime(.02925, ctx.currentTime, 1.2);      /* pass 88: half of pass 87 (.0585) */      /* it comes up softly (pass 81: the file itself is louder now: it could not be heard) */
+        g.gain.setTargetAtTime(.03364, ctx.currentTime, 1.2);      /* pass 105: 15 % louder (.02925) */      /* pass 88: half of pass 87 (.0585) */      /* it comes up softly (pass 81: the file itself is louder now: it could not be heard) */
         window.__fire = { ctx: ctx, master: master, src: src, gain: g, near: near, nearness: nearness };      /* for checking */
       }).catch(function () {});
     }
+    /* pass 105: the title screen's choices answer the pointer with a very soft tick (he asked for it; it is the one
+       sound made here and not recorded: a short falling sine, 60 ms). Like every sound, only once the visitor has
+       clicked or pressed a key, and never with the sound switched off. */
+    var lastTick = 0;
+    function tick() {
+      if (!ctx || ctx.state !== 'running' || window.__uljoSoundOff) return;
+      var now = performance.now(); if (now - lastTick < 70) return; lastTick = now;
+      var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(720, t); o.frequency.exponentialRampToValueAtTime(540, t + .06);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.045, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + .075);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .09);
+    }
+    document.querySelectorAll('.hero-menu__item').forEach(function (a) { a.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') tick(); }); a.addEventListener('focus', tick); });
     function noiseBuffer(sec) {
       var n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
       var last = 0;
@@ -1827,7 +1840,7 @@
       },
       gt: {
         mute: function (w) { try { w.HTMLMediaElement.prototype.play = function () { return Promise.resolve(); }; } catch (e) {} },
-        lead: 2600,
+        lead: 700,
         steps: [
           { tap: '.rail-btn[data-go="nav"]', wait: 1500 },
           { tap: '#searchQ', wait: 1600 },
@@ -1887,9 +1900,9 @@
       clearTimeout(d.demoT);
       d.demoT = setTimeout(function again() {
         if (d.state !== 'down' || staged === d) return;
-        if (performance.now() - scrolledAt < 320) { d.demoT = setTimeout(again, 160); return; }
+        if (performance.now() - scrolledAt < 140) { d.demoT = setTimeout(again, 80); return; }
         demoStart(d);
-      }, ms || 250);
+      }, ms || 60);
     }
     function demoStart(d) {
       var D = DEMO[d.key];
@@ -1907,7 +1920,7 @@
         if (!w) { run.timer = setTimeout(ready, 250); return; }
         d.dirty = true;
         try { if (D.mute) D.mute(w); if (D.prep) D.prep(w, w.document); } catch (e) {}
-        run.timer = setTimeout(step, pace(D.lead || 1500));
+        run.timer = setTimeout(step, pace(Math.min(D.lead || 400, 700)));      // pass 105: at once (it waited 1.5 s and more)
       }
       function step() {
         if (run.stop) return;
@@ -2106,6 +2119,7 @@
         if (staged === d && state !== 'down') unstage();
         var was = d.state; d.state = state;
         d.item.classList.toggle('is-on', on);
+        if (on) wake(d);                                   // pass 105: it loads on its way in, so it can show itself the moment it is in place (it only loaded then, or under the pointer)
         d.item.classList.toggle('is-landed', state === 'down');
         if (state === 'off') { d.dev.style.transform = ''; d.stage.style.opacity = ''; d.stage.style.filter = ''; }
         if (state === 'down') {                          // flat: nothing left of the third dimension
@@ -2679,7 +2693,7 @@
       document.body.classList.add('has-arrived');
       document.body.classList.remove('is-arriving');
       setTimeout(function () { el.remove(); document.body.classList.remove('has-arrived'); }, 1250);
-    }, 1550);
+    }, el.classList.contains('intro--soft') ? 2250 : 1550);
   })();
 
   /* ---------- every plate opens big, full screen ------------- */
@@ -3140,6 +3154,57 @@
         else mh.classList.remove('is-drawn');
       }).observe(me, { attributes: true, attributeFilter: ['class'] });
     }
+  })();
+
+  /* pass 105: the lab's name answers the pointer: its blue comes up brighter where the pointer is and leans after it,
+     smoothly (CSS reads --hx, --hy, --hxn and --hv, eased here) */
+  (function labHover() {
+    var el = document.querySelector('.lab--descent .lab__name'); if (!el) return;
+    var tx = .5, ty = .5, tv = 0, x = .5, y = .5, v = 0, raf = 0;
+    function run() {
+      raf = 0; x += (tx - x) * .09; y += (ty - y) * .09; v += (tv - v) * .07;
+      el.style.setProperty('--hx', (x * 100).toFixed(2) + '%'); el.style.setProperty('--hy', (y * 100).toFixed(2) + '%');
+      el.style.setProperty('--hxn', x.toFixed(4)); el.style.setProperty('--hv', v.toFixed(4));
+      if (Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tv - v) > .002) raf = requestAnimationFrame(run);
+    }
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      var r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > window.innerHeight) return;
+      var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height, pad = .18;
+      var over = px > -pad && px < 1 + pad && py > -pad * 2 && py < 1 + pad * 2;
+      tx = Math.max(0, Math.min(1, px)); ty = Math.max(0, Math.min(1, py)); tv = over ? 1 : 0;
+      if (!raf) raf = requestAnimationFrame(run);
+    }, { passive: true });
+  })();
+
+  /* pass 105: fireflies drift over "Welcome to my Underground Lab": a small canvas in the lab's pinned scene, only
+     drawn while that title is on screen */
+  (function labFlies() {
+    var sec = document.querySelector('[data-lab]'), pin = sec && sec.querySelector('.lab__pin');
+    if (!pin || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var cv = document.createElement('canvas'); cv.className = 'lab__flies'; cv.setAttribute('aria-hidden', 'true'); pin.appendChild(cv);
+    var x = cv.getContext('2d'), W = 0, H = 0, dpr = 1, raf = 0, t0 = performance.now(), N = 34, F = [];
+    for (var i = 0; i < N; i++) F.push({ x: Math.random(), y: .12 + Math.random() * .8, a: Math.random() * 6.28, s: .25 + Math.random() * .5, r: 1.6 + Math.random() * 2.2, p: Math.random() * 6.28, w: .6 + Math.random() * 1.3 });
+    function size() { dpr = Math.min(window.devicePixelRatio || 1, 2); W = pin.clientWidth; H = pin.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    function draw(now) {
+      raf = 0;
+      var r = sec.getBoundingClientRect(), vh = window.innerHeight, s = -r.top / vh;
+      var k = Math.max(0, Math.min(1, (s + 1.05) / .5)) * Math.max(0, Math.min(1, (1.0 - s) / .35));       // from just before the title comes until the way through the g
+      cv.style.opacity = k.toFixed(3);
+      if (k > 0) {
+        var t = (now - t0) / 1000; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
+        for (var i = 0; i < N; i++) {
+          var f = F[i], px = (f.x + Math.sin(t * .11 * f.w + f.a) * .06 + t * .004 * (i % 2 ? 1 : -1)) % 1; if (px < 0) px += 1;
+          var py = f.y + Math.sin(t * .17 * f.w + f.p) * .05, gl = .35 + .65 * Math.pow(.5 + .5 * Math.sin(t * f.s * 2.2 + f.p), 2);
+          var X = px * W, Y = py * H, R = f.r * 5;
+          var g = x.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, 'rgba(255,246,190,' + (.95 * gl).toFixed(3) + ')'); g.addColorStop(.22, 'rgba(214,240,140,' + (.5 * gl).toFixed(3) + ')'); g.addColorStop(1, 'rgba(160,220,120,0)');
+          x.fillStyle = g; x.beginPath(); x.arc(X, Y, R, 0, 6.283); x.fill();
+        }
+      }
+      if (r.bottom > 0 && r.top < vh * 1.2) raf = requestAnimationFrame(draw);
+    }
+    function kick() { if (!raf) raf = requestAnimationFrame(draw); }
+    size(); window.addEventListener('resize', size); window.addEventListener('scroll', kick, { passive: true }); kick();
   })();
 
   /* pass 96: on the home page the ULJO logo takes you back to the title screen where you are: no reload (so no intro

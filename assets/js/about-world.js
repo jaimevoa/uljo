@@ -13,10 +13,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { DRACOLoader } from '../vendor/DRACOLoader.js';
+import { MeshoptSimplifier } from '../vendor/meshopt_simplifier.js';
+import { makeGround, swapTrees, liteFir, YARD } from './planet-trees.js?v=1';      // pass 105: the same trees as the game
 
 const sec = document.querySelector('[data-eclipse-3d]');
 const canvas = sec && sec.querySelector('[data-eclipse-world]');
-if (sec && canvas) start().catch((err) => { console.warn('[about-world]', err); fallback(); });
+if (sec && canvas && !document.documentElement.classList.contains('only-journal')) start().catch((err) => { console.warn('[about-world]', err); fallback(); });
 
 function fallback() {
   if (!sec) return;
@@ -41,10 +43,12 @@ async function start() {
   const camera = new THREE.PerspectiveCamera(32, 1.6, .03, 900);
 
   const draco = new DRACOLoader().setDecoderPath(new URL('../vendor/draco/', import.meta.url).href);
-  const [planetFile, charFile] = await Promise.all([
+  const getJ = (path, as) => fetch(new URL(path, import.meta.url)).then((r) => (r.ok ? r[as]() : null)).catch(() => null);
+  const [planetFile, charFile, landBuf, landInfo, forest] = await Promise.all([
     (window.matchMedia('(pointer: coarse)').matches || Math.min(window.screen.width, window.screen.height) < 700 ? Promise.reject() : new GLTFLoader().setDRACOLoader(draco).loadAsync(new URL('../models/planet-hq.glb?v=3', import.meta.url).href))      // pass 77: the finer planet on a computer (its trees are whole), the light one on a phone
       .catch(() => new GLTFLoader().setDRACOLoader(draco).loadAsync(new URL('../models/planet.glb?v=8', import.meta.url).href)),
-    new GLTFLoader().loadAsync(new URL('../models/character-hq.glb?v=1', import.meta.url).href)      // the sharper copy: 2048 px, its normal map (build_character.py --hq)
+    new GLTFLoader().loadAsync(new URL('../models/character-hq.glb?v=1', import.meta.url).href),     // the sharper copy: 2048 px, its normal map (build_character.py --hq)
+    getJ('../models/planet.bin?v=8', 'arrayBuffer'), getJ('../models/planet.json?v=7', 'json'), getJ('../models/forest.json?v=1', 'json')      // pass 105: for its trees and its portal
   ]);
   draco.dispose();
 
@@ -59,6 +63,24 @@ async function start() {
     m.frustumCulled = false;
   });
   world.add(planetFile.scene);
+  /* pass 105: the planet as the game now has it: no yellow trees, a fir where each stood round the camp, and the forest
+     of firs all over it (planet-trees.js; forest.json is the game's own list of where they stand) */
+  if (landBuf) {
+    try {
+      const ground = makeGround(landBuf), UPV = V(0, 1, 0), qy = new THREE.Quaternion();
+      let pm = null; planetFile.scene.traverse((m) => { if (m.isMesh && !pm) pm = m; });
+      const firs = pm && swapTrees(THREE, pm.geometry, pm.material, ground, R);
+      if (firs && firs.tris > 200) {
+        const put = (o, dir, yaw, sink) => { o.position.copy(dir).multiplyScalar(ground(dir) - sink); o.quaternion.setFromUnitVectors(UPV, dir).multiply(qy.setFromAxisAngle(UPV, yaw)); };
+        YARD.forEach(([x, z, k, yaw]) => { const m = new THREE.Mesh(firs.geo, pm.material); put(m, at(x, z), yaw, .2 * k); m.scale.setScalar(k); m.frustumCulled = false; world.add(m); });
+        if (forest && forest.spots && forest.spots.length) {
+          const lite = await liteFir(THREE, firs.geo, MeshoptSimplifier), im = new THREE.InstancedMesh(lite, pm.material, forest.spots.length), o3 = new THREE.Object3D();
+          forest.spots.forEach((q, i) => { put(o3, V(q[0], q[1], q[2]), q[5], .22 * q[3]); o3.scale.set(q[3], q[3] * q[4], q[3]); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); });
+          im.frustumCulled = false; world.add(im);
+        }
+      }
+    } catch (e) { console.warn('[about-world] trees', e); }
+  }
 
   /* Jaime, standing on the lawn a metre from the fire, turned toward us */
   const n = at(1.06, .14), foot = n.clone().multiplyScalar(9.35);      // (pass 80: his soles a little into the ground, as they are in the grass of the game)
@@ -95,6 +117,14 @@ async function start() {
   const fireAt = at(0, 0).multiplyScalar(9.466 + .3);
   const fireGlow = sprite(new THREE.Color(1, .45, .12), 1.4); fireGlow.position.copy(fireAt); world.add(fireGlow);
   const fireCore = sprite(new THREE.Color(1, .8, .45), .45); fireCore.position.copy(fireAt); world.add(fireCore);
+  /* pass 105: the portal's pink light, so it is seen as the eye pulls back from the planet */
+  let portalGlow = null, portalCore = null;
+  if (landInfo && landInfo.portal) {
+    const pc = V(landInfo.portal.c[0], landInfo.portal.c[1], landInfo.portal.c[2]).multiplyScalar(landInfo.portal.r + .9);
+    portalGlow = sprite(new THREE.Color(1, .28, .85), 7.5); portalGlow.position.copy(pc); world.add(portalGlow);
+    portalCore = sprite(new THREE.Color(1, .7, .98), 2.8); portalCore.position.copy(pc); world.add(portalCore);
+    const pl = new THREE.PointLight(0xff5ad8, 22, 9, 1.5); pl.position.copy(pc); pl.layers.enableAll(); world.add(pl);
+  }
   const fireLight = new THREE.PointLight(0xff8a3c, 9, 7, 1.4); fireLight.position.copy(fireAt).addScaledVector(n, .2); world.add(fireLight);
 
   /* the light: the last of a sun behind him, the night all round, a cool edge */
@@ -175,8 +205,9 @@ async function start() {
         float t = .5 + .5 * cos(a + 2.45);                                   // 1 toward the low sun (lower left)
         /* pass 82: the sunset's own gradient, all round it, in bands from its edge outward — the painted eclipse of the first
            site: cream, orange, red, pink, mauve, then the teal and the navy of the night, into space */
-        vec3 c0 = vec3(1., .949, .839), c1 = vec3(1., .455, .094), c2 = vec3(.992, .325, .196), c3 = vec3(.996, .341, .439),
-             c4 = vec3(.773, .376, .471), c5 = vec3(0., .345, .42), c6 = vec3(0., .224, .322), c7 = vec3(.024, .082, .22);
+        /* pass 105: pink and blue (he asked): a pale rose at the edge, pink, lilac, then blues into the night */
+        vec3 c0 = vec3(1., .9, .96), c1 = vec3(1., .5, .8), c2 = vec3(.95, .42, .86), c3 = vec3(.74, .46, 1.),
+             c4 = vec3(.46, .5, 1.), c5 = vec3(.16, .42, .92), c6 = vec3(.05, .2, .5), c7 = vec3(.02, .07, .22);
         float d = out_ * .72;                                               // (pass 82: wider, a glow and not a ring)
         vec3 col = mix(c0, c1, smoothstep(0., .16, d));
         col = mix(col, c2, smoothstep(.16, .45, d));
@@ -197,7 +228,7 @@ async function start() {
            mauve and blue on the other side, fading slowly into space */
         float halo = inner * exp(-out_ / 7.) * (1. - smoothstep(24., 40., r)) * k;
         vec3 hc = mix(mix(c6 * 1.6, c4, smoothstep(.15, .5, t)), mix(c3, c1, smoothstep(.6, .95, t)), smoothstep(.4, .8, t));
-        gl_FragColor = vec4(col * pow(v, .85) * 1.25 + c0 * rim * .8 + hc * halo * .5 + sky * sv, 1.);
+        gl_FragColor = vec4((col * pow(v, .85) * 1.25 + c0 * rim * .8 + hc * halo * .5) * .62 + sky * sv, 1.);      // pass 105: slighter
       }`
   });
   const aura = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), auraMat); aura.renderOrder = -1; scene.add(aura);
@@ -229,6 +260,7 @@ async function start() {
   let diveAt = 0, diveHeld = false;
   const head = V(0, 0, 0), n_w = V(0, 0, 0), f_w = V(0, 0, 0), tgt = V(0, 0, 0), dir = V(0, 0, 0), dirEnd = V(.16, .38, 1).normalize(), lookEnd = C.clone().add(V(0, 4.2, 0));
   const q = new THREE.Quaternion(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), Z = V(0, 0, 1);
+  const PORTAL_VIEW = V(.62, .14, 1).normalize();
   let W = 0, H = 0, visible = true, raf = 0, last = performance.now(), t = 0, p = 0, pS = -1;
   const LIMB = 10.6;                          // how far the body reaches up from its middle; how far below that edge (a share of the screen) the words' feet stand
   function size() {
@@ -266,6 +298,7 @@ async function start() {
     tgt.copy(head).lerp(lookEnd, w);
     /* the eye's direction turns from his facing to the last view */
     qa.setFromUnitVectors(Z, f_w.clone().addScaledVector(n_w, -.42).normalize());      // pass 82: from lower, looking up at him: space behind his head      // a little below his eyes, looking up: more sky behind him qb.setFromUnitVectors(Z, dirEnd);
+    qb.setFromUnitVectors(Z, PORTAL_VIEW);                  // pass 105: the last view is from a little round to the east, so the portal's pink light is in it
     q.slerpQuaternions(qa, qb, sst(.05, .95, p)); dir.copy(Z).applyQuaternion(q);
     const d0 = 1.2, d1 = 66, dist = d0 * Math.pow(d1 / d0, e);
     camera.position.copy(tgt).addScaledVector(dir, dist);

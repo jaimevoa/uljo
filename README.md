@@ -2645,3 +2645,38 @@ the other videos for the television; the vinyl sleeves' pictures; the cut-off bu
   slant (anisotropy 16). On his back, the stain of the guitar he was first modelled with is painted the hoodie's blue
   (a shader on his material, by his rest pose).
 - The tests no longer need a local server: `scratchpad/t/srv.js` answers the test browser's requests from disk.
+
+## Hundred-and-fifth pass (2026-12-02) — a forest to walk in, no wall, no map, no hatch; the journal in his house; Contact me
+
+- **Forest** (world.js, after the fire's obstacle): the wall of pass 104 is gone and the walk is the whole planet again.
+  43 firs (the light copy of the planet's own) stand over it, never closer than 2.6 m to one another, and never on the
+  camp's clearing, the lantern path (open to the portal), a place, the race field, the station, water, or between the
+  title picture's eye and the camp. Each trunk is an obstacle. Their places are written to `assets/models/forest.json`
+  for My Universe (in the game's console: `JSON.stringify({spots: __forest.spots})`; redo it if the forest changes).
+- **planet-trees.js** (new, shared by world.js and about-world.js): `makeGround`, `swapTrees` (the yellow trees out, a fir
+  lifted out), `liteFir`, `YARD` (the ten firs round the camp).
+- **No map** (its element is removed). **No hatch**: its lid, shaft and steps are not drawn, the painted hatch and its
+  stone frame are cut out of the model and a patch of ground with soft edges lies there; no prompt for the studio.
+- **His house**: a small round table with his leather journal on it (`JT`); E there opens My Universe's journal over the
+  room: an iframe of `about.html?embed&journal`, which shows only the journal, already open (`html.only-journal`,
+  den.js `ONLY`), and tells the house when it is closed (postMessage `journal-closed`).
+- **From the water to his face**: 1.4 s (was .5) on the way out, 1.2 s on the way in.
+- **Title picture**: closer and from higher (`REST` +6.6, 13.2, fov 22.5); the sky has a little of its sunset back (a low
+  soft ember, a faint violet) and 1,100 more stars; fireflies larger and brighter.
+- **My Universe** (about-world.js): the same trees as the game; the portal's pink light; the last view is from a little
+  round to the east so the portal is in it (`PORTAL_VIEW`; before, `qb` was never set: the line sat in a comment); the
+  aura is pink and blue, and slighter (×.62).
+- **Site**: Projects is first in the bar, then Playground, My Universe, Blog. No Music tab (music.html deleted; the word
+  "music" is no longer a link). No Keep in touch (contact.html deleted, the note and its form gone from the home page):
+  a **Contact me** pill is fixed at the top left of every page (`.contact-fab`, a mailto to jaime.voa@gmail.com), and
+  the last section's first button is Contact me too. The mark in the bar grows a little under the pointer.
+- **Intro**: the mark comes softly into focus, then its star opens in the o (two pictures: `uljo-solid.png`, new, over
+  `uljo-star-open.png`). No shooting star, glow, shine or trail.
+- **Lab title**: its blue answers the pointer (`labHover`: --hx, --hy, --hxn, --hv); fireflies drift over it
+  (`labFlies`, a canvas in the pinned scene).
+- **Prototypes**: each loads on its way in and shows itself as soon as it is in place (it only loaded then, or under the
+  pointer on Try prototype; its first move waited 1.5 s and more).
+- **Sound**: the campfire 15 % louder; a very soft tick on the title screen's choices (a 60 ms sine: the one sound made
+  in code, by his wish).
+- Not done: modelled phones and tablets from Meshy (no way into Meshy from this session). The Ronroco video was never
+  removed: it is a YouTube film on My Universe's television, which the Claude preview cannot play.

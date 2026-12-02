@@ -2813,9 +2813,9 @@ html.is-embed .case-plate--hero{opacity:1}
 body.is-through::after{opacity:0!important;visibility:hidden!important;transition:none!important}
 html.from-through body::after{background:#000}
 html.from-through.has-shot body::after{background:#000 url("../img/about-face.webp") 50% 50%/cover no-repeat}
-html.from-through.is-shown body::after{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .4s}
+html.from-through.is-shown body::after{opacity:0;visibility:hidden;transition:opacity 1.2s cubic-bezier(.45,0,.25,1),visibility 0s 1.25s}
 /* the water melting into his face, on the playground (world.js toUniverse) */
-.world-to-me{position:fixed;inset:0;z-index:9500;pointer-events:none;opacity:0;background:#000 url("../img/about-face.webp") 50% 50%/cover no-repeat;transition:opacity .5s ease}
+.world-to-me{position:fixed;inset:0;z-index:9500;pointer-events:none;opacity:0;background:#000 url("../img/about-face.webp") 50% 50%/cover no-repeat;transition:opacity 1.4s cubic-bezier(.45,0,.25,1)}
 .world-to-me.is-on{opacity:1}
 /* (the pill: a little smaller as it moves aside, so it stays on the screen; the note over it) */
 .me__stage{position:relative;z-index:1;transform-origin:0 50%}
@@ -3018,3 +3018,46 @@ body.page-text main{display:block;min-height:0;padding:calc(var(--bar-h) + clamp
 @media (max-width:48em){.essay__part,.posts__item{grid-template-columns:1fr;gap:.9rem}}
 /* PASS 104 — no Evi: the box of her words is never shown */
 .world-talk{display:none!important}
+/* ============================================================
+   PASS 105 — Contact me, top left, always; Projects first; no Keep in touch, no Music
+   ============================================================ */
+/* the one way to write to him: a small pill fixed at the top left of every page; it opens the visitor's mail */
+.contact-fab{position:fixed;z-index:9200;top:calc((var(--bar-h) - 2.25rem) / 2);left:clamp(.75rem,1.6vw,1.4rem);display:inline-flex;align-items:center;height:2.25rem;padding:0 1rem;border-radius:999px;
+  font-family:var(--font-body,inherit);font-size:clamp(13px,.92rem,15px);font-weight:600;letter-spacing:-.02em;line-height:1;white-space:nowrap;text-decoration:none;color:#0b0b0d;background:#fff;
+  box-shadow:0 .4rem 1.2rem rgba(0,0,0,.28);transition:transform .25s cubic-bezier(.2,.8,.2,1),background .2s ease}
+.contact-fab:hover,.contact-fab:focus-visible{transform:scale(1.05);background:#f1e9da}
+.topbar{padding-left:calc(clamp(.75rem,1.6vw,1.4rem) + 8.4rem)}                 /* the bar's mark stands after it */
+body.is-walking .contact-fab,body.is-listening .contact-fab,html.is-embed .contact-fab,html.is-cased .contact-fab{opacity:0;pointer-events:none}
+.contact-fab{transition:transform .25s cubic-bezier(.2,.8,.2,1),background .2s ease,opacity .4s ease}
+@media (max-width:48em){.contact-fab{height:2rem;padding:0 .8rem}.topbar{padding-left:calc(.75rem + 7rem)}}
+/* the mark in the bar grows a little under the pointer */
+.topbar__logo img{transition:transform .3s cubic-bezier(.2,.8,.2,1);transform-origin:0 50%}
+.topbar__logo:hover img,.topbar__logo:focus-visible img{transform:scale(1.09)}
+/* the intro (pass 105): the mark comes softly into focus, then its star opens in the o. No shooting star, no glow, no shine. */
+.intro--soft .intro__mark{width:min(13rem,42vw);aspect-ratio:1014/586;position:relative;filter:none}
+.intro--soft .intro__mark img{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;clip-path:none;transform:none}
+.intro--soft .intro__open{animation:introSoftIn 1.05s cubic-bezier(.3,0,.2,1) .1s forwards}
+.intro--soft .intro__solid{animation:introSoftIn 1.05s cubic-bezier(.3,0,.2,1) .1s forwards,introSoftOut .95s cubic-bezier(.45,0,.2,1) 1.2s forwards}
+@keyframes introSoftIn{from{opacity:0;transform:scale(.955);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes introSoftOut{from{opacity:1}to{opacity:0}}
+.intro--soft.is-done .intro__mark{transform:scale(1.04);opacity:0;transition:transform 1.1s cubic-bezier(.4,0,.2,1),opacity 1.1s cubic-bezier(.4,0,.2,1)}
+/* the lab's name answers the pointer (pass 105; main.js labHover sets --hx, --hy, --hxn, --hv): a bright spot of its
+   blue under the pointer, its other lights sliding after it, its gradient leaning that way */
+.lab.lab--descent .lab__name{--hx:50%;--hy:50%;--hxn:.5;--hv:0;
+  background:
+    radial-gradient(circle at var(--hx) var(--hy),color-mix(in srgb,rgba(255,255,255,calc(.95 * var(--hv))) calc(var(--fill,1) * 100%),transparent) 0,color-mix(in srgb,rgba(150,225,255,calc(.75 * var(--hv))) calc(var(--fill,1) * 100%),transparent) 14%,transparent 38%),
+    radial-gradient(closest-side,color-mix(in srgb,rgba(255,255,255,.85) calc(var(--fill,1) * 100%),transparent),transparent) calc(var(--hxn) * 40% * var(--hv)) 0/55% 120% no-repeat,
+    radial-gradient(closest-side,color-mix(in srgb,rgba(214,242,255,.6) calc(var(--fill,1) * 100%),transparent),transparent) calc(100% - (1 - var(--hxn)) * 40% * var(--hv)) 100%/45% 110% no-repeat,
+    linear-gradient(calc(180deg + (var(--hxn) - .5) * 70deg * var(--hv)),color-mix(in srgb,#e6f6ff calc(var(--fill,1) * 100%),transparent) 6%,color-mix(in srgb,#9bdcff calc(var(--fill,1) * 100%),transparent) calc(40% - 14% * var(--hv)),color-mix(in srgb,#2f8fff calc(var(--fill,1) * 100%),transparent) 100%);
+  -webkit-background-clip:text;background-clip:text}
+/* fireflies over the lab's title */
+.lab__flies{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;opacity:0}
+/* the journal, opened in his house on the home page (pass 105): a frame over the room, showing only the journal */
+.world-journal{position:fixed;inset:0;z-index:9600;background:rgba(8,6,4,.78);opacity:0;transition:opacity .45s ease}
+.world-journal.is-on{opacity:1}
+.world-journal iframe{display:block;width:100%;height:100%;border:0;background:transparent}
+html.only-journal,html.only-journal body{background:transparent!important}
+html.only-journal body{overflow:hidden}
+html.only-journal main,html.only-journal .topbar,html.only-journal .contact-fab,html.only-journal .navi,html.only-journal .skip{visibility:hidden!important}
+html.only-journal body::before,html.only-journal body::after{display:none!important}
+html.only-journal .jbook{visibility:visible!important}
