@@ -3017,7 +3017,7 @@ body.page-text main{display:block;min-height:0;padding:calc(var(--bar-h) + clamp
 .posts__line{margin:.5rem 0 0;font-size:var(--t-body);line-height:1.5;color:var(--c-fg-2)}
 @media (max-width:48em){.essay__part,.posts__item{grid-template-columns:1fr;gap:.9rem}}
 /* PASS 104 — no Evi: the box of her words is never shown */
-.world-talk{display:none!important}
+/* (pass 3: Evi is back — her words' box shows again) */
 /* ============================================================
    PASS 105 — Contact me, top left, always; Projects first; no Keep in touch, no Music
    ============================================================ */
@@ -3142,3 +3142,34 @@ html .lab__halo,html .lab__halo *{font-family:var(--hf,inherit)!important;letter
 .dev__spec b{position:absolute;top:-10%;bottom:-10%;left:25%;width:50%;will-change:transform;
   background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.18) 30%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.18) 70%,rgba(255,255,255,0) 100%);filter:blur(6px)}
 .dev__wall,.dev__slice{filter:brightness(var(--edge-k,1))}
+
+/* ============================================================
+   SCENE REBUILD — PASS 3: the game's buttons are the menu's beige pill (#e8dbc3, dark words), not dark glass
+   ============================================================ */
+.world-go{background:#e8dbc3;color:#17130d;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:none;
+  box-shadow:0 .5rem 1.6rem rgba(0,0,0,.32)}
+.world-go:hover,.world-go:focus-visible{background:#f2e7d3;border-color:transparent}
+.world-go kbd{background:#17130d;color:#e8dbc3;border:0;box-shadow:none}
+.world-back,.world-sound,.world-jump{background:#e8dbc3;color:#17130d;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 .35rem 1.2rem rgba(0,0,0,.3)}
+.world-back:hover,.world-sound:hover{background:#f2e7d3}
+.world-sound.is-off{color:rgba(23,19,13,.6)}
+.world-jump:active{background:#d6c7ad}
+.world-talk__act{background:#e8dbc3;color:#17130d;border:0;border-radius:99rem;box-shadow:0 .3rem .9rem rgba(60,40,10,.3)}
+.world-talk__act:hover,.world-talk__act:focus-visible{background:#f2e7d3}
+/* the house's television: his films over the room (world.js openTV) */
+.world-tv{position:fixed;inset:0;z-index:9600;display:grid;place-items:center;padding:1.5rem;background:rgba(8,6,4,.84);opacity:0;transition:opacity .4s ease}
+.world-tv.is-on{opacity:1}
+.world-tv__box{width:min(64rem,100%);display:grid;gap:1rem;transform:translateY(.8rem) scale(.985);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.world-tv.is-on .world-tv__box{transform:none}
+.world-tv__screen{position:relative;aspect-ratio:16/9;max-height:calc(100vh - 9rem);margin:0 auto;width:100%;border-radius:1rem;overflow:hidden;background:#000;box-shadow:0 1.5rem 4rem rgba(0,0,0,.55)}
+.world-tv__screen iframe,.world-tv__screen video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#000}
+.world-tv__bar{display:flex;align-items:center;gap:1rem;color:#f3ead9}
+.world-tv__info{flex:1;min-width:0;display:grid;gap:.2rem}
+.world-tv__info b{font:600 1.1rem/1.2 var(--font);letter-spacing:-.02em}
+.world-tv__info span{font-size:.92rem;opacity:.7}
+.world-tv__chs{display:flex;gap:.4rem}
+.world-tv__chs button,.world-tv__close{height:2.6rem;min-width:2.6rem;padding:0 1rem;border:0;border-radius:99rem;background:rgba(232,219,195,.16);color:#e8dbc3;font:600 .95rem/1 var(--font);cursor:pointer;transition:background .2s,color .2s}
+.world-tv__chs button:hover{background:rgba(232,219,195,.3)}
+.world-tv__chs button.is-on,.world-tv__close{background:#e8dbc3;color:#17130d}
+.world-tv__close:hover{background:#f2e7d3}
+@media (max-width:40em){.world-tv{padding:1rem}.world-tv__bar{flex-wrap:wrap}.world-tv__info{flex-basis:100%}}

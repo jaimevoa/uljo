@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lexend:wght@300..700&family=Space+Grotesk:wght@300..700&display=swap">
 <script>/* pass 105: about.html?journal (in a frame, from his house on the home page): only the journal, already open */if (/[?&]journal\b/.test(location.search)) document.documentElement.classList.add("only-journal");</script>
 <link rel="stylesheet" href="assets/css/style.css?v=74">
-<link rel="stylesheet" href="assets/css/system.css?v=100">
+<link rel="stylesheet" href="assets/css/system.css?v=101">
+<link rel="stylesheet" href="assets/css/pass3.css?v=1">
 <script>/* pass 79: arriving from the water of the playground: the page opens in the water's light (about-world.js lets it go) */
 try { var th = +sessionStorage.getItem('uljo-through'); if (th && Date.now() - th < 9000) { var de = document.documentElement; de.classList.add('from-through'); de.style.background = '#000'; sessionStorage.removeItem('uljo-through');
   /* pass 90: the water's last picture, carried over: the page opens on it, and it melts into his face here (about-world.js) */
@@ -19,7 +20,7 @@ try { var th = +sessionStorage.getItem('uljo-through'); if (th && Date.now() - t
 </script>
 </head>
 <body class="page-about">
-<a class="contact-fab" href="mailto:jaime.voa@gmail.com">Contact me</a>
+<a class="contact-fab" href="contact.html">Contact me</a>
 
 <a class="skip" href="#main">Skip to content</a>
 
@@ -172,7 +173,7 @@ try { var th = +sessionStorage.getItem('uljo-through'); if (th && Date.now() - t
 
 </main>
 
-<script src="assets/js/main.js?v=132"></script>
+<script src="assets/js/main.js?v=133"></script>
 <script src="assets/js/about.js?v=18"></script>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
 <script type="module" src="assets/js/about-world.js?v=29"></script>

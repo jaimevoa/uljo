@@ -100,10 +100,22 @@ function terrainMaterial(U) {
 }
 
 /* ---------- every other model: wind, its own light, its glow ---------- */
+/* pass 3: the forest's light on a walk — warm light thrown up each trunk from its foot (as if lamps in the moss were aimed
+   at the trees), stronger near him, and a cool moon rim along every edge. U.walk fades it in only on a walk, so the title
+   view is untouched. */
+const WALK_GLSL = `
+  { float wnear = 1. - smoothstep(2.2, 11., distance(vWq, uMe));
+    float wup = 1. - vUp; float wpool = wup * wup * wup;
+    float wvar = .62 + .38 * sin(vPh * 3.7);
+    vec3 wwarm = mix(vec3(1., .52, .22), vec3(1., .78, .5), fract(vPh * .37));
+    float wfr = pow(1. - clamp(abs(dot(normal, normalize(vViewPosition))), 0., 1.), 3.);
+    totalEmissiveRadiance += uWalk * (diffuseColor.rgb * wwarm * wpool * wvar * (.3 + 1.05 * wnear) * uUpK + vec3(.5, .66, 1.) * wfr * (.05 + .13 * wnear) * (.35 + .65 * vUp)); }`;
+const UPK = { tree: 1.25, plant: .7, rock: .45, glowcap: .6, glowpetal: .6 };
+
 function patchProp(mat, U, { kind, glow = 0, height = 1, sway = 0 }) {
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uTime: U.time, uLift: U.lift, uPulse: U.pulse, uSway: { value: sway * height }, uH: { value: height }, uGlowK: { value: glow } });
-    sh.vertexShader = 'uniform float uTime, uSway, uH;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    Object.assign(sh.uniforms, { uTime: U.time, uLift: U.lift, uPulse: U.pulse, uSway: { value: sway * height }, uH: { value: height }, uGlowK: { value: glow }, uWalk: U.walk, uMe: U.me, uUpK: { value: UPK[kind] ?? .45 } });
+    sh.vertexShader = 'uniform float uTime, uSway, uH;\nvarying float vUp, vPh;\nvarying vec3 vWq;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
         float ph = dot(instanceMatrix[3].xyz, vec3(1.7, 2.3, 3.1));
       #else
@@ -111,8 +123,14 @@ function patchProp(mat, U, { kind, glow = 0, height = 1, sway = 0 }) {
       #endif
       { float hk = clamp(position.y / uH, 0., 1.); hk *= hk;
         transformed.x += (sin(uTime * 1.15 + ph) + .45 * sin(uTime * 2.7 + ph * 1.9)) * uSway * hk;
-        transformed.z += (cos(uTime * .9 + ph * 1.3) + .4 * sin(uTime * 2.3 + ph * .7)) * uSway * hk * .7; }`);
-    sh.fragmentShader = 'uniform float uTime, uLift, uGlowK, uPulse;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        transformed.z += (cos(uTime * .9 + ph * 1.3) + .4 * sin(uTime * 2.3 + ph * .7)) * uSway * hk * .7; }
+      vUp = clamp(position.y / uH, 0., 1.); vPh = ph;
+      #ifdef USE_INSTANCING
+        vWq = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;
+      #else
+        vWq = (modelMatrix * vec4(transformed, 1.)).xyz;
+      #endif`);
+    sh.fragmentShader = 'uniform float uTime, uLift, uGlowK, uPulse, uWalk, uUpK;\nuniform vec3 uMe;\nvarying float vUp, vPh;\nvarying vec3 vWq;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>${WALK_GLSL}
       { vec3 bc = diffuseColor.rgb; float mk = ${kind === 'glowcap' ? 'smoothstep(.02, .22, max(bc.g, bc.b) - bc.r) + smoothstep(.55, .9, min(bc.r, min(bc.g, bc.b)))' : kind === 'glowpetal' ? 'smoothstep(.03, .2, bc.b - bc.r) * smoothstep(.25, .6, bc.b)' : '0.'};
         totalEmissiveRadiance += bc * (uLift + uGlowK * mk * uPulse); }`);
   };
@@ -121,7 +139,7 @@ function patchProp(mat, U, { kind, glow = 0, height = 1, sway = 0 }) {
 
 export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = false, time, glow, focus, onProgress }) {
   const loader = makeLoader(renderer);
-  const U = { time, lift: { value: KIT.lift }, pulse: { value: 1 }, fire: { value: new THREE.Vector4(0, R, 0, 0) }, water: { value: 1 }, noise: { value: noiseTexture() }, ground: { value: null }, hasGround: { value: 0 } };
+  const U = { time, lift: { value: KIT.lift }, pulse: { value: 1 }, fire: { value: new THREE.Vector4(0, R, 0, 0) }, water: { value: 1 }, walk: { value: 0 }, me: { value: new THREE.Vector3(0, R, 0) }, noise: { value: noiseTexture() }, ground: { value: null }, hasGround: { value: 0 } };
   const kit = { U, parts: [], obstacles: [], sets: [], lib: {}, cabin: null, terrain: null, anchors: {}, info: {} };
   let got = 0, all = 3; const tick = (x) => { got++; if (onProgress) onProgress(got / all); return x; };
   const model = (rel) => loader.loadAsync(MODELS + rel).then(tick);
@@ -172,7 +190,12 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
       if (!o.isMesh) return;
       o.castShadow = true; o.receiveShadow = true; o.geometry.computeBoundingSphere();
       const mt = o.material; mt.metalness = 0; mt.roughness = .9; mt.envMapIntensity = .5; if (mt.normalScale) mt.normalScale.set(.45, .45); if (mt.map) mt.map.anisotropy = lite ? 4 : 8;
-      if (!mt.userData.lit) { mt.userData.lit = true; mt.onBeforeCompile = (sh) => { sh.uniforms.uLift = U.lift; sh.fragmentShader = 'uniform float uLift;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uLift;'); }; }
+      if (!mt.userData.lit) { mt.userData.lit = true; mt.onBeforeCompile = (sh) => {
+        Object.assign(sh.uniforms, { uLift: U.lift, uWalk: U.walk, uMe: U.me, uUpK: { value: UPK.tree }, uR: { value: R } });
+        sh.vertexShader = 'uniform float uR;\nvarying float vUp, vPh;\nvarying vec3 vWq;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+          vWq = (modelMatrix * vec4(transformed, 1.)).xyz; vUp = clamp((length(vWq) - uR - .15) / 4.2, 0., 1.); vPh = dot(floor(normalize(vWq) * 9.), vec3(1.7, 2.3, 3.1));`);
+        sh.fragmentShader = 'uniform float uLift, uWalk, uUpK;\nuniform vec3 uMe;\nvarying float vUp, vPh;\nvarying vec3 vWq;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uLift;' + WALK_GLSL); };
+        mt.customProgramCacheKey = () => 'oldfir'; }
       kit.parts.push(o);
     });
     scene.add(oldFile.scene); kit.oldFirs = oldFile.scene;

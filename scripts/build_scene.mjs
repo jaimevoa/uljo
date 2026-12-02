@@ -62,7 +62,7 @@ const inst = {};                                                     // asset id
 const placed = [];                                                   // {d, id, r} — for "never next to itself" and spacing
 function put(id, d, { height, width, yaw = rr(0, 6.283), sink = 0, jitter = .12, r = .3, group } = {}) {
   if (!have(id)) return false;
-  if (/^(tree_|old_fir)/.test(id) && !portalClear(d)) return false;
+  if (/^(tree_|old_fir)/.test(id) && (!portalClear(d) || onTrail(d, 1.8))) return false;      // (pass 3: never on the walking path)
   let s = height ? height / H(id) : width ? width / Wd(id) : 1; s *= 1 + rr(-jitter, jitter);
   (inst[id] ||= []).push([+d[0].toFixed(5), +d[1].toFixed(5), +d[2].toFixed(5), +yaw.toFixed(3), +s.toFixed(4), +(sink * H(id) * s).toFixed(3)]);      // sink = a share of the instance's height
   placed.push({ d, id, r: r * s, group: group || id });
@@ -105,7 +105,13 @@ for (const y of layout.planted_firs.yard) {
   const id = variant(opts, y.dir, 4.5) || variant(DARK, y.dir, 4.5); if (id) put(id, y.dir, { height: fit(id, want), yaw: y.yaw, sink: .022, r: .34 });
 }
 // the forest round the planet
+/* pass 3: the orange autumn trees are back, in the forest only — never in the title picture (the camp's side within 12 m,
+   and the strip the title camera looks across) */
+const WARMV = ['tree_conifer_warm_A', 'tree_conifer_warm_B', 'tree_conifer_warm_C'].filter(have);
+const inTitle = (d) => { if (arc(d, CAMP, R) < 12.5) return true; if (d[1] < .25) return false; const [x, z] = L.mapOf(d); return z > 2 && Math.abs(x) < 9; };
+let warmN = 0;
 for (const f of layout.planted_firs.forest) {
+  if (WARMV.length && !inTitle(f.dir) && rnd() < .42) { const id = variant(WARMV, f.dir, 5); if (id && put(id, f.dir, { height: fit(id, 3.9 * f.scale * 1.1), yaw: f.yaw, sink: .022, r: .34 })) { warmN++; continue; } }
   if (OLDV) { if (oldHas(f.dir)) continue; const id = variant(OLDV, f.dir, 5); put(id, f.dir, { height: 3.9 * f.scale * (f.sink || 1), yaw: f.yaw, sink: .04, r: .34, jitter: .06 }); continue; }
   const want = 3.9 * f.scale, id = variant(rnd() < .3 ? WARM : want < 3.6 ? DARK : ['tree_pine_dark_A', 'tree_pine_dark_B'], f.dir, 5);
   if (id) put(id, f.dir, { height: fit(id, want), yaw: f.yaw, sink: .028, r: .34 });

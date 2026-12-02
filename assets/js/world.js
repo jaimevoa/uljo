@@ -26,8 +26,8 @@ import { DRACOLoader } from '../vendor/DRACOLoader.js';
 import { makeQuests } from './quests.js?v=20';
 import { MeshoptSimplifier } from '../vendor/meshopt_simplifier.js';      // pass 104: a light copy of the fir
 import { swapTrees, liteFir, YARD } from './planet-trees.js?v=1';
-import { buildKit, KIT } from './scene/kit.js?v=2';
-import { makeWater, makeLife, LIFE } from './scene/life.js?v=2';      // scene-rebuild: the water, the moon, pollen, smoke, window light, and the scene's answers to the pointer and the menu       // scene-rebuild: the planet from separate pieces (terrain, cabin, instanced models)
+import { buildKit, KIT } from './scene/kit.js?v=3';
+import { makeWater, makeLife, LIFE } from './scene/life.js?v=3';      // scene-rebuild: the water, the moon, pollen, smoke, window light, and the scene's answers to the pointer and the menu       // scene-rebuild: the planet from separate pieces (terrain, cabin, instanced models)
 
 const hero = document.querySelector('[data-hero]');
 const canvas = document.querySelector('[data-world]');
@@ -293,7 +293,7 @@ async function start() {
         float head = exp(-(1. - x) * (1. - x) * 900.) * exp(-y * y * 9.);
         gl_FragColor = vec4((vec3(.55, .8, 1.) * tail * 1.5 + vec3(1., .97, .9) * head * 4.) * k, 1.); }`
   });
-  const INTRO_END = document.querySelector('[data-intro]') ? 1550 : 0;      // when the logo stands revealed (main.js: the intro ends at 1.55 s)
+  const INTRO_EL = document.querySelector('[data-intro]'), INTRO_END = INTRO_EL ? (+INTRO_EL.dataset.t0 || 300) + 1900 : 0;      // pass 3: the intro's overlay is gone 1.9 s after its first frame (index.html stamps that frame's time as data-t0)
   const meteor = { first: INTRO_END + 750, next: 0, fired: false, pool: [] };
   for (let i = 0; i < 4; i++) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), meteorMat.clone());
@@ -590,6 +590,9 @@ async function start() {
     gems.push(gm); return gm;
   }
   const TOWER = { plats: [], top: null, base: FIELD.c, on: -1, view: 0 };
+  /* pass 3: no platforms and no glowing rings in the game any more (the owner asked): the floating stones, their gems
+     and beacon, and the ring race are not built. The stones' list stays (quests.js reads it), with nothing drawn. */
+  const NO_TOWER = true;
   {
     const rockSide = new THREE.MeshStandardMaterial({ color: 0x6d6a82, roughness: .95 }), grassTop = new THREE.MeshStandardMaterial({ color: 0x4f8a3e, roughness: 1, emissive: 0x0d2208 });
     const rimMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(.35, .75, 1.3), fog: false });
@@ -597,16 +600,16 @@ async function start() {
     for (let i = 0; i <= N; i++) {
       const last = i === N, h = .95 + i * STEP, r = FIELD.g0 + h, rad = last ? 1.5 : .85;
       const dir = last ? FIELD.c.clone() : FIELD.dirAt(i * .9, RT * FIELD.g0 / r);
-      const g = new THREE.Group(); g.position.copy(dir).multiplyScalar(r); g.quaternion.setFromUnitVectors(UP, dir); scene.add(g);
+      const g = new THREE.Group(); g.position.copy(dir).multiplyScalar(r); g.quaternion.setFromUnitVectors(UP, dir); if (!NO_TOWER) scene.add(g);
       const body = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * .55, .32, 22, 1), [rockSide, grassTop, rockSide]); body.position.y = -.16; body.castShadow = true; body.receiveShadow = true; g.add(body);
       const tip = new THREE.Mesh(new THREE.ConeGeometry(rad * .5, .55, 9), rockSide); tip.rotation.x = Math.PI; tip.position.y = -.58; g.add(tip);
       const rim = new THREE.Mesh(new THREE.TorusGeometry(rad * .98, .018, 6, 40).rotateX(Math.PI / 2), rimMat); rim.position.y = .005; g.add(rim);
       TOWER.plats.push({ dir, r, rad, i });
-      if (!last) addGem(dir, r + .95, 'tower');           // on the last one stands the bulb (quests.js)
+      if (!last && !NO_TOWER) addGem(dir, r + .95, 'tower');           // on the last one stands the bulb (quests.js)
     }
     TOWER.top = TOWER.plats[N];
-    const beacon = glow(new THREE.Color(.55, .8, 1.4), 3.2, 2.2); beacon.position.copy(TOWER.top.dir).multiplyScalar(TOWER.top.r + 1.9); scene.add(beacon); TOWER.beacon = beacon;
-    for (let k = 0; k < 6; k++) { const d = FIELD.dirAt(k * 1.047 + .5, 1.15); addGem(d, ground(d) + .75, 'tower'); }      // a few at its foot, to show the way up
+    const beacon = glow(new THREE.Color(.55, .8, 1.4), 3.2, 2.2); beacon.position.copy(TOWER.top.dir).multiplyScalar(TOWER.top.r + 1.9); if (!NO_TOWER) scene.add(beacon); TOWER.beacon = beacon;
+    if (!NO_TOWER) for (let k = 0; k < 6; k++) { const d = FIELD.dirAt(k * 1.047 + .5, 1.15); addGem(d, ground(d) + .75, 'tower'); }      // a few at its foot, to show the way up
     /* and a line of them all along the lantern path, from the camp to the tower: they come up one after the other
        when the Recyco quest begins, and they are the way */
     { let L = 0, next = 4.2; for (let i = 1; i < TRAIL.length; i++) { L += TRAIL[i].angleTo(TRAIL[i - 1]) * R; if (L < next) continue; next += 1.9; if (TRAIL[i].dot(FIELD.c) > Math.cos(2.2 / FIELD.g0)) break; addGem(TRAIL[i], ground(TRAIL[i]) + .7, 'trail').order = gems.length; } }
@@ -617,7 +620,7 @@ async function start() {
     for (let k = 0; k < N; k++) {
       const a = k / N * 6.2832, dir = FIELD.dirAt(a, RR), ahead = FIELD.dirAt(a + .05, RR), g = new THREE.Group();
       const fw = ahead.clone().sub(dir).normalize(); fw.addScaledVector(dir, -fw.dot(dir)).normalize(); const x = V(0, 0, 0).crossVectors(dir, fw);
-      g.matrixAutoUpdate = false; g.matrix.makeBasis(x, dir, fw).setPosition(dir.clone().multiplyScalar(ground(dir))); scene.add(g);
+      g.matrixAutoUpdate = false; g.matrix.makeBasis(x, dir, fw).setPosition(dir.clone().multiplyScalar(ground(dir))); if (!NO_TOWER) scene.add(g);
       const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(.3, .6, 1), fog: false });
       const ring = new THREE.Mesh(new THREE.TorusGeometry(1.0, .06, 10, 40), mat); ring.position.y = 1.08; g.add(ring);
       RACE.gates.push({ dir, mat, ring });
@@ -1302,44 +1305,118 @@ async function start() {
   }
   /* pass 77 — Jaime's home. He asked Meshy for it: a cabin's living room, cosy and warm — a stone fireplace with its fire,
      an armchair and its blanket, a round rug, books, a guitar, a bed under a quilt and a lit window (home.glb; its floor
-     plan is home-map.json, for walking in it). What is not from the model: the elevator down to the Underground Lab —
-     the same one as before, set against the bare stretch of the back wall — and the record player of My Universe,
-     on a small table: it plays Desiderium. */
-  const elev = { doors: [], car: new THREE.Group(), group: new THREE.Group(), booth: new THREE.Group(), at: V(-.9, 0, -2.1), k: .8 };
-  const home = { loaded: false, loading: null, map: null, near: '', disc: null, spin: 0, playing: false, led: null, fire: null, t: 0 };
+     plan is home-map.json, for walking in it). Scene-rebuild pass 3 — what is not from the model: a hatch in the floor
+     that goes down to the Underground Lab (it was an elevator), his old television on its own little desk against the back
+     wall, playing his films, and a long low record cabinet at the foot of the bed — his records in its cubbies, the record
+     player of My Universe on top: it plays Desiderium. */
+  const elev = { doors: [], group: new THREE.Group() };      // (the room's group: the name is the elevator's, which it held)
+  const home = { loaded: false, loading: null, map: null, near: '', disc: null, spin: 0, playing: false, led: null, fire: null, t: 0, video: null, screen: null };
   const JT = V(2.62, 0, 1.2);                                // pass 105: the little table his journal lies on
-  const TT = V(2.62, 0, -.3);                                // the record player's table, in metres from the middle of the room
+  const TRAP = { at: V(-1.65, 0, -.4), w: .9, d: .9, open: 0, lid: null, light: null, hole: null };      // the hatch, in metres from the middle of the room
+  const TVP = V(-.8, 0, -2.1), TVK = 1.9;                  // the television (its model is one unit tall, desk and all)
+  const VD = V(1.85, 0, -1.32), VDL = 1.7, VDD = .42, VDH = .62;      // the record cabinet: where, how long, deep and tall
+  const TT = V(VD.x + .4, 0, VD.z);                         // the record player, on top of it
+  /* the records he loves, in the cabinet (the first stands on top, face out). A record is { title, artist, color }. */
+  const HOME_ALBUMS = [{ title: 'Desiderium', artist: 'Jaime', color: '#d8572a' }];
   {
     const flatM = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .85 }, o));
-    const add = (geo, mat, x, y, z, parent) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); (parent || elev.booth).add(m); return m; };
+    const add = (geo, mat, x, y, z, parent) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
     elev.group.position.copy(ROOM); scene.add(elev.group);
     /* the dark the room floats in */
     add(new THREE.SphereGeometry(40, 24, 16), new THREE.MeshBasicMaterial({ color: 0x0b0806, side: THREE.BackSide, fog: false }), 0, 0, 0, elev.group);
     add(new THREE.CircleGeometry(16, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x100b08, fog: false }), 0, -.6, 0, elev.group);
-    /* the elevator: a booth against the back wall — two wide pillars the doors slide into, a lintel with its sign, the car between them */
-    elev.booth.position.copy(elev.at); elev.booth.scale.setScalar(elev.k); elev.group.add(elev.booth);
-    const metal = flatM(0x4a5058, { roughness: .45, metalness: .5 }), steel = flatM(0xaab3bd, { roughness: .35, metalness: .6 });
-    [-1, 1].forEach((sgn) => add(new THREE.BoxGeometry(.8, 2.5, 1.18), metal, sgn * 1.15, 1.25, 0));
-    add(new THREE.BoxGeometry(3.1, .4, 1.18), metal, 0, 2.5, 0);
-    elev.car.position.set(0, 0, -.01); elev.booth.add(elev.car);
-    add(new THREE.BoxGeometry(1.5, 2.3, 1.12), flatM(0xcfd6de, { side: THREE.BackSide, roughness: .6 }), 0, 1.15, 0, elev.car);
-    add(new THREE.BoxGeometry(1.5, .04, 1.12), flatM(0x5a6068), 0, .01, 0, elev.car);
-    add(new THREE.BoxGeometry(.5, .04, .5), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.5, 1.2) }), 0, 2.27, 0, elev.car);
-    [-1, 1].forEach((sgn) => { const d = add(new THREE.BoxGeometry(.75, 2.3, .05), steel, sgn * .375, 1.15, .55); d.userData.sgn = sgn; elev.doors.push(d); });
-    add(new THREE.BoxGeometry(.5, .2, .03), new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, 1.0, 1.9) }), 0, 2.5, .6);       // the sign: lit, an arrow down
-    const tri = new THREE.Shape(); tri.moveTo(-.07, .05); tri.lineTo(.07, .05); tri.lineTo(0, -.06); tri.closePath();
-    add(new THREE.ShapeGeometry(tri), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.4, 2.4) }), 0, 2.5, .62);
-    add(new THREE.BoxGeometry(.1, .16, .03), flatM(0x2c3036), 1.0, 1.15, .6); add(new THREE.CylinderGeometry(.025, .025, .02, 16).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.2, .5) }), 1.0, 1.15, .62);
-    const lamp2 = new THREE.PointLight(0xdfe9ff, 3, 5, 1.6); lamp2.position.set(0, 1.8, .01); elev.booth.add(lamp2);
+    /* wood with a grain (a grey picture of it, coloured by each material) */
+    const grain = (() => {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 512; const x = c.getContext('2d');
+      x.fillStyle = '#dcdcdc'; x.fillRect(0, 0, 128, 512);
+      for (let i = 0; i < 140; i++) { x.fillStyle = 'rgba(' + (rnd() < .6 ? '60,60,60' : '255,255,255') + ',' + (.04 + rnd() * .1).toFixed(3) + ')'; x.fillRect(rnd() * 128, 0, .6 + rnd() * 2.4, 512); }
+      for (let i = 0; i < 22; i++) { x.strokeStyle = 'rgba(40,40,40,.13)'; x.lineWidth = 1 + rnd(); x.beginPath(); const gx = rnd() * 128; x.moveTo(gx, 0); for (let y = 0; y <= 512; y += 12) x.lineTo(gx + Math.sin(y * .018 + i * 1.7) * 3.5, y); x.stroke(); }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+    })();
+    const woodM = (c) => new THREE.MeshStandardMaterial({ color: c, map: grain, roughness: .72, emissive: c, emissiveMap: grain, emissiveIntensity: .28 });
+    const iron = flatM(0x2a2622, { roughness: .45, metalness: .65 });
     /* the room's own light: the fire, the lamp by the bed, the window, and a little of the night from the open side */
     home.fire = new THREE.PointLight(0xff8a3c, 16, 9, 1.5); home.fire.position.set(-2.55, .6, .95); elev.group.add(home.fire);
     [[0xffd29a, 10, 8, 2.75, 1.5, -2.0], [0xffe2bd, 11, 13, 0, 3.3, .5], [0xffc58a, 6, 7, 1.9, 1.6, -2.4], [0x9ab8ff, 4, 12, 3.6, 2.6, 3.4]].forEach((q) => { const l = new THREE.PointLight(q[0], q[1], q[2], 1.5); l.position.set(q[3], q[4], q[5]); elev.group.add(l); });
-    /* the record player's table: a plain small one, by the open side */
-    const wood = flatM(0x7a4a28, { roughness: .7 }), tbl = new THREE.Group(); tbl.position.copy(TT); elev.group.add(tbl);
-    add(new THREE.BoxGeometry(.56, .04, .86), wood, 0, .6, 0, tbl); add(new THREE.BoxGeometry(.5, .03, .8), flatM(0x5c371d), 0, .2, 0, tbl);
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach((q) => add(new THREE.BoxGeometry(.045, .6, .045), wood, q[0] * .24, .3, q[1] * .39, tbl));
-    home.table = tbl;
-    /* pass 105: his journal lies on a second small table beside it. E there opens it: the same journal as on My Universe,
+
+    /* the hatch: an oak lid in an iron-strapped frame, hinged at its back. Under it a shaft goes down, boarded, a ladder on
+       its far wall, a warm light at its foot — drawn by one flat picture that works out, for each point of it, which wall
+       of the shaft the eye would meet (the floor cannot be cut) */
+    const trapG = new THREE.Group(); trapG.position.copy(TRAP.at); elev.group.add(trapG);
+    TRAP.hole = add(new THREE.PlaneGeometry(TRAP.w, TRAP.d).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+      uniforms: { uC: { value: new THREE.Vector3().copy(ROOM).add(TRAP.at).setY(ROOM.y + .033) }, uS: { value: new THREE.Vector3(TRAP.w * .5, 1.8, TRAP.d * .5) }, uOpen: { value: 0 } },
+      vertexShader: 'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+      fragmentShader: `uniform vec3 uC, uS; uniform float uOpen; varying vec3 vW;
+        float hsh(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+        void main() {
+          vec3 p = vW - uC, d = normalize(vW - cameraPosition);
+          float tx = (sign(d.x) * uS.x - p.x) / d.x, tz = (sign(d.z) * uS.z - p.z) / d.z, ty = (-uS.y - p.y) / min(d.y, -1e-4);
+          float t = min(min(tx, tz), ty); vec3 h = p + d * t; float dep = clamp(-h.y / uS.y, 0., 1.);
+          vec3 col;
+          if (t == ty) { vec2 q = floor(h.xz * 7.); col = vec3(.34, .29, .25) * (.75 + .35 * hsh(q)); }
+          else {
+            float u = t == tx ? h.z : h.x, f = fract(u * 6.5 + .5);
+            col = vec3(.3, .19, .11) * (.75 + .25 * hsh(vec2(floor(u * 6.5), t == tx ? 1. : 2.))) * smoothstep(0., .06, f) * smoothstep(1., .94, f);
+            if (t == tz && d.z < 0. && abs(h.x) < .21 && (abs(h.x) > .17 || fract(h.y * 3.3) < .13)) col = vec3(.5, .33, .19);
+          }
+          col *= vec3(1., .64, .36) * (.14 + 1.7 * pow(dep, 1.6)) * (.25 + .75 * uOpen);
+          col *= .3 + .7 * smoothstep(0., .25, -h.y);
+          gl_FragColor = vec4(col, 1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }` }), 0, .033, 0, trapG);
+    const frameW = woodM(0x5a3a20), lidW = woodM(0x8a5a34), FW = .07, FH = .035;
+    [[0, -(TRAP.d + FW) / 2, TRAP.w + 2 * FW, FW], [0, (TRAP.d + FW) / 2, TRAP.w + 2 * FW, FW], [-(TRAP.w + FW) / 2, 0, FW, TRAP.d], [(TRAP.w + FW) / 2, 0, FW, TRAP.d]].forEach(([x, z, a, b]) => add(new THREE.BoxGeometry(a, FH, b), frameW, x, FH / 2, z, trapG));
+    const hinge = new THREE.Group(); hinge.position.set(0, FH, -TRAP.d / 2); trapG.add(hinge); TRAP.lid = hinge;
+    for (let i = 0, n = 5, pw = TRAP.w / n; i < n; i++) { const pl = add(new THREE.BoxGeometry(pw - .008, .04, TRAP.d), lidW, -TRAP.w / 2 + pw * (i + .5), .02, TRAP.d / 2, hinge); pl.rotation.y = (rnd() - .5) * .006; }
+    [.15, TRAP.d - .15].forEach((z) => add(new THREE.BoxGeometry(TRAP.w + .02, .01, .075), iron, 0, .045, z, hinge));
+    add(new THREE.TorusGeometry(.06, .011, 8, 28).rotateX(Math.PI / 2), iron, 0, .047, TRAP.d - .09, hinge);
+    add(new THREE.BoxGeometry(.05, .02, .05), iron, 0, .048, TRAP.d - .03, hinge);
+    [-1, 1].forEach((sg) => add(new THREE.CylinderGeometry(.018, .018, .13, 10).rotateZ(Math.PI / 2), iron, sg * TRAP.w * .3, .01, 0, hinge));
+    TRAP.light = new THREE.PointLight(0xff9448, 0, 3.4, 1.6); TRAP.light.position.set(0, .14, .25); trapG.add(TRAP.light);
+
+    /* the television's light on the wall and the floor (the set itself comes with the room: homeLoad) */
+    home.tvG = new THREE.Group(); home.tvG.position.copy(TVP); elev.group.add(home.tvG);
+    home.tvLight = new THREE.PointLight(0x9fc4ff, 1.6, 3.2, 1.6); home.tvLight.position.set(0, 1.0, .6); home.tvG.add(home.tvLight);
+
+    /* the record cabinet: walnut, four open cubbies of records, on short legs; on top the record player and, face out,
+       Desiderium */
+    const cab = new THREE.Group(); cab.position.copy(VD); elev.group.add(cab); home.table = cab;
+    const walnut = woodM(0x5b3a22), legM = flatM(0x2b1d12, { roughness: .6 });
+    const L = VDL, D = VDD, H = VDH, LEG = .12, T = .025, NC = 4, cw = (L - T * (NC + 1)) / NC;
+    add(new THREE.BoxGeometry(L, T, D), walnut, 0, H - T / 2, 0, cab);
+    add(new THREE.BoxGeometry(L - .02, T, D - .02), walnut, 0, LEG + T / 2, 0, cab);
+    [-1, 1].forEach((sg) => add(new THREE.BoxGeometry(T, H - LEG, D), walnut, sg * (L - T) / 2, LEG + (H - LEG) / 2, 0, cab));
+    add(new THREE.BoxGeometry(L, H - LEG, .012), walnut, 0, LEG + (H - LEG) / 2, -D / 2 + .006, cab);
+    for (let i = 1; i < NC; i++) add(new THREE.BoxGeometry(T, H - LEG - 2 * T, D - .02), walnut, -L / 2 + T / 2 + i * (cw + T), LEG + (H - LEG) / 2, 0, cab);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a2, b2]) => add(new THREE.CylinderGeometry(.02, .013, LEG, 10), legM, a2 * (L / 2 - .08), LEG / 2, b2 * (D / 2 - .07), cab));
+    { /* the records: sleeves on end, a few leaning where a cubby is not full */
+      const PAL = ['#e7dfcf', '#1e1e1e', '#a33b2b', '#e0b44a', '#3d5a73', '#6f8f6a', '#c9773a', '#f2ede2', '#14213d', '#8c4a6b', '#b7a27d', '#5e3b2d', '#d6604d', '#7a8fa6', '#2f4f4f', '#d9c27a'];
+      const S = .315, TH = .0062, list = [];
+      for (let c = 0; c < NC; c++) {
+        const x0 = -L / 2 + T + c * (cw + T), n = Math.floor((cw - (c % 2 ? .07 : .01)) / (TH + .0008)) - (c === 1 ? 14 : 0);
+        for (let i = 0; i < n; i++) list.push({ x: x0 + .004 + i * (TH + .0008) + TH / 2, lean: 0 });
+        if (c % 2) { const last = list[list.length - 1]; for (let k = 0; k < 6; k++) list.push({ x: last.x + .012 + k * (TH + .0008), lean: -.2 }); }
+      }
+      const sl = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .62 }), list.length), o3 = new THREE.Object3D(), col = new THREE.Color();
+      list.forEach((q, i) => {
+        const h = S * (1 - rnd() * .015), sy = LEG + T + .002;
+        o3.rotation.set(0, (rnd() - .5) * .02, q.lean); o3.position.set(q.x - Math.sin(q.lean) * h / 2, sy + Math.cos(q.lean) * h / 2, .015 + (rnd() - .5) * .012); o3.scale.set(TH, h, S); o3.updateMatrix(); sl.setMatrixAt(i, o3.matrix);
+        sl.setColorAt(i, col.set(PAL[Math.floor(rnd() * PAL.length)]).multiplyScalar(.82 + rnd() * .3));
+      });
+      cab.add(sl);
+      /* three lying on top, as if just looked through */
+      [0, 1, 2].forEach((k) => { const r = add(new THREE.BoxGeometry(S, TH, S), flatM(PAL[[2, 4, 7][k]], { roughness: .6 }), -.12 + k * .012, H + TH * (k + .5), .005 + k * .01, cab); r.rotation.y = (k - 1) * .09; });
+    }
+    /* Desiderium, face out on a little stand (its cover is put on in homeLoad) */
+    home.sleeve = add(new THREE.PlaneGeometry(.315, .315), new THREE.MeshStandardMaterial({ color: HOME_ALBUMS[0].color, roughness: .55, emissive: 0xffffff, emissiveIntensity: .18 }), -.56, H + .17, -.07, cab);
+    home.sleeve.rotation.x = -.16;
+    add(new THREE.BoxGeometry(.315, .3, .006), flatM(0x161210), -.56, H + .155, -.095, cab).rotation.x = -.16;
+    add(new THREE.BoxGeometry(.24, .012, .06), walnut, -.56, H + .006, .0, cab);
+    home.ttMount = new THREE.Group(); home.ttMount.position.set(TT.x - VD.x, H, 0); cab.add(home.ttMount);
+    const recLamp = new THREE.PointLight(0xffd09a, 2.4, 2.6, 1.6); recLamp.position.set(-.2, 1.25, .55); cab.add(recLamp);
+
+    /* pass 105: his journal lies on a small table by the open side. E there opens it: the same journal as on My Universe,
        its pages and his pictures, laid over the room (openJournal) */
     { const jt = new THREE.Group(); jt.position.copy(JT); elev.group.add(jt); home.jtable = jt;
       const wd = flatM(0x6b4526, { emissive: 0x1c1008 });
@@ -1352,12 +1429,27 @@ async function start() {
   function homeLoad() {
     if (home.loading) return home.loading;
     home.loading = Promise.all([loadGLB('../models/home.glb?v=1'), fetch(new URL('../models/home-map.json?v=1', import.meta.url)).then((r) => r.json()), loadGLB('../models/turntable.glb?v=1').catch(() => null),
-      new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = new URL('../img/about/desiderium-640.webp', import.meta.url).href; })]).then(([g, map, tt, cover]) => {
+      new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = new URL('../img/about/desiderium-640.webp', import.meta.url).href; }),
+      loadGLB('../models/tv.glb?v=1').catch(() => null)]).then(([g, map, tt, cover, tv]) => {
       const m = g.scene; m.scale.setScalar(HS); m.position.y = -HFLOOR * HS;
       m.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; const mt = o.material; mt.metalness = 0; mt.roughness = .9; mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.46, .41, .36); mt.envMapIntensity = .2; if (mt.map) mt.map.anisotropy = 8; } });
       elev.group.add(m); home.map = map;
-      if (tt) {                                              // the record player, turned to face the room; its record wears the single's cover for a label
-        const K = .56, tg = new THREE.Group(); tg.position.set(0, .62, 0); tg.rotation.y = -Math.PI / 2; home.table.add(tg);
+      if (cover && home.sleeve) { const ct = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 512; c.getContext('2d').drawImage(cover, 0, 0, 512, 512); return c; })()); ct.colorSpace = THREE.SRGBColorSpace; ct.anisotropy = 8; const sm = home.sleeve.material; sm.map = ct; sm.emissiveMap = ct; sm.color.set(0xffffff); sm.needsUpdate = true; }
+      if (tv) {                                              // scene-rebuild pass 3: his old television, on its own little desk, playing the Dolomites
+        tv.scene.traverse((o) => { if (o.isMesh) { const mt = o.material; mt.metalness = 0; mt.roughness = .62; mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.3, .28, .26); mt.envMapIntensity = .2; if (mt.map) mt.map.anisotropy = 8; } });
+        tv.scene.scale.setScalar(TVK); home.tvG.add(tv.scene);
+        const vid = home.video = document.createElement('video'); vid.muted = true; vid.loop = true; vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.preload = 'none';
+        vid.src = new URL('../video/tv-dolomites.mp4', import.meta.url).href;
+        const sm = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.05, 1.05, 1.05), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+        new THREE.TextureLoader().load(new URL('../img/about/tv-dolomites-cover.webp', import.meta.url).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; if (!sm.map) { sm.map = t; sm.needsUpdate = true; } });
+        vid.addEventListener('playing', () => { if (sm.map && sm.map.isVideoTexture) return; const vt = new THREE.VideoTexture(vid); vt.colorSpace = THREE.SRGBColorSpace; vt.repeat.set(1, .94); vt.offset.set(0, .03); sm.map = vt; sm.needsUpdate = true; });
+        const sg = new THREE.PlaneGeometry(.35, .245, 16, 12), sp = sg.attributes.position;      // bent like the set's glass (it bulges .04 at its middle)
+        for (let i = 0; i < sp.count; i++) sp.setZ(i, .129 - .77 * sp.getX(i) ** 2 - 1.2 * sp.getY(i) ** 2);
+        home.screen = new THREE.Mesh(sg, sm); home.screen.position.set(-.049 * TVK, .626 * TVK, 0); home.screen.scale.setScalar(TVK); home.tvG.add(home.screen);
+        if (inside.on && inside.kind === 'house') vid.play().catch(() => {});
+      }
+      if (tt) {                                              // the record player, on the cabinet, facing the room; its record wears the single's cover for a label
+        const K = .42, tg = new THREE.Group(); home.ttMount.add(tg);
         tt.scene.traverse((o) => { if (o.isMesh) { const mt = o.material; mt.metalness = 0; mt.roughness = .55; mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.2, .19, .18); if (mt.map) mt.map.anisotropy = 8; } });
         tt.scene.scale.setScalar(K); tg.add(tt.scene);
         const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
@@ -1385,8 +1477,9 @@ async function start() {
   function homeH(x, z) { const P = home.map; if (!P) return 0; const i = Math.round((x / HS - P.x0) / P.cell), j = Math.round((z / HS - P.z0) / P.cell); if (i < 0 || j < 0 || i >= P.nx || j >= P.nz) return null; const h = P.h[j * P.nx + i]; return h < 0 ? null : (h - HFLOOR) * HS; }
   function homeStand(x, z, y) {
     if (x > 3.02 || z > 2.62) return null;                   // its two open sides: no further
-    if (Math.abs(x - elev.at.x) < 1.34 && z < elev.at.z + .66) return null;      // the booth
-    if (Math.abs(x - TT.x) < .5 && Math.abs(z - TT.z) < .66) return null;         // the record player's table
+    if (Math.abs(x - TRAP.at.x) < TRAP.w / 2 + .14 && Math.abs(z - TRAP.at.z) < TRAP.d / 2 + .14) return null;      // the hatch (he goes round it)
+    if (Math.abs(x - TVP.x) < .34 * TVK + .16 && z < TVP.z + .22 * TVK + .24) return null;                  // the television's desk
+    if (Math.abs(x - VD.x) < VDL / 2 + .18 && Math.abs(z - VD.z) < VDD / 2 + .22) return null;      // the record cabinet
     if (Math.hypot(x - JT.x, z - JT.z) < .5) return null;                         // the journal's table
     const h = homeH(x, z); if (h == null) return null;
     return (h - y < .2 && y - h < .4) ? h : null;
@@ -1405,13 +1498,13 @@ async function start() {
     } else player.speed = 0;
     const g = homeH(p.x, p.z); if (g != null && g < .3) p.y += (g - p.y) * (1 - Math.pow(.0002, dt));
   }
-  function homeGo(x, z, dt, sp) {                            // a few steps he takes by himself (into the elevator)
+  function homeGo(x, z, dt, sp) {                            // a few steps he takes by himself (to the hatch, and down)
     const p = inside.pos, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), st = sp * dt;
     if (d <= st) { p.x = x; p.z = z; player.speed = 0; return true; }
     p.x += dx / d * st; p.z += dz / d * st; v1.set(dx / d, 0, dz / d); inside.fwd.lerp(v1, 1 - Math.pow(.002, dt)).normalize();
     player.speed = sp; player.phase += sp * dt * 3.1; return false;
   }
-  const HOME_CTA = { lift: ['The elevator', 'Go down'], tt: ['Record player', 'Play Desiderium'], journal: ['My journal', 'Open my journal'], out: ['', 'Go outside'] };
+  const HOME_CTA = { hatch: ['The hatch', 'Go down to the Lab'], tv: ['My TV', 'Watch my videos'], tt: ['My records', 'Play Desiderium'], journal: ['My journal', 'Open my journal'], out: ['', 'Go outside'] };
   function homeNear(kind) {
     if (kind === home.near) return; home.near = kind;
     if (!placeEl) return;
@@ -1420,7 +1513,8 @@ async function start() {
   }
   function homeAct() {                                     // E, or the button: what it does depends on where he stands
     if (!inside.on || inside.kind !== 'house' || inside.state !== 2) return;
-    if (home.near === 'lift') { inside.state = 3; inside.t = 0; inside.path = [[elev.at.x, elev.at.z + 1.05], [elev.at.x, elev.at.z + .02]]; homeNear(''); }
+    if (home.near === 'hatch') { inside.state = 3; inside.t = 0; inside.path = [[TRAP.at.x, TRAP.at.z + TRAP.d / 2 + .34]]; homeNear(''); }
+    else if (home.near === 'tv') openTV();
     else if (home.near === 'tt') { home.playing = !home.playing; musicTo(home.playing ? .8 : 0, 1.1); soundOn(); const k = home.near; home.near = ''; homeNear(k); }
     else if (home.near === 'journal') openJournal();
     else if (home.near === 'out') outside();
@@ -1438,17 +1532,49 @@ async function start() {
   }
   function closeJournal() { if (!journalEl) return; const o = journalEl; journalEl = null; o.classList.remove('is-on'); setTimeout(() => o.remove(), 450); const k = home.near; home.near = ''; homeNear(k); }
   window.addEventListener('message', (e) => { if (e.data && e.data.uljo === 'journal-closed') closeJournal(); });
+  /* scene-rebuild pass 3: the television — E there opens his films, laid over the room: the same two channels as the
+     television of My Universe (his six minutes at Cégeps en spectacle, and the Dolomites) */
+  const TV_CH = [
+    { yt: 'PSomwu9KssM', start: 6620, end: 6990, title: 'Live at C\u00e9geps en spectacle 2024', sub: 'Me, playing Ronroco \u00b7 C\u00e9gep du Vieux Montr\u00e9al' },
+    { film: 'assets/video/tv-dolomites.mp4', poster: 'assets/img/about/tv-dolomites-cover.webp', title: 'The Dolomites, 2023', sub: 'Exploring the Dolomites \u00b7 Italy' }];
+  let tvEl = null;
+  function openTV(ch = 0) {
+    if (tvEl) return;
+    for (const k in keys) keys[k] = false; player.speed = 0;
+    const o = tvEl = document.createElement('div'); o.className = 'world-tv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Jaime\u2019s videos');
+    o.innerHTML = '<div class="world-tv__box"><div class="world-tv__screen" data-tv-screen></div><div class="world-tv__bar"><div class="world-tv__info"><b data-tv-title></b><span data-tv-sub></span></div>'
+      + '<div class="world-tv__chs">' + TV_CH.map((c, i) => '<button type="button" data-tv-ch="' + i + '" aria-label="Channel ' + (i + 1) + '">' + (i + 1) + '</button>').join('') + '</div>'
+      + '<button type="button" class="world-tv__close" data-tv-close>Close</button></div></div>';
+    document.body.appendChild(o);
+    const tune = (i) => {
+      const c = TV_CH[i], sc = o.querySelector('[data-tv-screen]');
+      sc.innerHTML = c.yt ? '<iframe title="' + c.title + '" src="https://www.youtube-nocookie.com/embed/' + c.yt + '?start=' + c.start + '&end=' + c.end + '&autoplay=1&rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'
+        : '<video src="' + c.film + '"' + (c.poster ? ' poster="' + c.poster + '"' : '') + ' controls autoplay playsinline></video>';
+      o.querySelector('[data-tv-title]').textContent = c.title; o.querySelector('[data-tv-sub]').textContent = c.sub;
+      o.querySelectorAll('[data-tv-ch]').forEach((b) => b.classList.toggle('is-on', +b.dataset.tvCh === i));
+    };
+    o.addEventListener('click', (e) => { const b = e.target.closest('[data-tv-ch]'); if (b) tune(+b.dataset.tvCh); else if (e.target.closest('[data-tv-close]') || e.target === o) closeTV(); });
+    tune(ch); home.tvMusic = music.want; musicTo(0, .6);
+    requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add('is-on')));
+    if (placeEl) placeEl.classList.remove('is-on');
+  }
+  function closeTV() {
+    if (!tvEl) return; const o = tvEl; tvEl = null; o.classList.remove('is-on'); setTimeout(() => o.remove(), 420);
+    if (home.tvMusic) musicTo(home.tvMusic, 1.2);
+    const k = home.near; home.near = ''; homeNear(k);
+  }
   function goInside() {                                    // through the door
     const go = () => {
-      inside.on = true; inside.kind = 'house'; inside.base = ROOM; inside.state = 1; inside.t = 0; inside.drop = 0; inside.doors = 1; inside.path = null;
+      inside.on = true; inside.kind = 'house'; inside.base = ROOM; inside.state = 1; inside.t = 0; inside.drop = 0; inside.path = null;
       inside.pos.set(1.7, 0, 2.5); inside.fwd.set(-.45, 0, -1).normalize(); player.speed = 0; home.near = ''; home.playing = false; home.spin = 0;
-      elev.group.visible = true; elev.car.position.y = 0; for (const k in keys) keys[k] = false;
+      elev.group.visible = true; TRAP.open = 0; for (const k in keys) keys[k] = false;
+      if (home.video) home.video.play().catch(() => {});
       travel = null; zoomSeq = null; nearP = null;
       if (mapEl) mapEl.hidden = true;
       if (placeEl) { placeEl.classList.remove('is-on'); placeEl.hidden = true; }
       visit('lab');
       setTimeout(() => document.body.classList.remove('is-landing'), 80);
-      if (!home.greeted) { home.greeted = true; setTimeout(() => { if (inside.on && inside.kind === 'house') say('Jaime\u2019s home! Make yourself comfortable. The elevator at the back goes down to his Underground Lab.', false); }, 900); }
+      if (!home.greeted) { home.greeted = true; setTimeout(() => { if (inside.on && inside.kind === 'house') say('Jaime\u2019s home! Make yourself comfortable. The hatch in the floor goes down to his Underground Lab.', false); }, 900); }
     };
     if (home.loaded) go(); else { document.body.classList.add('is-landing'); homeLoad().then(() => { if (mode === 'walk') go(); else document.body.classList.remove('is-landing'); }); }
   }
@@ -1464,6 +1590,7 @@ async function start() {
     const was = inside.kind;
     if (was !== 'house') Q.left(was);
     inside.on = false; inside.state = 0; inside.kind = 'house'; inside.base = ROOM; elev.group.visible = false; leavingTo = null; home.near = ''; home.playing = false;
+    if (home.video) home.video.pause(); closeTV(); closeJournal();
     if (mapEl && mode === 'walk') mapEl.hidden = false;
     if (placeEl) { placeEl.classList.remove('is-on'); placeEl.hidden = true; }
     DOOR.k = 0;
@@ -1475,7 +1602,7 @@ async function start() {
     if (mode === 'walk') musicTo(BG, 1.8);
   }
   function takeLift() { homeAct(); }
-  function insideStep(dt) {                                // at home: he walks where he likes; at the elevator a press takes him in, the doors shut, it goes down
+  function insideStep(dt) {                                // at home: he walks where he likes; at the hatch a press opens it and he climbs down
     inside.t += dt;
     if (inside.kind !== 'house') { Q.indoorStep(dt); return; }
     const p = inside.pos;
@@ -1485,17 +1612,22 @@ async function start() {
     if (home.led) home.led.intensity = .3 + home.spin * 1.8;
     if (inside.state === 1) { if (homeGo(1.25, 1.75, dt, 1.5)) inside.state = 2; }
     else if (inside.state === 2) {
-      homeRoam(dt); inside.doors = Math.min(1, inside.doors + dt * 1.2);
-      homeNear(Math.hypot(p.x - elev.at.x, p.z - elev.at.z - 1.1) < 1.15 ? 'lift' : Math.hypot(p.x - TT.x + .5, p.z - TT.z) < .78 ? 'tt' : Math.hypot(p.x - JT.x + .5, p.z - JT.z) < .78 ? 'journal' : (p.z > 2.25 || p.x > 2.7) ? 'out' : '');
+      homeRoam(dt);
+      const near = Math.hypot(p.x - TVP.x, p.z - TVP.z - 1.15) < .72 ? 'tv' : Math.hypot(p.x - TRAP.at.x, p.z - TRAP.at.z) < 1.0 ? 'hatch'
+        : (Math.abs(p.x - VD.x) < VDL / 2 + .1 && p.z - VD.z > .2 && p.z - VD.z < 1.15) ? 'tt' : Math.hypot(p.x - JT.x + .5, p.z - JT.z) < .78 ? 'journal' : (p.z > 2.25 || p.x > 2.7) ? 'out' : '';
+      homeNear(near);
+      TRAP.open += ((near === 'hatch' ? .1 : 0) - TRAP.open) * (1 - Math.pow(.05, dt));      // it lifts a crack as he comes near: light under it
     }
-    else if (inside.state === 3) { if (!inside.path.length) { inside.state = 4; inside.t = 0; inside.fwd.set(0, 0, 1); player.speed = 0; } else if (homeGo(inside.path[0][0], inside.path[0][1], dt, 1.5)) inside.path.shift(); }
-    else if (inside.state === 4) { player.speed = 0; inside.fwd.lerp(v1.set(0, 0, 1), 1 - Math.pow(.01, dt)).normalize(); inside.doors = Math.max(0, 1 - inside.t / .9); if (inside.t > 1.1) { inside.state = 5; inside.t = 0; } }
+    else if (inside.state === 3) { if (!inside.path.length) { inside.state = 4; inside.t = 0; player.speed = 0; } else if (homeGo(inside.path[0][0], inside.path[0][1], dt, 1.5)) inside.path.shift(); }
+    else if (inside.state === 4) { player.speed = 0; inside.fwd.lerp(v1.set(0, 0, -1), 1 - Math.pow(.01, dt)).normalize(); TRAP.open = Math.max(TRAP.open, sst(0, .85, inside.t)); if (inside.t > 1.0) { inside.state = 5; inside.t = 0; } }
     else if (inside.state === 5) {
-      inside.drop = 2.6 * sst(0, 2.0, inside.t); elev.car.position.y = -inside.drop / elev.k;
+      if (inside.t < .6) homeGo(TRAP.at.x, TRAP.at.z, dt, 1.1); else player.speed = 0;
+      inside.drop = 2.6 * sst(.3, 2.0, inside.t);
       if (inside.t > 1.1 && !document.body.classList.contains('is-landing')) document.body.classList.add('is-landing');
       if (inside.t > 1.7) { inside.state = 6; outside(); leaveWalk(true); setTimeout(() => { const el = document.querySelector('#work'); if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' }); }, 415); }
     }
-    elev.doors.forEach((d) => { d.position.x = d.userData.sgn * (.375 + .74 * inside.doors); });
+    TRAP.lid.rotation.x = -1.85 * TRAP.open; TRAP.hole.material.uniforms.uOpen.value = TRAP.open;
+    TRAP.light.intensity = .5 + TRAP.open * (3.6 + .5 * Math.sin(home.t * 9.1) * Math.sin(home.t * 5.3 + 1.1));
   }
   /* a soft dark under him, so he stands on the grass and not above it */
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.ShaderMaterial({
@@ -1516,7 +1648,7 @@ async function start() {
   const eviLight = new THREE.PointLight(0x6cc6ff, 8, 8, 1.6);          // she is his lamp on the night side
   evi.add(eviLight);
   const eviPos = V(0, 0, 0);
-  evi.visible = false;                                     // pass 104: no Evi any more (he asked): her model, her glow and her light are off; her words' box is hidden in the CSS
+  evi.visible = true;                                      // pass 3: Evi is back (the owner asked). (pass 104: no Evi any more (he asked): her model, her glow and her light are off; her words' box is hidden in the CSS
   /* pass 76: in the box where her words are written she is there herself — her own model, drawn small in its frame
      (it was a drawing). A second, tiny picture of her alone: night behind, her light, her wings beating. */
   const face = { cvs: [...document.querySelectorAll('[data-evi-face]')], n: 192, at: 0, rt: null, scene: null, cam: null, wings: [], g: null, buf: null, img: null, lut: null, body: null };
@@ -1557,7 +1689,7 @@ async function start() {
   /* At rest: across the lake, a little above the lawn — the fire, the guitarist before his door, the house
      and its lit windows behind, the water in front. On a narrow screen it turns to keep the fire and the
      guitarist in the middle. */
-  const REST = { pos: V(0, FIRE.y + 2.2, 15.4), fov: 22.5 };      // pass 107: a little further and much lower: he is seen from in front, nearly at his own height (it was +6.6, 13.2)      // pass 105: closer, and from higher: the horizon stands higher in the picture (it was +5.0, 14.6, 26.5)      // pass 101: a little closer (it was 31)
+  const REST = { pos: V(0, FIRE.y + 2.45, 16.9), fov: 22.5 };      // pass 3: a little further back (it was +2.2, 15.4)      // pass 107: a little further and much lower: he is seen from in front, nearly at his own height (it was +6.6, 13.2)      // pass 105: closer, and from higher: the horizon stands higher in the picture (it was +5.0, 14.6, 26.5)      // pass 101: a little closer (it was 31)
   const restCam = new THREE.PerspectiveCamera(30, 1.4, .1, 500);
   const REST_AIM = FIRE.clone().lerp(SEAT.clone().multiplyScalar(FIRE.length()), .55);
   let fix = null;                                          // set while walking: how the full screen relates to the hero's frame
@@ -1718,7 +1850,7 @@ async function start() {
   const jumpBtn = document.querySelector('[data-world-jump]');
   if (jumpBtn) { const jd = (on) => (e) => { e.preventDefault(); keys.Space = on; }; jumpBtn.addEventListener('pointerdown', jd(true)); ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => jumpBtn.addEventListener(ev, jd(false))); }
   function drawStick() { if (nub) nub.style.transform = 'translate(' + (stick.x * 26).toFixed(1) + 'px,' + (-stick.y * 26).toFixed(1) + 'px)'; }
-  const q1 = new THREE.Quaternion(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3();
+  const q1 = new THREE.Quaternion(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
   const clock = new THREE.Clock();
   let ready = false, visible = true, raf = 0;
 
@@ -2232,9 +2364,10 @@ async function start() {
   window.addEventListener('keydown', (e) => {
     if (mode !== 'walk') return;
     if (journalEl) { if (e.code === 'Escape') closeJournal(); return; }      // the journal is open: the keys are its own
+    if (tvEl) { if (e.code === 'Escape' || e.code === 'KeyE') closeTV(); return; }      // so is the television
     if (Q.key(e)) { e.preventDefault(); return; }           // a quest has the keys: the studio's keyboard, the phone's shutter
     if (e.code === 'Escape') { if (mirror.state) exitMirror(); else leaveWalk(); return; }
-    if (inside.on) {                                        // at home: he walks; E is the elevator, the record player, the way out
+    if (inside.on) {                                        // at home: he walks; E is the hatch, the television, the records, the way out
       if ((e.code === 'Enter' || e.code === 'KeyE') && !e.repeat) homeAct();
       if (e.code === 'Escape') outside();
       if (MOVE[e.code] || e.code.startsWith('Shift')) keys[e.code] = true;
@@ -2360,7 +2493,7 @@ async function start() {
     tangent(cam.f, player.n); tangent(player.fwd, player.n);
     /* what he stands on: the ground, or the top of a floating stone (one-way: he jumps up through them) */
     let sup = 0; TOWER.on = -1;
-    if (player.n.dot(FIELD.c) > .93) for (let i = 0; i < TOWER.plats.length; i++) {
+    if (!NO_TOWER && player.n.dot(FIELD.c) > .93) for (let i = 0; i < TOWER.plats.length; i++) {
       const pl = TOWER.plats[i], top = pl.r - (R + player.dip);
       if (top <= player.h + .06 && top > sup && Math.acos(Math.min(1, player.n.dot(pl.dir))) * pl.r < pl.rad + .12) { sup = top; TOWER.on = i; }
     }
@@ -2586,6 +2719,11 @@ async function start() {
         .addScaledVector(v2.set(0, 1, 0).applyQuaternion(restCam.quaternion), Math.sin(w * .63 + 1.3) * B.pos * .6 + LIFE.intro.up * e)
         .addScaledVector(v3.set(0, 0, 1).applyQuaternion(restCam.quaternion), LIFE.intro.back * e);
       restCam.rotateY(-mouse.sx * LIFE.tilt.yaw + Math.sin(w * .8) * B.rot); restCam.rotateX(-mouse.sy * LIFE.tilt.pitch + Math.cos(w * .55) * B.rot);
+      /* pass 3: a slight dynamic perspective — the eye swings a little round the camp (with the pointer, and slowly by
+         itself), still looking at it, so the near trees slide past the far ones */
+      { const O = LIFE.orbit, wo = t * 6.2832 / O.period, yaw = -mouse.sx * O.yaw + Math.sin(wo) * O.drift, pitch = mouse.sy * O.pitch + Math.sin(wo * .7 + 1.1) * O.drift * .35;
+        qa.setFromAxisAngle(UP, yaw); v1.set(1, 0, 0).applyQuaternion(restCam.quaternion); qb.setFromAxisAngle(v1, pitch); qa.multiply(qb);
+        v2.copy(restCam.position).sub(REST_AIM).applyQuaternion(qa); restCam.position.copy(REST_AIM).add(v2); restCam.quaternion.premultiply(qa); }
       restCam.updateMatrixWorld(true);
     }
     if (blend > 0) {
@@ -2735,8 +2873,8 @@ async function start() {
       if (np && np.id === 'studio') np = null;               // pass 105: no hatch, so nothing to open there
       if (!np && !travel && player.n.y > Math.cos(2.9 / R)) np = FIRE_P;      // by the fire
       if (!np && player.n.dot(FIELD.c) > .9) {             // out on the far field
-        if (player.n.angleTo(RACE.gates[0].dir) * R < 1.8 && !RACE.on) np = RACE_P;
-        else if (player.n.angleTo(FIELD.c) * R < 3.6 && player.h < .5) np = TOWER_P;
+        if (!NO_TOWER && player.n.angleTo(RACE.gates[0].dir) * R < 1.8 && !RACE.on) np = RACE_P;
+        else if (!NO_TOWER && player.n.angleTo(FIELD.c) * R < 3.6 && player.h < .5) np = TOWER_P;
       }
       if (np === CONTACT && (NO_PHONE || !call.on)) np = null;      // pass 96: no button by the phone until it has rung · pass 101: no phone
       if (sitting) np = SIT; else if (mirror.state === 2 || player.stand < 1 || inside.on || zoomSeq || jump || Q.busy) np = null;
@@ -2770,7 +2908,7 @@ async function start() {
     }
     if (TOWER.beacon) TOWER.beacon.material.uniforms.k.value = 1 + .3 * Math.sin(t * 2.2);
     // the ring race: through the first ring starts the clock; all eight, in order, before it runs out
-    if (walking && !inside.on && !Q.busy && player.n.dot(FIELD.c) > .8) {
+    if (!NO_TOWER && walking && !inside.on && !Q.busy && player.n.dot(FIELD.c) > .8) {
       const g = RACE.gates[RACE.next];
       if (player.n.angleTo(g.dir) * R < .95 && player.h < 1.6) {
         if (!RACE.on) { RACE.on = true; RACE.t = 0; visit('race'); if (raceEl) { raceEl.hidden = false; requestAnimationFrame(() => raceEl.classList.add('is-on')); } }
@@ -2815,6 +2953,7 @@ async function start() {
     wasNear = nearFire;
     kit.focus(mode === 'walk' ? player.n : CAMP, (lite ? 1 : 0) + (gov.level >= 2 ? 1 : 0), false, mode === 'walk' ? null : v2.copy(camera.position).normalize());      // scene-rebuild: which level of detail each model is drawn at
     kit.U.lift.value = KIT.lift * landU.uGlow.value;
+    { const wk = mode === 'walk' && !inside.on ? 1 : 0; kit.U.walk.value += (wk - kit.U.walk.value) * Math.min(1, dt * 1.6); if (wk) kit.U.me.value.copy(player.n).multiplyScalar(R + player.dip + .9); }      // pass 3: the forest's walk light
     // grass below the horizon is not drawn
     const cd0 = camera.position.length(), lim0 = Math.acos(Math.min(1, 7.6 / cd0)) + .1;
     v2.copy(camera.position).divideScalar(cd0);
@@ -2916,7 +3055,7 @@ async function start() {
 
   window.__world = { dbg, player, me, bones, THREE, grassChunks, SITQ, GQ, guitar, CHORDS, PLACES, inside, openJournal, toMenu: () => { if (mode === 'walk') leaveWalk(); },      // pass 96: the logo in the bar brings him back to the title screen
     react: reactTo, life, kit, LIFE, KIT, mouse,      // scene-rebuild: the menu's hover reactions (main.js), and the knobs
-    setSound, get muted() { return MUTE; }, home, homeAct, homeLoad, openHatch, meteor, sitByFire, enterPlace, keys, ROOM, Q, STATIONQ, station, buildStation, GQ, CHORDS, DOORQ, HATCHQ, CHAIRQ, buildDoor, buildHatch, buildChair, gems, say, sayDone, dive, setDive, menuTalk, indoors, outside, reachArm, inside, goInside, takeLift, elev, acts, mixer, TUNE, PLACES, travelTo, enterPlace, music, DOOR, HATCH, phone, phoneSeat, ring, sitToPlay, standUp, SONGS, get sitting() { return sitting; }, get jump() { return jump; }, land, LAKES, lakeAt, route, go, planetParts, landU, waterMat, FIRE, at, mirror, toRiver, exitMirror, water, ground, POSE, guitar, bones, info, dbg, perf, gov, ease, me, bones, THREE, scene, camera, restCam, renderer, film, lights: { key, rim, hemi, fireLight, fireFill }, mats: M, player, cam, POSE, REST, enter, leave: leaveWalk, obstacles,
+    setSound, get muted() { return MUTE; }, home, homeAct, homeLoad, TRAP, openTV, closeTV, openHatch, meteor, sitByFire, enterPlace, keys, ROOM, Q, STATIONQ, station, buildStation, GQ, CHORDS, DOORQ, HATCHQ, CHAIRQ, buildDoor, buildHatch, buildChair, gems, say, sayDone, dive, setDive, menuTalk, indoors, outside, reachArm, inside, goInside, takeLift, elev, acts, mixer, TUNE, PLACES, travelTo, enterPlace, music, DOOR, HATCH, phone, phoneSeat, ring, sitToPlay, standUp, SONGS, get sitting() { return sitting; }, get jump() { return jump; }, land, LAKES, lakeAt, route, go, planetParts, landU, waterMat, FIRE, at, mirror, toRiver, exitMirror, water, ground, POSE, guitar, bones, info, dbg, perf, gov, ease, me, bones, THREE, scene, camera, restCam, renderer, film, lights: { key, rim, hemi, fireLight, fireFill }, mats: M, player, cam, POSE, REST, enter, leave: leaveWalk, obstacles,
     get mode() { return mode; }, resize: () => { cssW = 0; resize(); },
     /* run frames by hand (a hidden tab gets no animation frames): n frames of dt seconds */
     step: (n = 1, dt = 1 / 60) => { dbg.dt = dt; for (let i = 0; i < n; i++) frame(); dbg.dt = 0; clock.getDelta(); } };

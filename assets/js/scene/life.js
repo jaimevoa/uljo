@@ -13,7 +13,8 @@ export const LIFE = {
   moon: { dir: [.061, .026, -.998], size: 4.0, glow: .5 },     // where it stands in the title picture (a thin crescent by the last of the sunset)
   intro: { seconds: 3.6, back: 5.2, up: .9 },                // the camera glides in from this far behind and above while the picture comes out of the dark
   breathe: { pos: .03, rot: .0014, period: 11 },             // the idle drift of the camera
-  tilt: { yaw: .016, pitch: .010 },                          // how much the camera turns toward the pointer (radians at the edge of the screen)
+  tilt: { yaw: .016, pitch: .010 },
+  orbit: { yaw: .045, pitch: .02, drift: .022, period: 19 },   // pass 3: the eye swings round the camp (radians): with the pointer, and slowly by itself                          // how much the camera turns toward the pointer (radians at the edge of the screen)
   react: { seconds: 1.5, fire: .9, windows: .8, swirl: 4 },  // menu hover: how strongly the fire flares, the windows pulse, the fireflies speed up
 };
 

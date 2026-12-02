@@ -2770,20 +2770,34 @@
     paint();
   });
 
-  /* ---------- the intro: a shooting star writes the mark ------- */
-  /* The CSS plays it (style.css "THE INTRO"); this only lets the page go
-     once the star has flared — the blur lifts, the page arrives. The
-     inline script after the markup already skipped it when coming back
-     from another page of the site. */
+  /* ---------- the intro: the mark drawn in outline, then filled ------- */
+  /* pass 3: pass3.css plays all of it (transform and opacity only, so the browser runs it by itself whatever the page
+     is doing): the overlay has gone 1.9 s after its first frame. This only tidies up once it has, and is not what times
+     it. A click, a key, the wheel or a touch plays the rest of it five times quicker. The overlay stays in the page,
+     unseen, until 3.5 s, as before (world.js looks for it while it builds). The inline script after the markup already
+     skipped it when coming back from another page of the site. */
   (function intro() {
     var el = document.querySelector('[data-intro]');
     if (!el) return;
-    setTimeout(function () {
+    var over = false, evs = ['pointerdown', 'wheel', 'touchstart', 'keydown'];
+    function hurry(e) {
+      evs.forEach(function (ev) { window.removeEventListener(ev, hurry, true); });
+      if (over || !e || !el.getAnimations) return;
+      el.getAnimations({ subtree: true }).forEach(function (a) {
+        if (a.updatePlaybackRate) a.updatePlaybackRate(5); else a.playbackRate = 5;
+      });
+    }
+    function done() {
+      if (over) return;
+      over = true; hurry();
       el.classList.add('is-done');
-      document.body.classList.add('has-arrived');
       document.body.classList.remove('is-arriving');
-      setTimeout(function () { el.remove(); document.body.classList.remove('has-arrived'); }, 1250);
-    }, el.classList.contains('intro--soft') ? 2250 : 1550);
+      setTimeout(function () { el.remove(); }, 1600);
+    }
+    evs.forEach(function (ev) { window.addEventListener(ev, hurry, { capture: true, passive: true }); });
+    el.addEventListener('animationend', function (e) { if (e.target === el) done(); });
+    var t0 = +el.getAttribute('data-t0') || 0;      // when its first frame came (the inline script)
+    setTimeout(done, Math.max(0, t0 + 1950 - performance.now()));      // (in case the end of its fade is never heard)
   })();
 
   /* ---------- every plate opens big, full screen ------------- */
@@ -3134,12 +3148,10 @@
     });
   })();
 
-  /* ---------- Contact: the note goes straight to Jaime --------------- */
-  /* Sent through FormSubmit (formsubmit.co), which mails every note to
-     data-to. The very first note makes FormSubmit ask Jaime, once, by email,
-     to confirm the address; after that they arrive directly. The visitor
-     stays on the page: the button says it's sending, then the form gives way
-     to a thank-you. If it fails, the address is offered instead. */
+  /* ---------- Contact: the note goes to Jaime ------------------------ */
+  /* pass 3: the note (contact.html, [data-chat]) opens the visitor's own mail
+     app with everything filled in, to data-to: no form service in between,
+     nothing to switch on, nothing that can quietly fail (see chat() below). */
   /* pass 90: on the home page, Keep in touch does not leave: he moves to the right and a note comes up on the left */
   (function mePop() {
     var me = document.querySelector('.me'), pop = me && me.querySelector('[data-me-pop]'), open = me && me.querySelector('[data-me-open]');
@@ -3172,48 +3184,25 @@
   (function chat() {
     var form = document.querySelector('[data-chat]');
     if (!form) return;
-    var to = form.dataset.to;
-    var btn = form.querySelector('[type="submit"]');
+    var to = form.dataset.to || 'jaime.voa@gmail.com';
     var status = form.querySelector('[data-chat-status]');
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      form.classList.add('is-tried');                       // (the fields left wrong show it from now on)
       if (!form.reportValidity()) return;
-      if (form.elements._honey && form.elements._honey.value) return;       // a robot
-      var name = form.elements.name ? form.elements.name.value.trim() : '';
-      var from = form.elements.email.value.trim();
-      var topic = form.elements.topic ? form.elements.topic.value : '';
-      var subj = form.elements.subject ? form.elements.subject.value.trim() : '';      // pass 96: the visitor's own subject line
-      var msg = form.elements.message.value.trim();
-      btn.disabled = true; btn.textContent = 'Sending…';
-      if (status) status.textContent = '';
-      var mailto = 'mailto:' + to + '?subject=' + encodeURIComponent(subj || 'Hello') + '&body=' + encodeURIComponent(msg);
-      fetch('https://formsubmit.co/ajax/' + to, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          name: name, email: from, subject: subj, topic: topic, message: msg,
-          _replyto: from,
-          _subject: (subj ? subj + ' · ' : (topic ? topic + ', ' : 'A note ')) + 'from ' + (name || from) + ' (uljo)',
-          _template: 'table', _captcha: 'false'
-        })
-      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }, function () { return { ok: r.ok, j: {} }; }); })
-        .then(function (res) {
-          /* FormSubmit sends nothing until the address has been confirmed once (a link it mails to Jaime on the first note) */
-          if (/activat/i.test(String(res.j.message || ''))) { var er = new Error('activation'); er.activation = true; throw er; }
-          if (!res.ok || String(res.j.success) === 'false') throw new Error(res.j.message || 'failed');
-          var done = document.createElement('div');
-          done.className = 'reach__done';
-          done.setAttribute('role', 'status');
-          done.innerHTML = '<h3>Thank you' + (name ? ', ' + name.replace(/[<>&"]/g, '') : '') + '.</h3>' +
-            '<p>Your note is on its way to Jaime. He&rsquo;ll answer at ' + from.replace(/[<>&"]/g, '') + '.</p>';
-          Array.prototype.forEach.call(form.children, function (c) { c.hidden = true; });
-          form.appendChild(done);
-        })
-        .catch(function (err) {
-          btn.disabled = false; btn.textContent = 'Send';
-          if (status) status.innerHTML = (err && err.activation ? 'This form is being switched on. In the meantime, ' : 'It didn&rsquo;t go through. Try again, or ') +
-            '<a href="' + mailto.replace(/"/g, '&quot;') + '">send it from your own mail</a> to ' + to + '.';
-        });
+      var f = form.elements;
+      var name = f.name ? f.name.value.trim() : '';
+      var from = f.email ? f.email.value.trim() : '';
+      var subj = f.subject ? f.subject.value.trim() : '';
+      var msg = f.message.value.trim().replace(/\r?\n/g, '\r\n');      // (mail wants its line breaks as CR LF)
+      /* the note as it will stand in his inbox: the message, then who wrote it and where to answer */
+      var body = msg + '\r\n\r\n' + (name ? '— ' + name + '\r\n' : '') + (from ? from + '\r\n' : '') + '(via the ULJO contact page)';
+      var href = 'mailto:' + to + '?subject=' + encodeURIComponent(subj || ('Hello from ' + (name || 'your site'))) + '&body=' + encodeURIComponent(body);
+      window.location.href = href;
+      form.classList.add('is-sent');                        // (the line beside Send gives way to this one)
+      if (status) status.innerHTML = 'Your mail app is opening with your note in it: press send there. ' +
+        'Nothing opened? <a href="' + esc(href) + '">Try again</a>, or write to ' + esc(to) + '.';
     });
   })();
 
@@ -3303,5 +3292,27 @@
       } catch (e) { el.textContent = 'Eastern Time'; }
     }
     tick(); setInterval(tick, 15000);
+  })();
+
+  /* pass 3, the contact page: "Let's chat." writes itself (outline across, then filled), whatever the scroll; the
+     address is copied with a word of thanks on the button (its icon kept), and the clipboard's refusal still shows it */
+  (function hello() {
+    document.querySelectorAll('[data-draw-self].is-armed').forEach(function (h) {
+      requestAnimationFrame(function () { h.classList.add('is-drawn', 'is-self'); });
+    });
+    document.querySelectorAll('[data-hello-copy]').forEach(function (b) {
+      var label = b.querySelector('[data-hello-copy-label]') || b, text0 = label.textContent, t = 0;
+      b.addEventListener('click', function () {
+        var text = b.getAttribute('data-hello-copy');
+        function done(ok) {
+          clearTimeout(t); label.textContent = ok ? 'Copied' : text; b.classList.toggle('is-done', ok);
+          t = setTimeout(function () { label.textContent = text0; b.classList.remove('is-done'); }, 1800);
+        }
+        try {
+          if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+          else done(false);
+        } catch (e) { done(false); }
+      });
+    });
   })();
 })();

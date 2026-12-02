@@ -161,3 +161,30 @@ What was asked, and what changed:
 | Scroll needs 15 % more swipe | `SPAN = 1.15` in the lab's scroll code: the whole sequence is 15 % longer in pixels. |
 | "I don't see the apps" | The preview was missing the prototypes' files; the preview now carries them (`scripts/dev/stage_preview.py` stages the full site). |
 | A realistic phone from Meshy; light while it spins, flat once landed | **Light while spinning: done** — each face darkens as it turns away from a soft light, a highlight slides across the glass and the back, the metal band catches the light edge-on; everything fades to flat before it lands. **Meshy phone: not possible now** — the account has 2 credits (a phone needs 15–30; the monthly credits come back on 12 December), and a generated model cannot show the live prototype on its screen the way the current phone does. |
+
+## Pass 3 (2026-12-02 evening)
+
+- **Title camera:** a little further back (`REST` in world.js: y +2.45, z 16.9) and it now drifts very slightly with the
+  mouse and on its own (`LIFE.orbit` in life.js: yaw, pitch, drift, period).
+- **Game:** the floating platforms, the tower's gems and beacon, and the glowing race rings are gone (`NO_TOWER` in
+  world.js). Evi is back, with her speech box. The in-game buttons (E prompt, back, sound, jump, Evi's reply) are the
+  menu's beige pill (#e8dbc3, dark text).
+- **Forest light on a walk:** a warm light climbs each tree from its foot, stronger near him, with a cool moon rim on
+  every edge. It fades in only in walk mode (`kit.U.walk`), so the title view is unchanged. It's in `WALK_GLSL` in
+  kit.js, and the strength per kind of object is `UPK`.
+- **Trees:** none on the walking path (2 m clear of the trail), and the orange conifers from Meshy are back in the forest
+  only, outside the title view (10 of them; `build_scene.mjs`).
+- **House:** the elevator is replaced by a hatch in the floor: an oak lid with iron straps and a ring, hinged at the back.
+  Under it is a boarded shaft with a ladder and warm light at the bottom, drawn by a single shader because the floor
+  model can't be cut. It opens a crack, with light, when he comes near. E opens it, he climbs in, and the site goes to
+  the Underground Lab as before.
+  - **TV:** his old TV on its little desk against the back wall, playing the Dolomites on its curved glass. E opens his
+    videos: the Cégeps en spectacle set and the Dolomites, the same two channels as My Universe.
+  - **Record cabinet:** a walnut record cabinet at the foot of the bed with four cubbies of records, the record player on
+    top (still plays Desiderium), and Desiderium face out. The list of records is `HOME_ALBUMS` in world.js. It's waiting
+    for the owner's list of favourite albums. The spines in the cubbies are plain colours until then.
+- **Intro:** the ULJO mark's outline is drawn, then filled, like the Underground Lab title, with "My personal portfolio"
+  and his name in small capitals under it. It's gone in 1.9 s, a click or key skips it, and reduced motion gets a short
+  fade. This is in `index.html` and `assets/css/pass3.css`.
+- **Contact page:** `contact.html` is back with a fixed layout: his card with a copy button on the left, a note form on
+  the right that opens the visitor's mail app, and one column on phones. Every "Contact me" links to it.
