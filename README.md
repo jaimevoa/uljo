@@ -2695,3 +2695,16 @@ the other videos for the television; the vinyl sleeves' pictures; the cut-off bu
   coming with the fill); "the music" carries the same.
 - **Title camera**: a little further and much lower (`REST` +2.2, 15.4; it was +6.6, 13.2): he is seen from in front, nearly
   at his own height.
+
+## Hundred-and-eighth pass (2026-12-02) — two lines, fewer fireflies once the name is whole, and the lag
+
+- **"I tend to look for / the music in everything."** stands on two lines (each line kept whole; `.lab__why-line`).
+- **Fireflies over the lab's title**: 14 (were 20), and they come only once "Underground Lab" has fully appeared.
+- **The lag** (measured at Retina size on the lab's title): two things were drawn again and again.
+  - The fireflies were a canvas the size of the window, redrawn every frame. They are now 14 small lights moved by CSS
+    transform and opacity alone (`.lab__flies i`, `flyX` / `flyY` / `flyGlow`): no script per frame, nothing repainted.
+  - The title's glow (pass 107) was a blurred shadow round every letter, redrawn at each step of the fill and of the
+    pointer's light: hovering the name fell to about a quarter of the frame rate. It is now one plain soft light behind
+    the two words (`.lab__title::after`, `--glow` set with the fill), drawn once.
+- The pointer's light on the name moves by the clock, not by the frame: as quick on a screen held at thirty frames a
+  second (low power mode) as at sixty.
