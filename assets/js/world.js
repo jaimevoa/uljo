@@ -725,7 +725,7 @@ async function start() {
      green over the real lawn (kit.js LAWN), lit like the ground, in the same wind. GRASS: tint = their colour (linear
      multipliers of the photos), size = height in metres per unit of the old tuft size, blades = one card for this many
      of the old single blades. */
-  const GRASS = { tint: [.2, .25, .28], size: .95, blades: 3, cut: .32 };
+  const GRASS = { tint: [.42, .78, .95], size: .55, blades: 3, cut: .32 };
   const GRASS_CELLS = [[0, .0244, .5, .25, 2.216], [.5, .0371, 1, .25, 2.349], [.0439, .25, .4551, .5, 1.645], [.5, .3154, 1, .5, 2.709], [.0566, .5, .4424, .75, 1.543], [.5137, .5, .7363, 1, .445], [.75, .6064, 1, 1, .635]];      // u0 v0 u1 v1 (v down the image), width/height
   {
     const tex = (f, srgb) => { const t = new THREE.TextureLoader().load(new URL('../../public/textures/detail/' + f, import.meta.url).href); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = lite ? 2 : 8; return t; };
@@ -741,7 +741,7 @@ async function start() {
       vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: .1 });
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.uTime = uTime; sh.uniforms.uCursor = life.U.cursor; sh.uniforms.uFireP = life.U.fireP; sh.uniforms.uLift = kit.U.lift;
-      sh.fragmentShader = 'uniform float uLift; varying float vWarm;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uLift + vec3(.95, .36, .07) * vWarm * .05;')
+      sh.fragmentShader = 'uniform float uLift; varying float vWarm;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uLift + vec3(.95, .5, .12) * vWarm * .022;')
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\n  normal *= faceDirection;\n#endif');      // (both sides lit alike)
       sh.vertexShader = 'uniform float uTime; uniform vec4 uCursor; uniform vec3 uFireP; attribute vec4 aCell; varying float vWarm;\n' + sh.vertexShader
         .replace('#include <uv_vertex>', '#include <uv_vertex>\n  { vec2 cuv = vec2(mix(aCell.x, aCell.z, uv.x), mix(aCell.w, aCell.y, uv.y)); vMapUv = cuv; vAlphaMapUv = cuv; }')      // its cell of the atlas
@@ -801,7 +801,7 @@ async function start() {
         if (i % GRASS.blades) continue;
         c.setRGB(T[0] * (.85 + .3 * k + .4 * dry + .15 * hue), T[1] * (.9 + .25 * k + .1 * dry), T[2] * (.85 + .25 * k + .15 * (1 - hue) - .3 * dry));
         const sprig = (i / GRASS.blades) % 3 === 0, cell = GRASS_CELLS[sprig ? 5 + (Math.floor(k * 13) % 2) : (Math.floor(k * 13) % 2 ? 2 : 4)];
-        put(dir, cell, s * sy * (sprig ? 1.45 : .75));
+        put(dir, cell, s * sy * (sprig ? .95 : .5) * GRASS.size / .55);
       }
     }
     centres.forEach((ch) => {

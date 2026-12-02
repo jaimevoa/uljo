@@ -164,8 +164,9 @@ html .hello__h{grid-column:1/-1;margin:0 0 .15rem;font-size:max(22px,1.6rem);fon
 /* ============================================================
    3 · PASS 4 — the home page, polished from his notes
    ============================================================ */
-/* ---------- the title screen's menu: five choices (Blog and Contact after My Universe). Each is the same beige pointed
-   pill on hover. On a phone the list sits a little tighter, so all five fit under the scene above the scroll sign. ---------- */
+/* ---------- the title screen's menu: Contact after My Universe (pass 5: four choices, Blog taken out for now; the bar
+   keeps it). Each is the same beige pointed pill on hover. On a phone the list sits a little tighter, so it stays under the
+   scene, well above the scroll sign. ---------- */
 @media (max-width:48em){
   .hero-menu__list{gap:.2rem}
   html .hero-menu__item{padding-top:.42rem;padding-bottom:.48rem}
@@ -242,15 +243,18 @@ html .btn{transition:box-shadow .18s var(--snap),filter .12s var(--snap),transfo
 [data-carousel="poster"]{--cf-levels:2}                        /* neighbours in sight each side (main.js reads it) */
 @media (max-width:900px){[data-carousel="poster"]{--cf-levels:1}}      /* (style.css hides the outer two there) */
 .carousel__track{perspective:var(--cf-persp,1300px);perspective-origin:50% 50%}
-.carousel .slide[data-pos]{width:var(--own-w,var(--panel-w));height:var(--panel-h);transform-origin:50% 50%;overflow:visible;      /* (square corners: nothing to clip; a clip with the dimming on a turned poster left black squares in it) */
- 
+.carousel .slide[data-pos]{width:var(--own-w,var(--panel-w));height:var(--panel-h);transform-origin:50% 50%;overflow:visible;filter:none;
   transform:translate(-50%,-50%) translate3d(var(--cf-x,0px),0,calc(var(--cf-z,0px) + var(--cf-hz,0px))) rotateY(var(--cf-a,0deg));
-  transition:transform .6s cubic-bezier(.22,.7,.2,1),filter .6s cubic-bezier(.22,.7,.2,1),opacity .4s ease}
+  transition:transform .6s cubic-bezier(.22,.7,.2,1),opacity .4s ease}
 .carousel .slide[data-pos] img{object-fit:contain}             /* (the plate is the poster's own shape: this never crops or bends) */
-.carousel .slide[data-pos="0"]{filter:none;z-index:3}
-.carousel .slide[data-pos="1"],.carousel .slide[data-pos="-1"]{filter:brightness(.44);z-index:2}
-.carousel .slide[data-pos="2"],.carousel .slide[data-pos="-2"]{filter:brightness(.21);z-index:1}
-.carousel .slide[data-pos="hidden"]{filter:brightness(.21);opacity:0;z-index:0}
+/* the ones beside it go darker the further out they are: a black veil over each (as dark as the old brightness .44 and
+   .21, exactly), not a filter: a filter on a turned poster left black squares in it in Chrome, and a veil only fades */
+.carousel .slide[data-pos]::before{content:"";position:absolute;inset:0;z-index:1;background:#000;opacity:var(--cf-dim,0);pointer-events:none;
+  transition:opacity .6s cubic-bezier(.22,.7,.2,1)}
+.carousel .slide[data-pos="0"]{--cf-dim:0;z-index:3}
+.carousel .slide[data-pos="1"],.carousel .slide[data-pos="-1"]{--cf-dim:.56;z-index:2}
+.carousel .slide[data-pos="2"],.carousel .slide[data-pos="-2"]{--cf-dim:.79;z-index:1}
+.carousel .slide[data-pos="hidden"]{--cf-dim:.79;opacity:0;z-index:0}
 /* under the pointer the middle one comes a little nearer (3 %), along the same perspective */
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
   .carousel .slide[data-pos="0"]:hover{--cf-hz:var(--cf-lift,40px)}

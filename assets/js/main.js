@@ -2032,16 +2032,17 @@
       requestAnimationFrame(function () {
         fitDevs();
         devs.forEach(function (d) {
-          d.item.classList.add('is-on', 'is-landed');
+          d.item.classList.add('is-on', 'is-landed', 'has-text'); d.item.style.setProperty('--tin', '1');      // (pass 5: its words shown: nothing brings them in here)
           d.dev.style.transform = restT(d); restLit(d);
           if ('IntersectionObserver' in window) {
             new IntersectionObserver(function (es) { if (es[0].isIntersecting) wake(d); }, { rootMargin: '300px' }).observe(d.item);
           } else wake(d);
         });
       });
-      window.addEventListener('resize', function () {
-        fitDevs(); devs.forEach(function (d) { d.dev.style.transform = restT(d); });
-      });
+      var refit = function () { fitDevs(); devs.forEach(function (d) { d.dev.style.transform = restT(d); }); };
+      window.addEventListener('resize', refit);
+      window.addEventListener('load', refit);                // (pass 5: sized again once the page is laid out: they were measured too early, and tiny)
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
       return;
     }
 
