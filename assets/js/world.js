@@ -292,7 +292,7 @@ async function start() {
         float head = exp(-(1. - x) * (1. - x) * 900.) * exp(-y * y * 9.);
         gl_FragColor = vec4((vec3(.55, .8, 1.) * tail * 1.5 + vec3(1., .97, .9) * head * 4.) * k, 1.); }`
   });
-  const INTRO_EL = document.querySelector('[data-intro]'), INTRO_END = INTRO_EL ? (+INTRO_EL.dataset.t0 || 300) + 2900 : 0;      // pass 3: the intro's overlay is gone 2.9 s after its first frame (pass 4: a second longer) (index.html stamps that frame's time as data-t0)
+  const INTRO_EL = document.querySelector('[data-intro]'), INTRO_END = INTRO_EL ? (+INTRO_EL.dataset.t0 || 300) + 3900 : 0;      // pass 3: the intro's overlay is gone 3.9 s after its first frame (pass 5: a second longer again) (index.html stamps that frame's time as data-t0)
   const meteor = { first: INTRO_END + 750, next: 0, fired: false, pool: [] };
   for (let i = 0; i < 4; i++) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), meteorMat.clone());
@@ -3138,7 +3138,7 @@ async function start() {
   musicTo(menuVol(), 3); onScroll(); menuTalk(document.querySelector('[data-intro]') ? 5200 : 2200);
   if (location.hash === '#playground') {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}      // pass 77: the mark is taken off the address, so a reload opens the title screen and not the walk
-    setTimeout(() => { if (mode === 'rest') { window.scrollTo(0, 0); enter(); } }, document.querySelector('[data-intro]') ? 4400 : 700);      // pass 4: the intro is a second longer
+    setTimeout(() => { if (mode === 'rest') { window.scrollTo(0, 0); enter(); } }, document.querySelector('[data-intro]') ? 5400 : 700);      // pass 4/5: the intro is longer
   }      // "Playground" on the other pages comes straight here
 
   window.__world = { dbg, player, me, bones, THREE, grassChunks, SITQ, GQ, guitar, CHORDS, PLACES, inside, openJournal, toMenu: () => { if (mode === 'walk') leaveWalk(); },      // pass 96: the logo in the bar brings him back to the title screen
