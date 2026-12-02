@@ -17,7 +17,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { getBounds } from '@gltf-transform/functions';
 import { MeshoptDecoder } from 'meshoptimizer';
 
-const SEED = 20261202, FLOWERS = 46, MUSHROOMS = 12, POND_STONE_GAP = 1.5;
+const SEED = 20261202, FLOWERS = 46, MUSHROOMS = 12, POND_STONE_GAP = 2.7;      // (pass 2: fewer pond stones, on the bank — the blue blobs in the water read as a mess)
 const L = loadLand(), { R } = L;
 const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets-src/scene_layout.json'), 'utf8'));
 const stats = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'assets-src/qc/stats.json'), 'utf8')).map((s) => [s.id, s]));
@@ -134,7 +134,7 @@ for (const lake of L.lakes) {
   const N = lake.rim.length; let a = rr(0, 1);
   while (a < 6.283 + .001) {
     const f = a / 6.283 * N, i0 = Math.floor(f) % N, rim = lake.rim[i0] * (1 - (f % 1)) + lake.rim[(i0 + 1) % N] * (f % 1);
-    const inside = rr(-.28, .16), ang = (rim - inside) / R;
+    const inside = rr(-.34, -.02), ang = (rim - inside) / R;
     const d = norm([0, 1, 2].map((k) => lake.c[k] * Math.cos(ang) + (lake.e1[k] * Math.cos(a) + lake.e2[k] * Math.sin(a)) * Math.sin(ang)));
     const w = rr(.24, .52);
     if (clear(d, w * .45) && !inHouse(d) && !onTrail(d, .5)) { put('stone_pond_A', d, { width: w, sink: .38, r: w * .45, jitter: 0 }); stones.push(d); if (rnd() < .45) put(have('pebbles_A') && rnd() < .6 ? 'pebbles_A' : 'stone_pond_A', around(d, rr(.3, .5), rr(0, 6.283)), { width: rr(.22, .4), sink: .12, r: .05, jitter: 0 }); }

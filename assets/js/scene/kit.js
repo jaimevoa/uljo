@@ -20,7 +20,7 @@ export const KIT = {
   tint: {                             // per-asset colour correction, so that 22 separately generated models sit in one palette
     tree_pine_dark_A: [.9, .97, .76], tree_pine_dark_B: [.84, .95, .74], tree_pine_dark_C: [.86, .96, .76],      // deep blue-green, not cyan, under the blue night light
     rock_boulder_A: [.82, .82, .8], rock_boulder_B: [1.02, .99, 1.16], rock_boulder_C: [1.02, .99, 1.16], rock_medium_A: [.98, .97, 1.12], rock_medium_B: [.98, .97, 1.12],
-    stone_pond_A: [1.7, 1.65, 1.8], pebbles_A: [1.15, 1.12, 1.25], tree_conifer_warm_A: [.6, .47, .4], tree_conifer_warm_B: [.98, .9, .82], tree_conifer_warm_C: [.6, .42, .25],      // amber-brown in the firelight (they came back bright orange and yellow) log_fallen_A: [1.15, 1.0, .82],
+    stone_pond_A: [1.3, 1.24, 1.16], pebbles_A: [1.05, 1.0, 1.0], tree_conifer_warm_A: [.6, .47, .4], tree_conifer_warm_B: [.98, .9, .82], tree_conifer_warm_C: [.6, .42, .25],      // amber-brown in the firelight (they came back bright orange and yellow) log_fallen_A: [1.15, 1.0, .82],
   },
 };
 
@@ -86,6 +86,7 @@ function terrainMaterial(U) {
         c = mix(c, bedC, tBed);
         if (uHasGround > .5) {                                                  // the painted ground; the lake bed and its light patterns stay as above
           vec3 gp = groundPaint(normalize(vWp)).rgb;
+          gp *= .9 + .22 * fine * (1. - tBed);                                  // a faint fine grain over the paint: crisp up close
           c = mix(gp, c, tBed * .55);
           c += vec3(.25, .62, .7) * ca * .2 * uWater * tBed;
         }

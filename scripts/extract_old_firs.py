@@ -85,7 +85,8 @@ ORANGE = dict(hue=(12, 48), sat=.5, val=.45)          # the yellow trees' leaves
 BLUE_RATIO = 1.08                   # b > 1.08 r: roof shingles, rocks (swapTrees kind 4)
 HOUSE_MAP = dict(x=(.95, 4.4), z=(-5.4, -1.4))        # planet-trees.js: the cabin's footprint as the old tree cutter saw it
 AXIS_SLAB, AXIS_SIG = .3, .12       # m: slice thickness; scale of the robust weight (distance of the axis from a normal line)
-SEED_MARGIN, SEED_MIN_H = .15, 1.3  # the sure part of a fir starts this far above its saddle, and never below SEED_MIN_H (bushes are lower)
+SEED_MARGIN, SEED_MIN_H, SEED_Q = .15, 1.3, .8   # the sure part of a fir: its own region from this far above its saddle, never below
+                                    # SEED_MIN_H (bushes are lower), within SEED_Q of its crown (normalised distance q, step 4)
 TRUNK_BAND = (.15, 1.0)             # m above the ground: near-vertical faces here vote for trunk centres (a Hough transform on the map)
 TRUNK_RADII = np.arange(.06, .40, .02)
 BARK = dict(hue=(8, 36), sat=(.3, .75), val=(.15, .44))  # the painted bark (about rgb 80 55 40); its faces count BARK_WEIGHT times
@@ -105,7 +106,7 @@ EXTRA_TRUNK_SEP = .6                # m: a trunk candidate this close to a used 
 EXTRA_TRUNK_VOTE, EXTRA_TOP_R, EXTRA_TOP_SEP, EXTRA_SEED_R = .06, .7, .8, .35   # a strong trunk no summit took; its crown top within
                                     # EXTRA_TOP_R of its line, at least EXTRA_TOP_SEP from other tops; its sure part: EXTRA_SEED_R round that top
 K_FAR, K_NEAR, K_RIVAL, K_ORANGE, K_TRUNK = 40., 8., 20., 20., 60.   # data costs per m2 (see header)
-LOW_H, LOW_FREE, LOW_K = .6, .35, 3. # below LOW_H, farther than LOW_FREE from the axis: K per m2 to keep (bushes sit there)
+LOW_H, LOW_FREE, LOW_K = .7, .35, 10. # below LOW_H, farther than LOW_FREE from the axis: K per m2 to keep (bushes sit there)
 GROUND_H = .05                      # m: triangles with every vertex lower than this are ground
 LAWN_UPN, LAWN_H, LAWN_FREE = .75, .3, .3            # flat faces this low and this far from the axis are lawn too
 ORANGE_TIP = .9                     # m below the top: orange there is the fir's own painted tip
@@ -495,7 +496,7 @@ def cut_trees(G, A, summits, trees, land):
         if t['summit'] is not None: taken |= sseed[t['summit']]
     seeds = []
     for k, (t, (z, rho, qn, L)) in enumerate(zip(trees, geo)):
-        sd = sseed[t['summit']].copy() if t['summit'] is not None else (np.linalg.norm(G['cen'] - t['top'], axis=1) < EXTRA_SEED_R) & ~taken & G['firc']
+        sd = sseed[t['summit']] & (qn < SEED_Q) & ~G['orange'] if t['summit'] is not None else (np.linalg.norm(G['cen'] - t['top'], axis=1) < EXTRA_SEED_R) & ~taken & G['firc']
         if t['trunk']: sd |= (rho < TRUNK_CORE) & (z > TRUNK_CORE_Z) & (z < min(TRUNK_CORE_TOP, .4 * L)) & colour_ok & ~G['orange'] & ~G['blue']
         seeds.append(sd)
     for k in range(len(seeds)):                                  # a triangle in two firs' sure parts belongs to neither for sure
