@@ -274,6 +274,7 @@
    ]
   ]
  },
+ "ground_radius_from_foot_radii": 9.3346,
  "planet_bin_ground_radius": 9.5384,
  "height": 4.441,
  "bbox_local": {
@@ -448,6 +449,15 @@
    -5.7541
   ]
  },
+ "plant": {
+  "dir": [
+   0.262075,
+   0.881347,
+   -0.393121
+  ],
+  "spin": 0.427053,
+  "sink": 0.3339
+ },
  "house_up_local": [
   -0.1967,
   0.9687,
@@ -455,14 +465,14 @@
  ],
  "lean_deg": 14.36,
  "source": "planet-hq.glb",
- "triangles": 9076,
+ "triangles": 9284,
  "materials": {
-  "cabin": 8881,
+  "cabin": 9089,
   "cabin_window_glass": 195
  },
  "file": {
   "path": "public/models/hero/cabin.glb",
-  "bytes": 592948,
+  "bytes": 1158708,
   "textures": {
    "cabin_baseColor": [
     1024,
@@ -480,12 +490,15 @@
  },
  "notes": [
   "asset frame: origin = middle of the wall footprint on the plane fitted to the wall foot, +Y = planet normal there (= dir), +Z = the way the door wall faces, made horizontal, +X = Y x Z (right of someone facing the door from outside); metres",
-  "world = position + quaternion * local; equivalently Matrix4.makeBasis(ex, ey, ez).setPosition(position) with the columns of the rotation",
-  "the house itself leans 14.4 deg from +Y (house_up_local) and the ground under it is not level: the wall foot runs from y = -0.48 (front) to 0.27 m; both are as in the old scene",
-  "foundation skirt: every edge that touched the ground is extended 0.3 m toward the planet centre (below the lower of the old foot line and the planet.bin ground); where rocks, barrels or bushes had covered the wall it is first extended down along the wall (up to 0.70 m) with the wall's own edge texels stretched",
-  "the bottom is open (no floor); the painted door of the old mesh is still on the wall: world.js buildDoor() cut it away with the uCutA box and stood its own plank leaf at door.leaf_world_js",
+  "world = position + quaternion * local; the same as world.js plant(obj, plant.dir, plant.spin, plant.sink)",
+  "the house itself leans 14.4 deg from +Y (house_up_local) and its lot slopes: the wall foot runs from y = -0.48 m (front) to 0.27 m (back), footprint.foot_line_local lists it; both are as in the old scene",
+  "ground_radius = |position|: the plane through the wall foot, at the middle. A round ground through the same foot line would stand 0.17 m higher there (ground_radius_from_foot_radii), and planet.bin has 9.538 m in that direction, inside the house, where its ground grid is higher than at the wall foot (planet_bin_ground_radius); along the walls the skirt reaches 0.3 m below both the old foot line and the planet.bin ground",
+  "foundation skirt: every edge that touched the ground is extended 0.3 m toward the planet centre (below the lower of the old foot line and the planet.bin ground); where rocks, barrels or bushes had covered the wall it is first extended down along the wall (up to 0.70 m). The new faces show the texels of the wall triangle they hang from, mirrored at the cut",
+  "there is no floor inside; the underside is closed by a plain fan under the skirt, and holes where a bush had been fused into the left wall and the bench are closed with small fans",
+  "the painted door of the old mesh is still on the wall (door.local is on its surface): world.js buildDoor() cut it away with the uCutA box and stood its own plank leaf at door.leaf_world_js, 0.09 m behind that surface",
   "cabin_window_glass: emissiveFactor x emissive texture (pane texels only); scale material.emissiveIntensity to flicker. The old shader added albedo * (3.0 * lamp + 0.11) instead",
-  "window left / right = as seen from outside, facing the door (left = -x, right = +x); size = [width, height] of the lit glass in metres",
+  "window left / right = as seen from outside, facing the door (left = -x, right = +x); local = middle of the lit glass, size = [width, height] of it in metres",
+  "side_right is the four-pane window above the flower box: only its two yellow panes pass the old colour key (the two whitish ones never glowed); side_right_2 is the lit end of that flower box, a painted glow, not a pane; the left wall has an unlit window",
   "textures: copied texel for texel from the 4096 planet atlas (about 48 texels per metre there), normalTexture.scale 0.3 as the old material"
  ]
 }

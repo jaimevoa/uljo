@@ -1,17 +1,13 @@
 {
- "generated": "2026-12-02T09:32:01.367Z",
+ "generated": "2026-12-02T10:44:55.270Z",
  "mode": "processed",
  "missing": [
   "campfire_base_A",
   "bush_leafy_C",
-  "rock_medium_B",
   "stone_pond_B",
-  "tree_conifer_warm_C",
-  "pebbles_A",
   "rock_medium_C",
   "stone_pond_C",
   "fern_B",
-  "flowers_B",
   "mushrooms_B",
   "stone_pond_D",
   "log_seat_B",
@@ -23,7 +19,7 @@
    "category": "plants",
    "file": "public/models/plants/bush_leafy_A.glb",
    "png": "assets-src/qc/assets/bush_leafy_A.png",
-   "fileSize": 365760,
+   "fileSize": 426092,
    "stats": {
     "triangles": 2500,
     "vertices": 3180,
@@ -58,12 +54,16 @@
     ],
     "lods": {
      "available": [
-      0
+      0,
+      1,
+      2
      ],
      "shown": 0,
      "wanted": 0,
      "triangles": {
-      "0": 2500
+      "0": 2500,
+      "1": 1250,
+      "2": 500
      }
     },
     "skinned": false,
@@ -83,12 +83,19 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 2,500 tris",
     "1.1 m tall",
-    "tex ≤ 1024"
+    "tex ≤ 1024",
+    "LODs"
    ],
    "warnings": []
   },
@@ -170,7 +177,13 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 4,000 tris",
@@ -258,7 +271,13 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 9,000 tris",
@@ -346,7 +365,13 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 4,000 tris",
@@ -434,7 +459,13 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 8,000 tris",
@@ -522,7 +553,13 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 10,000 tris",
@@ -610,7 +647,13 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 1,500 tris",
@@ -625,7 +668,7 @@
    "category": "rocks",
    "file": "public/models/rocks/stone_pond_A.glb",
    "png": "assets-src/qc/assets/stone_pond_A.png",
-   "fileSize": 133716,
+   "fileSize": 144772,
    "stats": {
     "triangles": 800,
     "vertices": 543,
@@ -669,12 +712,16 @@
     ],
     "lods": {
      "available": [
-      0
+      0,
+      1,
+      2
      ],
      "shown": 0,
      "wanted": 0,
      "triangles": {
-      "0": 800
+      "0": 800,
+      "1": 400,
+      "2": 160
      }
     },
     "skinned": false,
@@ -694,13 +741,20 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 800 tris",
     "0.22 m tall",
     "0.95 m wide",
-    "tex ≤ 512"
+    "tex ≤ 512",
+    "LODs"
    ],
    "warnings": [
     "width 0.219 m, wanted 0.95 m"
@@ -784,7 +838,13 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 6,000 tris",
@@ -799,7 +859,7 @@
    "category": "plants",
    "file": "public/models/plants/bush_leafy_B.glb",
    "png": "assets-src/qc/assets/bush_leafy_B.png",
-   "fileSize": 415032,
+   "fileSize": 474392,
    "stats": {
     "triangles": 2500,
     "vertices": 3312,
@@ -834,12 +894,16 @@
     ],
     "lods": {
      "available": [
-      0
+      0,
+      1,
+      2
      ],
      "shown": 0,
      "wanted": 0,
      "triangles": {
-      "0": 2500
+      "0": 2500,
+      "1": 1250,
+      "2": 500
      }
     },
     "skinned": false,
@@ -859,12 +923,19 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 2,500 tris",
     "0.7 m tall",
-    "tex ≤ 1024"
+    "tex ≤ 1024",
+    "LODs"
    ],
    "warnings": []
   },
@@ -873,7 +944,7 @@
    "category": "props",
    "file": "public/models/props/log_fallen_A.glb",
    "png": "assets-src/qc/assets/log_fallen_A.png",
-   "fileSize": 402412,
+   "fileSize": 423668,
    "stats": {
     "triangles": 1500,
     "vertices": 1198,
@@ -917,12 +988,16 @@
     ],
     "lods": {
      "available": [
-      0
+      0,
+      1,
+      2
      ],
      "shown": 0,
      "wanted": 0,
      "triangles": {
-      "0": 1500
+      "0": 1500,
+      "1": 750,
+      "2": 300
      }
     },
     "skinned": false,
@@ -942,13 +1017,20 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 1,500 tris",
     "0.5 m tall",
     "2.6 m wide",
-    "tex ≤ 1024"
+    "tex ≤ 1024",
+    "LODs"
    ],
    "warnings": [
     "width 0.500 m, wanted 2.6 m"
@@ -1032,7 +1114,13 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 4,000 tris",
@@ -1120,7 +1208,13 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 4,000 tris",
@@ -1135,7 +1229,7 @@
    "category": "plants",
    "file": "public/models/plants/fern_A.glb",
    "png": "assets-src/qc/assets/fern_A.png",
-   "fileSize": 150324,
+   "fileSize": 189416,
    "stats": {
     "triangles": 1500,
     "vertices": 2235,
@@ -1170,12 +1264,16 @@
     ],
     "lods": {
      "available": [
-      0
+      0,
+      1,
+      2
      ],
      "shown": 0,
      "wanted": 0,
      "triangles": {
-      "0": 1500
+      "0": 1500,
+      "1": 749,
+      "2": 299
      }
     },
     "skinned": false,
@@ -1195,12 +1293,19 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 1,500 tris",
     "0.6 m tall",
-    "tex ≤ 512"
+    "tex ≤ 512",
+    "LODs"
    ],
    "warnings": []
   },
@@ -1209,7 +1314,7 @@
    "category": "plants",
    "file": "public/models/plants/flowers_A.glb",
    "png": "assets-src/qc/assets/flowers_A.png",
-   "fileSize": 150748,
+   "fileSize": 168800,
    "stats": {
     "triangles": 799,
     "vertices": 889,
@@ -1244,12 +1349,16 @@
     ],
     "lods": {
      "available": [
-      0
+      0,
+      1,
+      2
      ],
      "shown": 0,
      "wanted": 0,
      "triangles": {
-      "0": 799
+      "0": 799,
+      "1": 400,
+      "2": 160
      }
     },
     "skinned": false,
@@ -1269,12 +1378,19 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 800 tris",
     "0.35 m tall",
-    "tex ≤ 512"
+    "tex ≤ 512",
+    "LODs"
    ],
    "warnings": []
   },
@@ -1283,7 +1399,7 @@
    "category": "props",
    "file": "public/models/props/log_seat_A.glb",
    "png": "assets-src/qc/assets/log_seat_A.png",
-   "fileSize": 245868,
+   "fileSize": 258792,
    "stats": {
     "triangles": 800,
     "vertices": 637,
@@ -1327,12 +1443,16 @@
     ],
     "lods": {
      "available": [
-      0
+      0,
+      1,
+      2
      ],
      "shown": 0,
      "wanted": 0,
      "triangles": {
-      "0": 800
+      "0": 800,
+      "1": 400,
+      "2": 162
      }
     },
     "skinned": false,
@@ -1352,12 +1472,19 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 800 tris",
     "0.45 m tall",
-    "tex ≤ 512"
+    "tex ≤ 512",
+    "LODs"
    ],
    "warnings": []
   },
@@ -1366,7 +1493,7 @@
    "category": "plants",
    "file": "public/models/plants/mushrooms_A.glb",
    "png": "assets-src/qc/assets/mushrooms_A.png",
-   "fileSize": 140816,
+   "fileSize": 158780,
    "stats": {
     "triangles": 1000,
     "vertices": 908,
@@ -1401,12 +1528,16 @@
     ],
     "lods": {
      "available": [
-      0
+      0,
+      1,
+      2
      ],
      "shown": 0,
      "wanted": 0,
      "triangles": {
-      "0": 1000
+      "0": 1000,
+      "1": 504,
+      "2": 200
      }
     },
     "skinned": false,
@@ -1426,12 +1557,19 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 1,000 tris",
     "0.32 m tall",
-    "tex ≤ 512"
+    "tex ≤ 512",
+    "LODs"
    ],
    "warnings": []
   },
@@ -1440,7 +1578,7 @@
    "category": "props",
    "file": "public/models/props/stump_A.glb",
    "png": "assets-src/qc/assets/stump_A.png",
-   "fileSize": 286096,
+   "fileSize": 311220,
    "stats": {
     "triangles": 1500,
     "vertices": 1397,
@@ -1484,12 +1622,16 @@
     ],
     "lods": {
      "available": [
-      0
+      0,
+      1,
+      2
      ],
      "shown": 0,
      "wanted": 0,
      "triangles": {
-      "0": 1500
+      "0": 1500,
+      "1": 749,
+      "2": 299
      }
     },
     "skinned": false,
@@ -1509,12 +1651,389 @@
     "metallic": false,
     "lightsInFile": 0,
     "instances": 0,
-    "beside": null
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
    },
    "target": [
     "≤ 1,500 tris",
     "0.55 m tall",
-    "tex ≤ 512"
+    "tex ≤ 512",
+    "LODs"
+   ],
+   "warnings": []
+  },
+  {
+   "id": "rock_medium_B",
+   "category": "rocks",
+   "file": "public/models/rocks/rock_medium_B.glb",
+   "png": "assets-src/qc/assets/rock_medium_B.png",
+   "fileSize": 271500,
+   "stats": {
+    "triangles": 1500,
+    "vertices": 1216,
+    "meshes": 1,
+    "materials": 1,
+    "bbox": [
+     0.6376953125,
+     0.54998779296875,
+     0.760009765625
+    ],
+    "radius": 0.4719611299695006,
+    "textures": [
+     {
+      "slots": [
+       "baseColor"
+      ],
+      "width": 512,
+      "height": 512,
+      "mime": "ktx2",
+      "gpuCompressed": true
+     },
+     {
+      "slots": [
+       "normal"
+      ],
+      "width": 512,
+      "height": 512,
+      "mime": "ktx2",
+      "gpuCompressed": true
+     },
+     {
+      "slots": [
+       "roughness",
+       "metal"
+      ],
+      "width": 512,
+      "height": 512,
+      "mime": "ktx2",
+      "gpuCompressed": true
+     }
+    ],
+    "lods": {
+     "available": [
+      0,
+      1,
+      2
+     ],
+     "shown": 0,
+     "wanted": 0,
+     "triangles": {
+      "0": 1500,
+      "1": 750,
+      "2": 300
+     }
+    },
+    "skinned": false,
+    "bones": 0,
+    "morphTargets": false,
+    "vertexColors": false,
+    "animations": [],
+    "extensions": [
+     "EXT_meshopt_compression",
+     "KHR_texture_basisu"
+    ],
+    "generator": "scripts/process_asset.mjs (glTF-Transform v4.5.1)",
+    "doubleSided": 1,
+    "blend": 0,
+    "mask": 0,
+    "unlit": 0,
+    "metallic": false,
+    "lightsInFile": 0,
+    "instances": 0,
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
+   },
+   "target": [
+    "≤ 1,500 tris",
+    "0.55 m tall",
+    "tex ≤ 512",
+    "LODs"
+   ],
+   "warnings": []
+  },
+  {
+   "id": "tree_conifer_warm_C",
+   "category": "trees",
+   "file": "public/models/trees/tree_conifer_warm_C.glb",
+   "png": "assets-src/qc/assets/tree_conifer_warm_C.png",
+   "fileSize": 643564,
+   "stats": {
+    "triangles": 6000,
+    "vertices": 5340,
+    "meshes": 1,
+    "materials": 1,
+    "bbox": [
+     2.9111328125,
+     8.599609375,
+     2.888671875
+    ],
+    "radius": 4.302754793884894,
+    "textures": [
+     {
+      "slots": [
+       "baseColor"
+      ],
+      "width": 1024,
+      "height": 1024,
+      "mime": "ktx2",
+      "gpuCompressed": true
+     },
+     {
+      "slots": [
+       "normal"
+      ],
+      "width": 512,
+      "height": 512,
+      "mime": "ktx2",
+      "gpuCompressed": true
+     },
+     {
+      "slots": [
+       "roughness",
+       "metal"
+      ],
+      "width": 1024,
+      "height": 1024,
+      "mime": "ktx2",
+      "gpuCompressed": true
+     }
+    ],
+    "lods": {
+     "available": [
+      0,
+      1,
+      2
+     ],
+     "shown": 0,
+     "wanted": 0,
+     "triangles": {
+      "0": 6000,
+      "1": 2999,
+      "2": 1199
+     }
+    },
+    "skinned": false,
+    "bones": 0,
+    "morphTargets": false,
+    "vertexColors": false,
+    "animations": [],
+    "extensions": [
+     "EXT_meshopt_compression",
+     "KHR_texture_basisu"
+    ],
+    "generator": "scripts/process_asset.mjs (glTF-Transform v4.5.1)",
+    "doubleSided": 1,
+    "blend": 0,
+    "mask": 0,
+    "unlit": 0,
+    "metallic": false,
+    "lightsInFile": 0,
+    "instances": 0,
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
+   },
+   "target": [
+    "≤ 6,000 tris",
+    "8.6 m tall",
+    "tex ≤ 1024",
+    "LODs"
+   ],
+   "warnings": []
+  },
+  {
+   "id": "pebbles_A",
+   "category": "rocks",
+   "file": "public/models/rocks/pebbles_A.glb",
+   "png": "assets-src/qc/assets/pebbles_A.png",
+   "fileSize": 275100,
+   "stats": {
+    "triangles": 700,
+    "vertices": 648,
+    "meshes": 1,
+    "materials": 1,
+    "bbox": [
+     0.158935546875,
+     0.063323974609375,
+     0.1164398193359375
+    ],
+    "radius": 0.08359847045710218,
+    "textures": [
+     {
+      "slots": [
+       "baseColor"
+      ],
+      "width": 512,
+      "height": 512,
+      "mime": "ktx2",
+      "gpuCompressed": true
+     },
+     {
+      "slots": [
+       "normal"
+      ],
+      "width": 512,
+      "height": 512,
+      "mime": "ktx2",
+      "gpuCompressed": true
+     },
+     {
+      "slots": [
+       "roughness",
+       "metal"
+      ],
+      "width": 512,
+      "height": 512,
+      "mime": "ktx2",
+      "gpuCompressed": true
+     }
+    ],
+    "lods": {
+     "available": [
+      0,
+      1,
+      2
+     ],
+     "shown": 0,
+     "wanted": 0,
+     "triangles": {
+      "0": 700,
+      "1": 350,
+      "2": 140
+     }
+    },
+    "skinned": false,
+    "bones": 0,
+    "morphTargets": false,
+    "vertexColors": false,
+    "animations": [],
+    "extensions": [
+     "EXT_meshopt_compression",
+     "KHR_texture_basisu"
+    ],
+    "generator": "scripts/process_asset.mjs (glTF-Transform v4.5.1)",
+    "doubleSided": 1,
+    "blend": 0,
+    "mask": 0,
+    "unlit": 0,
+    "metallic": false,
+    "lightsInFile": 0,
+    "instances": 0,
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
+   },
+   "target": [
+    "≤ 700 tris",
+    "0.16 m tall",
+    "0.6 m wide",
+    "tex ≤ 512",
+    "LODs"
+   ],
+   "warnings": [
+    "width 0.159 m, wanted 0.6 m"
+   ]
+  },
+  {
+   "id": "flowers_B",
+   "category": "plants",
+   "file": "public/models/plants/flowers_B.glb",
+   "png": "assets-src/qc/assets/flowers_B.png",
+   "fileSize": 144652,
+   "stats": {
+    "triangles": 800,
+    "vertices": 840,
+    "meshes": 1,
+    "materials": 1,
+    "bbox": [
+     0.34271240234375,
+     0.1973876953125,
+     0.314056396484375
+    ],
+    "radius": 0.19246275748698297,
+    "textures": [
+     {
+      "slots": [
+       "baseColor"
+      ],
+      "width": 512,
+      "height": 512,
+      "mime": "ktx2",
+      "gpuCompressed": true
+     },
+     {
+      "slots": [
+       "roughness",
+       "metal"
+      ],
+      "width": 512,
+      "height": 512,
+      "mime": "ktx2",
+      "gpuCompressed": true
+     }
+    ],
+    "lods": {
+     "available": [
+      0,
+      1,
+      2
+     ],
+     "shown": 0,
+     "wanted": 0,
+     "triangles": {
+      "0": 800,
+      "1": 400,
+      "2": 160
+     }
+    },
+    "skinned": false,
+    "bones": 0,
+    "morphTargets": false,
+    "vertexColors": false,
+    "animations": [],
+    "extensions": [
+     "EXT_meshopt_compression",
+     "KHR_texture_basisu"
+    ],
+    "generator": "scripts/process_asset.mjs (glTF-Transform v4.5.1)",
+    "doubleSided": 1,
+    "blend": 0,
+    "mask": 0,
+    "unlit": 0,
+    "metallic": false,
+    "lightsInFile": 0,
+    "instances": 0,
+    "beside": {
+     "bbox": [
+      4.016271352767944,
+      5.243793249130249,
+      4.107854843139648
+     ]
+    }
+   },
+   "target": [
+    "≤ 800 tris",
+    "0.2 m tall",
+    "tex ≤ 512",
+    "LODs"
    ],
    "warnings": []
   }

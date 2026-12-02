@@ -94,7 +94,7 @@ async function start() {
   /* pass 80: while the logo writes itself, nothing heavy happens here: the files are fetched (that is off the page's thread),
      but nothing is parsed, built or compiled until the intro is over (it froze half-way, at 0.9 s) */
   if (document.querySelector('[data-intro]') && !calm) {
-    ['../models/world.bin?v=10', '../models/props.glb?v=4', '../models/character-hq.glb?v=1', '../../public/models/terrain/terrain.glb', '../../public/models/scene.json', '../../public/models/hero/cabin.glb', '../models/planet.bin?v=8', '../models/chair.glb?v=1']      // scene-rebuild: the new ground and cabin instead of the old fused planet
+    ['../models/world.bin?v=10', '../models/props.glb?v=4', '../models/character-hq.glb?v=1', '../../public/models/terrain/terrain.glb', '../../public/models/scene.json', '../../public/models/hero/cabin.glb', '../models/planet.bin?v=8']      // scene-rebuild: the new ground and cabin instead of the old fused planet
       .forEach((f) => fetch(new URL(f, import.meta.url)).catch(() => {}));
     await new Promise((ok) => setTimeout(ok, 1150));      // pass 84: once the star has landed (1.05 s): the rest of the intro runs on the compositor, so the build cannot freeze it, and the menu then appears with the world ready
   }
@@ -134,7 +134,8 @@ async function start() {
     Promise.resolve(null),                                   // scene-rebuild: the old fused planet (planet-hq.glb / planet.glb) is no longer loaded; assets/js/scene/kit.js builds the planet from separate pieces
     get('../models/planet.bin?v=8', 'arrayBuffer'),          // what the planet says about itself: ground, hull, what is in the way, kinds of ground
     get('../models/planet.json?v=7', 'json'),                // its lakes and its portal
-    new GLTFLoader().setDRACOLoader(draco).loadAsync(new URL('../models/chair.glb?v=1', import.meta.url).href).catch(() => null)      // pass 75: the armchair and its telephone, made in Meshy (tools/blender/reduce_glb.py)
+    Promise.resolve(null)                                    // scene-rebuild: the armchair and telephone have been hidden since pass 101; their model is no longer downloaded
+            // pass 75: the armchair and its telephone, made in Meshy (tools/blender/reduce_glb.py)
   ]);
   draco.dispose();
   /* later models (the car, the bulb's friends) come when they are needed */
@@ -441,7 +442,13 @@ async function start() {
     DOOR.set(DOOR.k || 0);
   }
   buildDoor();
-  if (kit.cabin && doorFrame) doorFrame.visible = false;      // scene-rebuild: the cabin model has its own door
+  /* scene-rebuild: the plank door stays. It used to hang in a hole cut in the old model; the cabin model keeps its painted
+     door, so the real one stands just in front of it (its lit room behind the wall is no longer needed). */
+  if (kit.cabin && doorFrame && kit.cabinInfo && kit.cabinInfo.door) {
+    const n = new THREE.Vector3().fromArray(kit.cabinInfo.door.normal_local).applyQuaternion(kit.cabin.quaternion).normalize();
+    const e = doorFrame.matrix.elements; e[12] += n.x * .15; e[13] += n.y * .15; e[14] += n.z * .15; doorFrame.matrixWorldNeedsUpdate = true;
+    doorFrame.traverse((c) => { if (c.isMesh && c.material && !Array.isArray(c.material) && c.material.side === THREE.BackSide) c.visible = false; });
+  }
   const HATCHQ = { x0: 4.09, x1: 5.28, z0: 1.04, z1: 2.39, yaw: .03, dx: 0, dz: 0, lift: 0, grow: .06 };
   let hatchFrame = null, hatchWood = null;
   function buildHatch() {
@@ -758,16 +765,17 @@ async function start() {
           const k = .3 + .7 * h; col.push(k, k, k);
         });
       });
-      for (let r = 0; r < 2; r++) { const a = base + r * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2, a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-      const a = base + 4; idx.push(a, a + 1, a + 2, a, a + 2, a + 1);
+      for (let r = 0; r < 2; r++) { const a = base + r * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }      // scene-rebuild: each face once (they were stored twice, front and back): half the triangles, the material draws both sides
+      const a = base + 4; idx.push(a, a + 1, a + 2);
     });
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
-    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, vertexColors: true, emissive: new THREE.Color(.012, .03, .01), envMapIntensity: .15 });
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, vertexColors: true, emissive: new THREE.Color(.012, .03, .01), envMapIntensity: .15, side: THREE.DoubleSide });
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.uTime = uTime; sh.uniforms.uCursor = life.U.cursor; sh.uniforms.uFireP = life.U.fireP;
-      sh.fragmentShader = 'varying float vWarm;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(.95, .36, .07) * vWarm * .085;');
+      sh.fragmentShader = 'varying float vWarm;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(.95, .36, .07) * vWarm * .085;')
+        .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\n  normal *= faceDirection;\n#endif');      // (both sides lit alike, as before)
       sh.vertexShader = 'uniform float uTime; uniform vec4 uCursor; uniform vec3 uFireP; varying float vWarm;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         vWarm = 0.;
         #ifdef USE_INSTANCING
@@ -825,7 +833,7 @@ async function start() {
     }
     im.receiveShadow = true; im.frustumCulled = false; scene.add(im);
   }
-  scatter(geo.flower, 150, [0xffffff, 0xffc4d6, 0xffe9a8, 0xbfeaff], .8, 1.5, (d) => (land.kind(d) & 1) && land.free(d) > .2 && d.y < .997 && !inStation(d) && !onTrail(d, .9));
+  scatter(geo.flower, 54, [0xffffff, 0xffc4d6, 0xffe9a8, 0xbfeaff], .8, 1.5,      /* scene-rebuild: 54 (it was 150, a thousand triangles each): the new flower clumps and mushrooms stand in the lawn now */ (d) => (land.kind(d) & 1) && land.free(d) > .2 && d.y < .997 && !inStation(d) && !onTrail(d, .9));
   scatter(geo.mushroom, 36, [0xffffff, 0xffe1c8], .8, 1.7, (d) => d.y < .3 && (land.kind(d) & 1) && land.free(d) > .3);
 
   /* a small light floats over each place */
@@ -857,6 +865,13 @@ async function start() {
   })();
   const life = makeLife({ scene, kit, ground, lakeAt, LAKES, R, FIRE, at, lite, reduce: calm, waterMat });      // scene-rebuild
   life.portal(PORTAL);
+  /* scene-rebuild: hovering a menu entry makes the scene answer (the fire flares, the windows pulse, the fireflies swirl
+     and a star falls). The names are matched in assets/js/scene/life.js (REACT): add one there to add a reaction. */
+  const reactTo = (name) => { const r = life.react(name, uTime.value); if (r && r.star && mode === 'rest') meteor.next = 0; return !!r; };
+  document.querySelectorAll('.hero-menu__item').forEach((a) => {
+    const name = a.hasAttribute('data-world-play') ? 'playground' : /about/.test(a.getAttribute('href') || '') ? 'universe' : 'projects';
+    a.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') reactTo(name); }); a.addEventListener('focus', () => reactTo(name));
+  });
   /* a soft blue air round the whole planet */
   {
     const air = new THREE.Mesh(new THREE.SphereGeometry(9 * 1.16, 96, 64), new THREE.ShaderMaterial({
@@ -865,7 +880,7 @@ async function start() {
       fragmentShader: 'varying vec3 vN; varying vec3 vV; void main(){ float f = pow(clamp(-dot(vN, vV) / .47, 0., 1.), 2.6); gl_FragColor = vec4(vec3(.10, .2, .46) * f * .0, 1.); }'
     }));
     air.position.set(.9, 1.4, -.05);                        // the middle of the whole body (the lawn's dome has its own, lower: tools/blender/planet_frame.py)
-    air.renderOrder = -5; scene.add(air);
+    air.renderOrder = -5; air.visible = false; scene.add(air);      // scene-rebuild: it has drawn nothing since pass 104 (x 0), but its 12,000 triangles were still sent
   }
 
   /* ---------- the fire ---------- */
@@ -2797,7 +2812,7 @@ async function start() {
     if (fireLight.shadow.needsUpdate && key.shadow.needsUpdate && frameNo >= 4) key.shadow.needsUpdate = false;
     kit.cast(!fireLight.shadow.needsUpdate);
     wasNear = nearFire;
-    kit.focus(mode === 'walk' ? player.n : CAMP, (lite ? 1 : 0) + (gov.level >= 2 ? 1 : 0));      // scene-rebuild: which level of detail each model is drawn at
+    kit.focus(mode === 'walk' ? player.n : CAMP, (lite ? 1 : 0) + (gov.level >= 2 ? 1 : 0), false, mode === 'walk' ? null : v2.copy(camera.position).normalize());      // scene-rebuild: which level of detail each model is drawn at
     kit.U.lift.value = KIT.lift * landU.uGlow.value;
     // grass below the horizon is not drawn
     const cd0 = camera.position.length(), lim0 = Math.acos(Math.min(1, 7.6 / cd0)) + .1;
@@ -2899,7 +2914,7 @@ async function start() {
   }      // "Playground" on the other pages comes straight here
 
   window.__world = { dbg, player, me, bones, THREE, grassChunks, SITQ, GQ, guitar, CHORDS, PLACES, inside, openJournal, toMenu: () => { if (mode === 'walk') leaveWalk(); },      // pass 96: the logo in the bar brings him back to the title screen
-    react: (name) => { const r = life.react(name, uTime.value); if (r && r.star && mode === 'rest') meteor.next = 0; return !!r; }, life, kit, LIFE, KIT,      // scene-rebuild: the menu's hover reactions (main.js), and the knobs
+    react: reactTo, life, kit, LIFE, KIT, mouse,      // scene-rebuild: the menu's hover reactions (main.js), and the knobs
     setSound, get muted() { return MUTE; }, home, homeAct, homeLoad, openHatch, meteor, sitByFire, enterPlace, keys, ROOM, Q, STATIONQ, station, buildStation, GQ, CHORDS, DOORQ, HATCHQ, CHAIRQ, buildDoor, buildHatch, buildChair, gems, say, sayDone, dive, setDive, menuTalk, indoors, outside, reachArm, inside, goInside, takeLift, elev, acts, mixer, TUNE, PLACES, travelTo, enterPlace, music, DOOR, HATCH, phone, phoneSeat, ring, sitToPlay, standUp, SONGS, get sitting() { return sitting; }, get jump() { return jump; }, land, LAKES, lakeAt, route, go, planetParts, landU, waterMat, FIRE, at, mirror, toRiver, exitMirror, water, ground, POSE, guitar, bones, info, dbg, perf, gov, ease, me, bones, THREE, scene, camera, restCam, renderer, film, lights: { key, rim, hemi, fireLight, fireFill }, mats: M, player, cam, POSE, REST, enter, leave: leaveWalk, obstacles,
     get mode() { return mode; }, resize: () => { cssW = 0; resize(); },
     /* run frames by hand (a hidden tab gets no animation frames): n frames of dt seconds */

@@ -10,15 +10,17 @@ import * as THREE from 'three';
 import { makeLoader, MODELS } from './loaders.js';
 
 export const KIT = {
-  lodNear: 8.5, lodMid: 15,          // metres from the focus (the camp, or the walker): LOD0 inside, LOD1, then LOD2
+  lodNear: 6, lodMid: 13,            // metres from the focus (the camp, or the walker): LOD0 inside, LOD1, then LOD2
+  lodEye: 7.5,                        // …and LOD0 also this near the point of the ground under the title camera (the foreground trees)
   smallLod: .34,                      // instances smaller than this (metres) always use the lightest level
   plantFar: 21,                       // plants further than this from the focus are not drawn (they are behind the planet)
   sway: { tree: .014, plant: .02 },   // wind: how far a tip moves, as a share of the asset's height
   lift: .11,                          // everything keeps this much of its own colour in any light (the old model did the same)
   contact: .5,                        // darkness of the soft shadow under big things
   tint: {                             // per-asset colour correction, so that 22 separately generated models sit in one palette
-    rock_boulder_A: [.96, .96, .9], rock_boulder_B: [1.02, .99, 1.16], rock_boulder_C: [1.02, .99, 1.16], rock_medium_A: [.98, .97, 1.12], rock_medium_B: [.98, .97, 1.12],
-    stone_pond_A: [1.7, 1.65, 1.8], pebbles_A: [1.15, 1.12, 1.25], tree_conifer_warm_A: [.86, .74, .62], tree_conifer_warm_B: [1.08, 1.0, .9], tree_conifer_warm_C: [.88, .66, .42], log_fallen_A: [1.15, 1.0, .82],
+    tree_pine_dark_A: [.9, .97, .76], tree_pine_dark_B: [.84, .95, .74], tree_pine_dark_C: [.86, .96, .76],      // deep blue-green, not cyan, under the blue night light
+    rock_boulder_A: [.82, .82, .8], rock_boulder_B: [1.02, .99, 1.16], rock_boulder_C: [1.02, .99, 1.16], rock_medium_A: [.98, .97, 1.12], rock_medium_B: [.98, .97, 1.12],
+    stone_pond_A: [1.7, 1.65, 1.8], pebbles_A: [1.15, 1.12, 1.25], tree_conifer_warm_A: [.6, .47, .4], tree_conifer_warm_B: [.98, .9, .82], tree_conifer_warm_C: [.6, .42, .25],      // amber-brown in the firelight (they came back bright orange and yellow) log_fallen_A: [1.15, 1.0, .82],
   },
 };
 
@@ -135,7 +137,7 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
         if (!o.isMesh) return;
         o.castShadow = true; o.receiveShadow = true; o.geometry.computeBoundingSphere();
         const mt = o.material; mt.envMapIntensity = .5;
-        if (/window/i.test(mt.name)) { kit.windows = mt; mt.emissiveIntensity = 2.6; mt.toneMapped = true; }
+        if (/window/i.test(mt.name)) { kit.windows = mt; mt.emissiveIntensity = 3.3; mt.toneMapped = true; }
         else { mt.onBeforeCompile = (sh) => { sh.uniforms.uLift = U.lift; sh.fragmentShader = 'uniform float uLift;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uLift;'); }; }
         /* a world-space copy for clicks (the game's ray tests are not recursive) */
         const hit = new THREE.Mesh(o.geometry, mt); hit.matrixAutoUpdate = false; o.updateWorldMatrix(true, false); hit.matrix.copy(o.matrixWorld); hit.matrixWorld.copy(o.matrixWorld); hit.visible = false; hit.userData.cabin = true;
@@ -193,16 +195,17 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
   }
 
   /* which level of detail each instance is drawn at: by how far it is from where the eye is looking (the camp, or the walker) */
-  let last = null, lastBias = -1;
-  kit.focus = (dir, bias = 0, force = false) => {
-    if (!force && last && bias === lastBias && last.angleTo(dir) * R < 2.5) return false;
-    last = (last || V(0, 1, 0)).copy(dir); lastBias = bias; let tris = 0, shown = 0;
+  let last = null, lastBias = -1, lastEye = false;
+  kit.focus = (dir, bias = 0, force = false, eye = null) => {
+    if (!force && last && bias === lastBias && !!eye === lastEye && last.angleTo(dir) * R < 2.5) return false;
+    last = (last || V(0, 1, 0)).copy(dir); lastBias = bias; lastEye = !!eye; let tris = 0, shown = 0;
     for (const set of kit.sets) {
       const n = [0, 0, 0];
       for (const it of set.items) {
-        const d = it.dir.angleTo(dir) * R;
-        if (set.kind === 'plant' && d > KIT.plantFar) continue;
-        let k = d < KIT.lodNear ? 0 : d < KIT.lodMid ? 1 : 2; if (it.size < KIT.smallLod) k = 2; else if (it.size < .7 && k === 0 && set.kind !== 'tree') k = d < 6 ? 0 : 1;
+        const d = it.dir.angleTo(dir) * R, de = eye ? it.dir.angleTo(eye) * R : 1e9;
+        if (set.kind === 'plant' && d > KIT.plantFar && de > KIT.plantFar) continue;
+        if (eye) { const c = it.dir.dot(eye); if (c < (set.kind === 'tree' ? -.42 : 0)) continue; }      // behind the planet, seen from the title camera
+        let k = d < KIT.lodNear || de < KIT.lodEye ? 0 : d < KIT.lodMid || de < KIT.lodMid ? 1 : 2; if (it.size < KIT.smallLod) k = 2; else if (it.size < .7 && k === 0 && set.kind !== 'tree') k = d < 6 ? 0 : 1;
         k = Math.min(2, k + bias); while (k > 0 && !set.meshes[k]) k--;
         const im = set.meshes[k]; im.setMatrixAt(n[k], it.m); im.setColorAt(n[k], it.c); n[k]++;
       }

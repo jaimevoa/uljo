@@ -6,11 +6,11 @@
 import * as THREE from 'three';
 
 export const LIFE = {
-  water: { deep: [.012, .085, .21], shallow: [.045, .50, .56], shoreGlow: 1.1, foam: .55, clear: .5, swell: .011, mirror: .42 },      // mirror: how much of the sky it shows when seen from low (1 = a real mirror, which hides its own colour)
+  water: { deep: [.02, .15, .30], shallow: [.07, .62, .68], shoreGlow: 1.0, foam: .8, clear: .5, swell: .011, mirror: .42 },      // mirror: how much of the sky it shows when seen from low (1 = a real mirror, which hides its own colour)
   ripple: { speed: 1.25, life: 3.4, gap: .42 },             // rings from the pointer: metres/second, seconds, metres moved between two rings
   cursor: { radius: 1.15, hold: 1.4 },                      // grass leans away within this many metres; seconds the push lasts after the pointer stops
   pollen: 44, chimney: 14, dippers: 2,                      // counts: glowing motes, smoke puffs, fireflies that touch the pond
-  moon: { dir: [.105, .012, -.994], size: 4.0, glow: .5 },     // where it stands in the title picture (a thin crescent by the last of the sunset)
+  moon: { dir: [.061, .026, -.998], size: 4.0, glow: .5 },     // where it stands in the title picture (a thin crescent by the last of the sunset)
   intro: { seconds: 3.6, back: 5.2, up: .9 },                // the camera glides in from this far behind and above while the picture comes out of the dark
   breathe: { pos: .03, rot: .0014, period: 11 },             // the idle drift of the camera
   tilt: { yaw: .016, pitch: .010 },                          // how much the camera turns toward the pointer (radians at the edge of the screen)
@@ -180,8 +180,9 @@ export function makeLife({ scene, kit, ground, lakeAt, LAKES, R, FIRE, at, lite,
   life.pointer = (ox, oy, oz, dx, dy, dz, t) => {
     let r = R, hit = false;
     for (let k = 0; k < 4; k++) {                           // the ray against the ground: a sphere whose radius is corrected three times
-      const b = ox * dx + oy * dy + oz * dz, c = ox * ox + oy * oy + oz * oz - r * r, disc = b * b - c; if (disc < 0) { hit = false; break; }
-      const s = -b - Math.sqrt(disc); if (s < 0) { hit = false; break; }
+      const b = ox * dx + oy * dy + oz * dz, c = ox * ox + oy * oy + oz * oz - r * r, disc = b * b - c;
+      if (disc < 0 && Math.sqrt(c + r * r - b * b) > r + .75) { hit = false; break; }      // well clear of the ground: the sky
+      const s = disc < 0 ? -b : -b - Math.sqrt(disc); if (s < 0) { hit = false; break; }     // (seen from this low, the lawn's brow is a grazing ray: the nearest point of the ray counts)
       v1.set(ox + dx * s, oy + dy * s, oz + dz * s); v2.copy(v1).normalize(); r = ground(v2) + .03; hit = true;
     }
     const c = life.cursor; if (!hit) { c.at = Math.min(c.at, t - LIFE.cursor.hold * .6); return; }
@@ -204,7 +205,7 @@ export function makeLife({ scene, kit, ground, lakeAt, LAKES, R, FIRE, at, lite,
     U.cursor.value.set(c.pos.x, c.pos.y, c.pos.z, c.k);
     /* windows: a slow uneven flicker, a pulse when asked */
     const fl = .5 + .5 * Math.sin(t * 5.3) * Math.sin(t * 3.1 + 1.7), wk = 1 + .07 * fl + S.windows * LIFE.react.windows;
-    if (kit.windows) kit.windows.emissiveIntensity = 2.6 * wk;
+    if (kit.windows) kit.windows.emissiveIntensity = 3.3 * wk;
     life.spill.forEach((m) => { m.material.opacity = .34 * wk; });
     waterMat.uniforms.uCabin.value.w = kit.windows ? wk : 0;
     kit.U.pulse.value = 1 + .16 * Math.sin(t * 1.3) + .1 * Math.sin(t * 2.9 + 1.);
@@ -222,7 +223,7 @@ export function makeLife({ scene, kit, ground, lakeAt, LAKES, R, FIRE, at, lite,
       for (let i = 0; i < LIFE.chimney; i++) {
         const u = (t * .055 * slow + i / LIFE.chimney) % 1, y = u * 3.4;
         v1.copy(chim).addScaledVector(chimUp, y - .05); v1.x += Math.sin(y * 1.9 + t * .5) * .16 * (.3 + u * 2.2) + u * u * .9; v1.z += Math.cos(y * 1.5 + t * .4) * .12 * (.3 + u * 2);
-        smoke.set(i, v1, .2 + u * .75, .30, .27, .35, .17 * Math.sin(Math.PI * Math.min(1, u * 1.15)) * (1 - u * .4));
+        smoke.set(i, v1, .2 + u * .75, .30, .27, .35, .115 * Math.sin(Math.PI * Math.min(1, u * 1.15)) * (1 - u * .4));
       }
       smoke.flush();
     }

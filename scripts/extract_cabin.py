@@ -20,19 +20,22 @@ Method (every threshold is a named constant below)
                 not house        whatever sticks out further than D_TRIM and hangs together with something further than D_FAR (lawn,
                                  rocks, barrels, bushes); in front of the door (PORCH_X) the limit is D_FAR_PORCH so bench and steps stay
                 in between       the cut runs where it is cheapest: along concave creases (wall / lawn, wall / rock ...), pushed by two
-                                 colour hints (ground-like or green triangles cost K_GRASS per m2 to keep, wood near a wall K_WOOD to drop)
+                                 colour hints (ground-like or green triangles cost K_GRASS per m2 to keep, wood near a wall or on the porch K_WOOD to drop)
               then: largest connected piece only, tiny cut-outs with no vertex of their own are put back.
-  4 frame     origin = middle of the four wall planes on the plane fitted to the wall foot, +Y = planet normal there, +Z = the door wall's
-              normal made horizontal. The lean of the house (about 12 degrees) is kept in the geometry.
+  4 frame     origin = middle of the four wall planes on the plane fitted to the wall foot (so y = 0 is where the walls stand, on
+              average); +Y = planet normal there, +Z = the door wall's normal made horizontal. The house leans about 14 degrees from
+              that normal and its lot slopes; both stay in the geometry, as in the old scene.
   5 edges     normals of the vertices on the cut are recomputed from the kept faces; holes inside a wall (a bush was fused there) get a
               fan cap; every edge of a loop that touched the ground is extended: down along the wall to the foot line where a
-              neighbour had covered the wall, then SKIRT_DEPTH further toward the planet centre. New faces reuse the UVs of the edge
-              they hang from, so they repeat the wall's own texels (vertical streaks).
+              neighbour had covered the wall, then SKIRT_DEPTH further toward the planet centre. New faces start with the UVs of the
+              edge they hang from and run SKIRT_UV_REACH of the way into the triangle above it (its texels, mirrored at the edge);
+              a fan under the lower rim closes the underside.
   6 glass     triangles with at least GLASS_SHARE of "lamp" texels (the colour key of the old shader hook) -> "cabin_window_glass";
               its emissive texture = the pane texels' own colours times the key, black elsewhere.
   7 textures  no resampling: each UV island's texel rectangle (+ ISLAND_PAD) is copied from the 4096 planet atlas into a new atlas
               (normal map: the same layout at half size), foreign texels inside a rectangle are replaced by the island's nearest own
-              texel, UVs are translated. Then process_asset.mjs --compress-only (KTX2 + meshopt).
+              texel, UVs are translated. The base colour is encoded as UASTC here (BASE_CODEC), then process_asset.mjs --compress-only
+              does the rest (normal map UASTC, emissive ETC1S, meshopt geometry).
 """
 import argparse, json, math, os, shutil, struct, subprocess, sys, tempfile
 import numpy as np
@@ -71,7 +74,7 @@ ALIGNED_D, ALIGNED_COS = .05, .8    # a triangle "lies on a wall": this close to
 D_TRIM = {'+x': .3, '-x': .3, '+z': .18, '-z': .4}             # m outside a wall plane: more than trim (posts, sills, the bulging back panel)
 D_FAR = .6                          # m outside a wall plane: certainly not the cabin
 PORCH_X, D_FAR_PORCH = (-1.3, .85), .85                        # in front of the door wall, bench and steps may reach this far
-K_GRASS, K_WOOD, D_NEAR = 200., 6., .12                        # colour hints, cost per m2 (see header)
+K_GRASS, K_WOOD, D_NEAR = 200., 6., .12                        # colour hints, cost per m2 (see header); wood counts within D_NEAR of a wall and all over the porch
 GRASS_HUE, GREEN_HUE, WOOD_HUE, DARK_VAL = (40, 170), (65, 170), 40, .68
 GROUND_UPN = .6                     # normal . planet radial above this = lies like ground
 CREASE_DEG, CREASE_MIN = 22., .03   # cutting along a concave crease of angle a costs max(CREASE_MIN, exp(-(a / CREASE_DEG)^2)) per metre
@@ -80,6 +83,7 @@ LAWN_UPN, LAWN_SHEET_M2 = .8, .4    # flat rejected patches at least this big ar
 FOOT_LOOP_SHARE = .3                # a loop with this share of its length on flat ground is a foot loop (gets the skirt), else a hole (cap)
 SKIRT_DEPTH = .30                   # m below the foot line, toward the planet centre
 WALL_SLIDE_COS = .7                 # cut vertices whose faces are this parallel to a wall are extended along that wall
+SKIRT_UV_REACH = .6                 # new faces show the texels of the triangle they hang from, mirrored at the edge, up to this share of the way to its far corner
 REVERSED_COS = -.3                  # a skirt face looking this much against the face it hangs from is left out
 GLASS_SHARE = .2                    # share of lamp texels that sends a triangle to "cabin_window_glass" (the emissive map does the exact shape)
 GLASS_MIN_M2 = .008                 # lit clusters smaller than this stay in "cabin"
@@ -89,6 +93,7 @@ ROUGHNESS, NORMAL_SCALE = .9, .3    # the old planet material: roughness .9, nor
 SRC_ATLAS = 4096
 ISLAND_PAD = 4                      # texels of the old atlas kept round every UV island (even: the normal map is half size)
 MASK_GROW = 2                       # texels round an island's triangles that keep their old colour (bilinear neighbours)
+BASE_CODEC, UASTC_RDO = 'uastc', 1.0    # base colour: 'uastc' (about 0.8 MB, 43 dB) or 'etc1s' (process_asset.mjs default: 0.24 MB, 33 dB)
 TITLE_CAM = (0., 9.713 + 2.2, 15.4) # world.js REST: FIRE.y + 2.2, z 15.4
 
 
@@ -176,6 +181,13 @@ def quat_of(M):
     return q
 
 
+def plant_spin(M):
+    """the yaw world.js plant(obj, dir, spin, sink) needs for the same orientation: quaternion = (UP -> dir) * rotY(spin)"""
+    d = M[:, 1]; ax = np.cross([0, 1, 0], d); s_, c_ = np.linalg.norm(ax), d[1]; ax = ax / s_; K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]])
+    Rb = np.eye(3) + s_ * K + (1 - c_) * K @ K; Ry = Rb.T @ M          # a rotation about Y
+    return math.atan2(Ry[0, 2], Ry[0, 0])
+
+
 # ---------------------------------------------------------------- 1-3: region, frames, the cut
 def select_cabin(pos, uv, idx, base, land):
     up0 = at(*HOUSE_MAP); g0 = float(land.ground(up0)); c0 = up0 * g0
@@ -232,7 +244,7 @@ def select_cabin(pos, uv, idx, base, land):
     # ---- colour hints
     groundlike = (upn > GROUND_UPN) & (hue >= GRASS_HUE[0]) & (hue < GRASS_HUE[1]) & (val < DARK_VAL) & (dw > .03) & ~upper
     green = (hue > GREEN_HUE[0]) & (hue < GREEN_HUE[1]) & (sat > .25) & (val < DARK_VAL) & (dw > .1)
-    wood = ((hue < WOOD_HUE) | (hue > 350)) & (val > .12) & (dw < D_NEAR)
+    wood = ((hue < WOOD_HUE) | (hue > 350)) & (val > .12) & lower & (porch | (dw < D_NEAR))          # trims near a wall; bench and steps in front of the door
     cost_house = np.where(groundlike | green, area * K_GRASS, 0.); cost_not = np.where(wood, area * K_WOOD, 0.)
     # ---- crease weights
     wpos = np.zeros((nv, 3)); wpos[wt.ravel()] = pos[tri].reshape(-1, 3)
@@ -324,10 +336,13 @@ def finish_edges(S, pos, nrm, uv, land):
     # ---- asset frame: ground plane through the foot line, middle of the four wall planes on it
     foot_pts = np.asarray(foot_pts); mu = foot_pts.mean(0); gn = np.linalg.eigh(np.cov((foot_pts - mu).T))[1][:, 0]; gn = gn if gn @ mu > 0 else -gn
     corners = np.array([np.linalg.solve(np.stack([wn[i], wn[j], gn]), np.array([wo[i], wo[j], gn @ mu])) for i, j in ((0, 2), (2, 1), (1, 3), (3, 0))])
-    origin = corners.mean(0); up = unit(origin)
+    origin = corners.mean(0); up = unit(origin)                          # on the foot plane: y = 0 of the asset is where its walls stand, on average
     ez = unit(wn[2] - up * (wn[2] @ up)); ex = np.cross(up, ez); M = np.stack([ex, up, ez], 1)        # columns: asset axes in world
     Lc = (corners - origin) @ M
-    log(f'4 frame     origin {np.round(origin, 3).tolist()} (radius {np.linalg.norm(origin):.3f}; planet.bin ground there {float(land.ground(up)):.3f}); foot plane tilts {math.degrees(math.acos(min(1, gn @ up))):.1f} deg from the planet normal, '
+    # for the record: the ground RADIUS a round planet would have there (a plane r = a x + b z + c through the foot line's radii, read at the middle)
+    fr = np.linalg.norm(foot_pts, axis=1); seg = np.linalg.norm(np.roll(foot_pts, -1, 0) - foot_pts, axis=1); wgt = np.sqrt((seg + np.roll(seg, 1)) / 2)
+    co = np.linalg.lstsq(np.c_[foot_pts @ ex, foot_pts @ ez, np.ones(len(fr))] * wgt[:, None], fr * wgt, rcond=None)[0]
+    log(f'4 frame     origin {np.round(origin, 3).tolist()} on the plane through the wall foot (radius {np.linalg.norm(origin):.3f}; that plane tilts {math.degrees(math.acos(min(1, gn @ up))):.1f} deg from the planet normal; the foot line\'s radii give {co[2]:.3f} there, planet.bin {float(land.ground(up)):.3f}); '
         f'house axis leans {math.degrees(math.acos(S["HF"][1] @ up)):.1f} deg')
     # ---- normals on the cut: from the kept faces only
     ht = np.nonzero(house)[0]; vn = np.zeros((S['nv'], 3)); np.add.at(vn, wt[ht].ravel(), np.repeat(fn[ht] * area[ht, None], 3, 0))
@@ -354,15 +369,19 @@ def finish_edges(S, pos, nrm, uv, land):
             rad = p / r; s = unit(-rad + (rad @ wn[k]) * wn[k])
             for it in range(3): p = p + s * max(0., (np.linalg.norm(p) - g) / max(.2, -(s @ unit(p))))
         d = unit(p); return d * (min(g, np.linalg.norm(p), float(land.ground(d))) - SKIRT_DEPTH)
+    def edge_uv(t, k):
+        """UVs for a face hung from edge k of kept triangle t: the edge's own UVs on top, below them the triangle's own texels mirrored at the edge"""
+        ua, ub, uc = uv[tri[t, k]], uv[tri[t, (k + 1) % 3]], uv[tri[t, (k + 2) % 3]]
+        return ua, ub, ua + SKIRT_UV_REACH * (uc - ua), ub + SKIRT_UV_REACH * (uc - ub), (ua + ub) / 2 + SKIRT_UV_REACH * (uc - (ua + ub) / 2)
     n_cap = n_skirt = n_floor = n_rev = 0; cap_len = []; raised = 0.
     for lp, d in zip(loops, info):
         if d['foot']:
             bot = {v: bottom(v) for v in {e['a'] for e in lp} | {e['b'] for e in lp}}
             quads = []
             for e in lp:
-                a, b, t, k = e['a'], e['b'], e['t'], e['k']; ua, ub = uv[tri[t, k]], uv[tri[t, (k + 1) % 3]]
+                a, b, t, k = e['a'], e['b'], e['t'], e['k']; ua, ub, ua2, ub2, um = edge_uv(t, k)
                 pa, pb, qa, qb = wpos[a], wpos[b], bot[a], bot[b]
-                for tp, tu in (((pb, pa, qa), (ub, ua, ua)), ((pb, qa, qb), (ub, ua, ub))):
+                for tp, tu in (((pb, pa, qa), (ub, ua, ua2)), ((pb, qa, qb), (ub, ua2, ub2))):
                     nf = np.cross(tp[1] - tp[0], tp[2] - tp[0]); ar = np.linalg.norm(nf) / 2
                     if ar < 1e-7: continue
                     if (nf / (2 * ar)) @ fn[t] < REVERSED_COS: n_rev += 1; continue      # hangs from the upper side of a kept face: it would lie on that face, back to front
@@ -379,18 +398,18 @@ def finish_edges(S, pos, nrm, uv, land):
             # the underside: a fan over the lower rim, so nobody looks into the shell from below
             c = np.mean([bot[e['a']] for e in lp], 0); cn = -unit(c)
             for e in lp:
-                a, b, t, k = e['a'], e['b'], e['t'], e['k']; ua, ub = uv[tri[t, k]], uv[tri[t, (k + 1) % 3]]
+                a, b, t, k = e['a'], e['b'], e['t'], e['k']; ua, ub, ua2, ub2, um = edge_uv(t, k)
                 tp = (bot[b], bot[a], c); nf = np.cross(tp[1] - tp[0], tp[2] - tp[0])
                 if np.linalg.norm(nf) < 2e-7 or nf @ cn < 0: continue
-                newP.append(np.array(tp)); newU.append(np.array([ub, ua, (ua + ub) / 2])); newN.append(np.array([cn, cn, cn])); newS.append(local_of[t]); newK.append(3); n_floor += 1
+                newP.append(np.array(tp)); newU.append(np.array([ub2, ua2, um])); newN.append(np.array([cn, cn, cn])); newS.append(local_of[t]); newK.append(3); n_floor += 1
         else:
             va = [e['a'] for e in lp]; c = wpos[va].mean(0); cn = np.zeros(3); tris_ = []
             for e in lp:
-                a, b, t, k = e['a'], e['b'], e['t'], e['k']; ua, ub = uv[tri[t, k]], uv[tri[t, (k + 1) % 3]]
-                nf = np.cross(wpos[a] - wpos[b], c - wpos[b]); cn += nf; tris_.append((a, b, ua, ub, local_of[t]))
+                a, b, t, k = e['a'], e['b'], e['t'], e['k']; ua, ub, ua2, ub2, um = edge_uv(t, k)
+                nf = np.cross(wpos[a] - wpos[b], c - wpos[b]); cn += nf; tris_.append((a, b, ua, ub, um, local_of[t]))
             cn = unit(cn)
-            for a, b, ua, ub, st in tris_:
-                newP.append(np.array([wpos[b], wpos[a], c])); newU.append(np.array([ub, ua, (ua + ub) / 2])); newN.append(np.array([vn[b], vn[a], cn])); newS.append(st); newK.append(1); n_cap += 1
+            for a, b, ua, ub, um, st in tris_:
+                newP.append(np.array([wpos[b], wpos[a], c])); newU.append(np.array([ub, ua, um])); newN.append(np.array([vn[b], vn[a], cn])); newS.append(st); newK.append(1); n_cap += 1
             cap_len.append(d['len'])
     if newP:
         P3 = np.concatenate([P3, np.array(newP)]); N3 = np.concatenate([N3, np.array(newN)]); U3 = np.concatenate([U3, np.array(newU)])
@@ -400,7 +419,7 @@ def finish_edges(S, pos, nrm, uv, land):
     log(f'5 edges     {len(loops)} loops: {nfoot} foot loops ({sum(d["len"] for d in info if d["foot"]):.1f} m) -> {n_skirt} skirt triangles (the wall is extended by up to {raised:.2f} m above the foot line where a neighbour had covered it, '
         f'then {SKIRT_DEPTH} m down; {n_rev} back-to-front ones left out), {n_floor} underside triangles; {len(loops) - nfoot} holes capped ({n_cap} triangles, longest rim {max(cap_len, default=0):.2f} m)')
     return dict(P3=P3, N3=N3, U3=U3, src_tri=src_tri, kind=kind, ht=ht, origin=origin, M=M, corners=Lc, foot_y=((foot_pts - origin) @ M)[:, 1],
-                n_skirt=n_skirt, n_cap=n_cap, n_floor=n_floor, raised=raised, loops=info, foot_pts=(foot_pts - origin) @ M)
+                n_skirt=n_skirt, n_cap=n_cap, n_floor=n_floor, raised=raised, loops=info, foot_pts=(foot_pts - origin) @ M, foot_radius=float(co[2]))
 
 
 # ---------------------------------------------------------------- 6: window glass
@@ -518,8 +537,10 @@ def write_glb(path, prims, images, materials):
                    'indices': acc(I.astype('<u4').ravel(), 'SCALAR', 5125, 34963), 'material': mi, 'mode': 4})
     g = {'asset': {'version': '2.0', 'generator': 'scripts/extract_cabin.py'}, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'name': 'cabin', 'mesh': 0}],
          'meshes': [{'name': 'cabin', 'primitives': gp}], 'materials': materials, 'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 33071, 'wrapT': 33071}],
-         'images': [{'name': n, 'mimeType': 'image/png', 'bufferView': view(b)} for n, b in images],
-         'textures': [{'name': n, 'sampler': 0, 'source': i} for i, (n, b) in enumerate(images)], 'accessors': accs, 'bufferViews': views}
+         'images': [{'name': n, 'mimeType': 'image/ktx2' if b[:6] == b'\xabKTX 2' else 'image/png', 'bufferView': view(b)} for n, b in images],
+         'textures': [{'name': n, 'sampler': 0, 'extensions': {'KHR_texture_basisu': {'source': i}}} if b[:6] == b'\xabKTX 2' else {'name': n, 'sampler': 0, 'source': i} for i, (n, b) in enumerate(images)],
+         'accessors': accs, 'bufferViews': views}
+    if any(b[:6] == b'\xabKTX 2' for n, b in images): g['extensionsUsed'] = g['extensionsRequired'] = ['KHR_texture_basisu']
     binb = b''.join(chunks); g['buffers'] = [{'byteLength': len(binb)}]
     js = json.dumps(g, separators=(',', ':')).encode(); js += b' ' * (-len(js) % 4)
     with open(path, 'wb') as f:
@@ -528,6 +549,13 @@ def write_glb(path, prims, images, materials):
 def png_bytes(a):
     import io
     b = io.BytesIO(); Image.fromarray(a).save(b, 'PNG', optimize=True); return b.getvalue()
+
+def uastc_bytes(a, work, name):
+    """sRGB colour as UASTC KTX2 with mipmaps (process_asset.mjs would make it ETC1S: a third of the bytes, but 33 dB instead of 43 dB on this atlas)"""
+    png, dst = os.path.join(work, name + '.png'), os.path.join(work, name + '.ktx2'); Image.fromarray(a).save(png)
+    run([KTX, 'create', '--format', 'R8G8B8_SRGB', '--assign-tf', 'srgb', '--assign-primaries', 'bt709', '--generate-mipmap', '--encode', 'uastc', '--uastc-quality', '3',
+         '--uastc-rdo', '--uastc-rdo-l', str(UASTC_RDO), '--uastc-rdo-d', '32768', '--zstd', '20', png, dst], env=dict(os.environ, LD_LIBRARY_PATH=os.path.join(ROOT, 'tools/ktx/lib')))
+    return open(dst, 'rb').read()
 
 def index_soup(P, N, U):
     """triangle soup (n,3,*) -> unique vertices + indices"""
@@ -547,15 +575,13 @@ def splat_persp(P, C, eye, target, fov_deg, size, bg=(26, 22, 44)):
     img = np.zeros((size[1] * size[0], 3), np.uint8); img[:] = bg; img[key[first]] = C[o][first]
     return img.reshape(size[1], size[0], 3)
 
-def sample_soup(P3, U3, img, density, rng, emis=None, extra=0.):
+def sample_soup(P3, U3, img, density, rng):
     a, b, c = P3[:, 0], P3[:, 1], P3[:, 2]; fnn = np.cross(b - a, c - a); area = np.linalg.norm(fnn, axis=1) / 2; fnn /= (2 * area[:, None] + 1e-20)
     n = np.maximum(1, np.ceil(area * density)).astype(int); t = np.repeat(np.arange(len(P3)), n)
     r1 = np.sqrt(rng.random(len(t))); r2 = rng.random(len(t)); w = np.stack([1 - r1, r1 * (1 - r2), r1 * r2], 1)
     P = (P3[t] * w[:, :, None]).sum(1); U = (U3[t] * w[:, :, None]).sum(1)
     col = texel(img, U).astype(np.float32); light = unit([.35, .8, .5]); sh = .62 + .38 * np.clip(fnn[t] @ light, 0, 1)
-    col = col * sh[:, None]
-    if emis is not None: col = col + texel(emis, U).astype(np.float32) * extra
-    return P, np.clip(col, 0, 255).astype(np.uint8), fnn[t]
+    return P, np.clip(col * sh[:, None], 0, 255).astype(np.uint8), fnn[t]
 
 def check_picture(work, pos, uv, idx, base, place, final_glb, out_png):
     """left: the old fused mesh round the cabin; right: the FINAL cabin.glb (decoded again) put back with the placement JSON"""
@@ -573,16 +599,15 @@ def check_picture(work, pos, uv, idx, base, place, final_glb, out_png):
     views = [('title camera', np.array(TITLE_CAM), 15.5), ('from behind', centre + unit(-Rm[:, 2] * 1.0 + Rm[:, 0] * .75 + Rm[:, 1] * .35) * 15., 22.)]
     size = (560, 500); rows = []
     for label, eye, fov in views:
-        dens = (size[0] / (2 * np.linalg.norm(centre - eye) * math.tan(math.radians(fov) / 2))) ** 2 * 4
-        Po, Co, _ = sample_soup(pos[idx[near]], uv[idx[near]], base, dens, rng)
-        old = splat_persp(Po, Co, eye, centre, fov, size)
+        dens = (size[0] / (2 * np.linalg.norm(centre - eye) * math.tan(math.radians(fov) / 2))) ** 2 * 7      # samples per m2: 7 per pixel
+        Po, Co, No = sample_soup(pos[idx[near]], uv[idx[near]], base, dens, rng); front = (No * (Po - eye)).sum(1) < 0
+        old = splat_persp(Po[front], Co[front], eye, centre, fov, size)
         Pn, Cn, Nn = [], [], []
         for pr in meta['primitives']:
             P = np.fromfile(os.path.join(d, pr['pos']), '<f4').reshape(-1, 3).astype(float) @ Rm.T + origin
             U = np.fromfile(os.path.join(d, pr['uv']), '<f4').reshape(-1, 2).astype(float); I = np.fromfile(os.path.join(d, pr['idx']), '<u4').reshape(-1, 3)
-            p_, c_, n_ = sample_soup(P[I], U[I], tex[pr['base']], dens, rng, tex.get(pr.get('emissive')), .0)
-            back = (n_ * (p_ - eye)).sum(1) > 0; c_[back] = (255, 0, 255)                         # a back face in sight = a hole: magenta
-            Pn.append(p_); Cn.append(c_)
+            p_, c_, n_ = sample_soup(P[I], U[I], tex[pr['base']], dens, rng)
+            front = (n_ * (p_ - eye)).sum(1) < 0; Pn.append(p_[front]); Cn.append(c_[front])     # single-sided, as the engine draws it: a hole would show the background
         new = splat_persp(np.concatenate(Pn), np.concatenate(Cn), eye, centre, fov, size)
         rows.append(np.concatenate([old, np.full((size[1], 6, 3), 255, np.uint8), new], 1))
     img = Image.fromarray(np.concatenate([rows[0], np.full((6, rows[0].shape[1], 3), 255, np.uint8), rows[1]], 0)); dr = ImageDraw.Draw(img)
@@ -621,7 +646,8 @@ def main():
     if a.work:                                                            # for looking at intermediate results
         np.savez(os.path.join(work, 'soup.npz'), P=P, N=N, U=U, kind=F['kind'], glass=glass, origin=origin, M=M)
         for n_, t_ in (('base', tex_base), ('normal', tex_normal), ('emissive', tex_emis)): Image.fromarray(t_).save(os.path.join(work, f'atlas_{n_}.png'))
-    write_glb(raw, prims, [('cabin_baseColor', png_bytes(tex_base)), ('cabin_normal', png_bytes(tex_normal)), ('cabin_emissive', png_bytes(tex_emis))], mats)
+    base_img = uastc_bytes(tex_base, work, 'cabin_baseColor') if BASE_CODEC == 'uastc' and os.path.exists(KTX) else png_bytes(tex_base)
+    write_glb(raw, prims, [('cabin_baseColor', base_img), ('cabin_normal', png_bytes(tex_normal)), ('cabin_emissive', png_bytes(tex_emis))], mats)
     os.makedirs(os.path.dirname(OUT_GLB), exist_ok=True)
     out = run(['node', os.path.join(ROOT, 'scripts/process_asset.mjs'), '--in', raw, '--out', OUT_GLB, '--compress-only', '--name', 'cabin'], cwd=ROOT)
     stats = json.loads(run(['node', HELPER, 'stats', OUT_GLB]))
@@ -643,24 +669,28 @@ def main():
         'footprint': {'width': round(float(Lc[:, 0].max() - Lc[:, 0].min()), 3), 'depth': round(float(Lc[:, 2].max() - Lc[:, 2].min()), 3), 'radius': round(float(np.linalg.norm(Lc[:, [0, 2]], axis=1).max()), 3),
                       'corners_local': [r4(c) for c in Lc], 'foot_line_y': [round(float(fy.min()), 3), round(float(fy.max()), 3)],
                       'foot_line_local': [r4(p) for p in F['foot_pts'][::max(1, len(F['foot_pts']) // 40)]]},
-        'planet_bin_ground_radius': round(float(land.ground(unit(origin))), 4),
+        'ground_radius_from_foot_radii': round(F['foot_radius'], 4), 'planet_bin_ground_radius': round(float(land.ground(unit(origin))), 4),
         'height': round(float(Po[:, 1].max()), 3),
         'bbox_local': {'min': r4(allP.min(0)), 'max': r4(allP.max(0))},
         'door': {'world': r4(w2(door_l)), 'local': r4(door_l), 'normal_local': r4(k2), 'size': list(DOOR_LEAF_SIZE), 'leaf_world_js': list(DOOR_LEAF_WORLD), 'leaf_local': r4(leaf_l)},
         'windows': [{'name': w['name'], 'local': r4(w['local']), 'world': r4(w2(w['local'])), 'normal_local': r4(w['normal']), 'size': [round(float(s), 3) for s in w['size']], 'lit_m2': round(float(w['lit']), 3)} for w in windows],
         'chimney_top': {'local': r4(chim), 'world': r4(w2(chim))},
+        'plant': {'dir': [round(float(x), 6) for x in unit(origin)], 'spin': round(plant_spin(M), 6), 'sink': round(R_DOME - float(np.linalg.norm(origin)), 4)},
         'house_up_local': r4(S['HF'][1] @ M), 'lean_deg': round(math.degrees(math.acos(S['HF'][1] @ M[:, 1])), 2),
         'source': 'planet-hq.glb', 'triangles': int(ntri),
         'materials': {'cabin': int(stats['nodes'][0]['primitives'][0]['triangles']), 'cabin_window_glass': int(stats['nodes'][0]['primitives'][1]['triangles']) if len(stats['nodes'][0]['primitives']) > 1 else 0},
         'file': {'path': os.path.relpath(OUT_GLB, ROOT), 'bytes': stats['bytes'], 'textures': {t['name']: t['size'] for t in stats['textures']}},
         'notes': [
             'asset frame: origin = middle of the wall footprint on the plane fitted to the wall foot, +Y = planet normal there (= dir), +Z = the way the door wall faces, made horizontal, +X = Y x Z (right of someone facing the door from outside); metres',
-            'world = position + quaternion * local; equivalently Matrix4.makeBasis(ex, ey, ez).setPosition(position) with the columns of the rotation',
-            f'the house itself leans {math.degrees(math.acos(S["HF"][1] @ M[:, 1])):.1f} deg from +Y (house_up_local) and the ground under it is not level: the wall foot runs from y = {fy.min():.2f} (front) to {fy.max():.2f} m; both are as in the old scene',
-            f'foundation skirt: every edge that touched the ground is extended {SKIRT_DEPTH} m toward the planet centre (below the lower of the old foot line and the planet.bin ground); where rocks, barrels or bushes had covered the wall it is first extended down along the wall (up to {F["raised"]:.2f} m) with the wall\'s own edge texels stretched',
-            'the bottom is open (no floor); the painted door of the old mesh is still on the wall: world.js buildDoor() cut it away with the uCutA box and stood its own plank leaf at door.leaf_world_js',
+            'world = position + quaternion * local; the same as world.js plant(obj, plant.dir, plant.spin, plant.sink)',
+            f'the house itself leans {math.degrees(math.acos(S["HF"][1] @ M[:, 1])):.1f} deg from +Y (house_up_local) and its lot slopes: the wall foot runs from y = {fy.min():.2f} m (front) to {fy.max():.2f} m (back), footprint.foot_line_local lists it; both are as in the old scene',
+            f'ground_radius = |position|: the plane through the wall foot, at the middle. A round ground through the same foot line would stand {F["foot_radius"] - float(np.linalg.norm(origin)):.2f} m higher there (ground_radius_from_foot_radii), and planet.bin has {float(land.ground(unit(origin))):.3f} m in that direction, inside the house, where its ground grid is higher than at the wall foot (planet_bin_ground_radius); along the walls the skirt reaches 0.3 m below both the old foot line and the planet.bin ground',
+            f'foundation skirt: every edge that touched the ground is extended {SKIRT_DEPTH} m toward the planet centre (below the lower of the old foot line and the planet.bin ground); where rocks, barrels or bushes had covered the wall it is first extended down along the wall (up to {F["raised"]:.2f} m). The new faces show the texels of the wall triangle they hang from, mirrored at the cut',
+            'there is no floor inside; the underside is closed by a plain fan under the skirt, and holes where a bush had been fused into the left wall and the bench are closed with small fans',
+            'the painted door of the old mesh is still on the wall (door.local is on its surface): world.js buildDoor() cut it away with the uCutA box and stood its own plank leaf at door.leaf_world_js, {:.2f} m behind that surface'.format(float(door_l[2] - leaf_l[2])),
             'cabin_window_glass: emissiveFactor x emissive texture (pane texels only); scale material.emissiveIntensity to flicker. The old shader added albedo * (3.0 * lamp + 0.11) instead',
-            'window left / right = as seen from outside, facing the door (left = -x, right = +x); size = [width, height] of the lit glass in metres',
+            'window left / right = as seen from outside, facing the door (left = -x, right = +x); local = middle of the lit glass, size = [width, height] of it in metres',
+            'side_right is the four-pane window above the flower box: only its two yellow panes pass the old colour key (the two whitish ones never glowed); side_right_2 is the lit end of that flower box, a painted glow, not a pane; the left wall has an unlit window',
             f'textures: copied texel for texel from the 4096 planet atlas (about 48 texels per metre there), normalTexture.scale {NORMAL_SCALE} as the old material',
         ],
     }
