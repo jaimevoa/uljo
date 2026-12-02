@@ -1,0 +1,44 @@
+{
+ "id": "01a235b0-e228-703d-93d1-c52293de7668",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 1298970517,
+ "prompt": "Single isolated stout autumn larch tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Short and full, almost egg-shaped crown of four dense bushy tiers that hide most of the trunk, rounded top, thick short trunk.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796197116104,
+ "progress": 100,
+ "started_at": 1796197116113,
+ "finished_at": 1796197129580,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-e228-703d-93d1-c52293de7668/output/model.glb?Expires=4949769600&Signature=d~TaPW~5x7FOu0ZTUNmlNGGnkRL4AH5xf-aNKHpZvqIJ~tuLm8FSTd-qo2L87aby9mCGNx1PQrF7~lUcakmeeSv~qG90Oaq~FT2kYjawK9nUCaAPzbF-lkz0DdZAIXZRUxP6igVeK3NQZhqvIXYj5i3CK4TfvqfIxdLqPovi~-1w0kphz4QaIGaCJCDONcxa79ZGn6tZTfDvmuertXUFDp5Iih98mkAJsKq1IEKeIn78YPWpbAwJ8x7g1yXXcOb5~rVPOdJ3jhksDhE0YjnVYyHvazs-ld51Ydti4qaUdPotwrMVAS38QhIaUI5KER7hvaMMniMgvnGxOVCMEZoOVQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-e228-703d-93d1-c52293de7668/output/preview.png?Expires=4949769600&Signature=fl~efO0ePOGq-BkGx1tpeOFiqEuuOcZAfxigkdcu4XnDaA~XwNU6Qd7cJSIRzKhS4Kri7Sj1~EwNWJop3K~eH1ftNiDKxmEq~v5xU-HykjKMTQGfdgEIZh6J1ewYvl40lY2Vi8aZWZTdPfIXxm3gzQWGcX2UwApbzyh9ICOePIcKDcVvNBPgwiXr-T77M-eQgsMb~komdlrKDCHn96VIp2560mdIbzU5cbxMhaGycZq7RuAW1BSWxMKyDUeX4tRjfQvqyt8In33ExW9ypMGhUC~dekWRuy5WfjzZU~zvQrorBAFTquHOGTawPCuornNlaYrBNhbZ1WqVoU6C9IDF8w__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated stout autumn larch tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Short and full, almost egg-shaped crown of four dense bushy tiers that hide most of the trunk, rounded top, thick short trunk.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 12000
+ },
+ "output": {
+  "seed": 1298970517,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-e228-703d-93d1-c52293de7668/output/model.glb?Expires=4949769600&Signature=d~TaPW~5x7FOu0ZTUNmlNGGnkRL4AH5xf-aNKHpZvqIJ~tuLm8FSTd-qo2L87aby9mCGNx1PQrF7~lUcakmeeSv~qG90Oaq~FT2kYjawK9nUCaAPzbF-lkz0DdZAIXZRUxP6igVeK3NQZhqvIXYj5i3CK4TfvqfIxdLqPovi~-1w0kphz4QaIGaCJCDONcxa79ZGn6tZTfDvmuertXUFDp5Iih98mkAJsKq1IEKeIn78YPWpbAwJ8x7g1yXXcOb5~rVPOdJ3jhksDhE0YjnVYyHvazs-ld51Ydti4qaUdPotwrMVAS38QhIaUI5KER7hvaMMniMgvnGxOVCMEZoOVQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-e228-703d-93d1-c52293de7668/output/preview.png?Expires=4949769600&Signature=fl~efO0ePOGq-BkGx1tpeOFiqEuuOcZAfxigkdcu4XnDaA~XwNU6Qd7cJSIRzKhS4Kri7Sj1~EwNWJop3K~eH1ftNiDKxmEq~v5xU-HykjKMTQGfdgEIZh6J1ewYvl40lY2Vi8aZWZTdPfIXxm3gzQWGcX2UwApbzyh9ICOePIcKDcVvNBPgwiXr-T77M-eQgsMb~komdlrKDCHn96VIp2560mdIbzU5cbxMhaGycZq7RuAW1BSWxMKyDUeX4tRjfQvqyt8In33ExW9ypMGhUC~dekWRuy5WfjzZU~zvQrorBAFTquHOGTawPCuornNlaYrBNhbZ1WqVoU6C9IDF8w__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

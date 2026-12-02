@@ -1,0 +1,14 @@
+<!doctype html>
+<!-- QC stage for scripts/qc_render.mjs: a bare page that loads one GLB and renders turntable frames of it under fixed neutral light.
+     It is driven from Node (Playwright calls window.qc.render); it is not part of the site. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QC render stage</title>
+<style>html, body { margin: 0; background: #808080; }</style>
+<script type="importmap">{"imports":{"three":"../../assets/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<script type="module" src="./qc.js"></script>
+</body>
+</html>

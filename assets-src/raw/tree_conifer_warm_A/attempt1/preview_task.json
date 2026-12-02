@@ -1,0 +1,46 @@
+{
+ "id": "01a235b0-c040-773c-aae6-1a25e59951ab",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "standard",
+ "seed": 821428144,
+ "prompt": "Single isolated autumn larch tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Classic cone silhouette, seven airy tiers of upswept feathery boughs with gaps between them showing the trunk, pointed top, straight slim trunk with plated bark.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796197107815,
+ "progress": 100,
+ "started_at": 1796197107831,
+ "finished_at": 1796197228196,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-c040-773c-aae6-1a25e59951ab/output/model.glb?Expires=4949769600&Signature=ZWqfBvF6kWwtZKcxVNC9Cw2Gy0MZudEvKGLxAOF97wQhDjmJCjsOySvY9WrEuTTaEDUetrrDOrRxPIp6HF-GKOMuXilPa7AaBIYHgPeLfnBWVstbaRciz0erzv0kVO6061Sc9BahRBxz5Haa6Jv2xDAp2oh1SqPCQY7w2~96vE~uyQcioWlOv0CdyqLv4nC9iBUiAVkXoAuGP5vaV7mGNTxGFrAlVHZedzT~~Hcp8RyE4y9nVC50mFQp~2Ml7IzdvAR3LJwUFdIUXCa6dmsNFsA8YmTLGy5ow4bdNUMFqIuB5k4KJHU4Y~gh72rDYV8E9KOQhTzPDITTqAVHArPjgw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-c040-773c-aae6-1a25e59951ab/output/preview.png?Expires=4949769600&Signature=Qi7balBNVGLGuPavLh1epygivsrjRN-OKJLKknpz-lrLqfLhEpqFDEBLK0QOi9fF3vpDMwNRqZkSLpowlu8kKBYgPTtByV-VBljxo4uuj2temCwz-wYWIDsp891BU9w5YiENJnm9hsyWoR0Uo3~QZHsyFJPFfbDbpQiG7kla1vc4mlRIJy1edW7v2V-WGxFfR5iQxHhfdg9xAhusq-kPhlJasF9TkMepekWnPe695LMCjeyEui8flc15bxVxWh8tl0oWIOaX8gLsd~-1eMapc9-bAv9s1kpQy6DoxFoM46tsOmjo8wclAKLaa7xYMMVkjY1D5SGO9IvdtvjCiiaafw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 20,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-7.1",
+  "mode": "preview",
+  "model_type": "standard",
+  "origin_at": "bottom",
+  "prompt": "Single isolated autumn larch tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Classic cone silhouette, seven airy tiers of upswept feathery boughs with gaps between them showing the trunk, pointed top, straight slim trunk with plated bark.",
+  "should_remesh": true,
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 24000,
+  "topology": "triangle"
+ },
+ "output": {
+  "seed": 821428144,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-c040-773c-aae6-1a25e59951ab/output/model.glb?Expires=4949769600&Signature=ZWqfBvF6kWwtZKcxVNC9Cw2Gy0MZudEvKGLxAOF97wQhDjmJCjsOySvY9WrEuTTaEDUetrrDOrRxPIp6HF-GKOMuXilPa7AaBIYHgPeLfnBWVstbaRciz0erzv0kVO6061Sc9BahRBxz5Haa6Jv2xDAp2oh1SqPCQY7w2~96vE~uyQcioWlOv0CdyqLv4nC9iBUiAVkXoAuGP5vaV7mGNTxGFrAlVHZedzT~~Hcp8RyE4y9nVC50mFQp~2Ml7IzdvAR3LJwUFdIUXCa6dmsNFsA8YmTLGy5ow4bdNUMFqIuB5k4KJHU4Y~gh72rDYV8E9KOQhTzPDITTqAVHArPjgw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-c040-773c-aae6-1a25e59951ab/output/preview.png?Expires=4949769600&Signature=Qi7balBNVGLGuPavLh1epygivsrjRN-OKJLKknpz-lrLqfLhEpqFDEBLK0QOi9fF3vpDMwNRqZkSLpowlu8kKBYgPTtByV-VBljxo4uuj2temCwz-wYWIDsp891BU9w5YiENJnm9hsyWoR0Uo3~QZHsyFJPFfbDbpQiG7kla1vc4mlRIJy1edW7v2V-WGxFfR5iQxHhfdg9xAhusq-kPhlJasF9TkMepekWnPe695LMCjeyEui8flc15bxVxWh8tl0oWIOaX8gLsd~-1eMapc9-bAv9s1kpQy6DoxFoM46tsOmjo8wclAKLaa7xYMMVkjY1D5SGO9IvdtvjCiiaafw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

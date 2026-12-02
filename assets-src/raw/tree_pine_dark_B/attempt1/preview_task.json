@@ -1,0 +1,44 @@
+{
+ "id": "01a235b0-d0b7-77d8-b573-e6cda4dcb3ab",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 2814393337,
+ "prompt": "Single isolated old broad fir tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Wide and heavy: five big tiers, massive lower boughs sweeping down almost to the roots, thick gnarled trunk with deep bark furrows and exposed root flare, irregular lopsided crown with a blunt top.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796197112245,
+ "progress": 100,
+ "started_at": 1796197112254,
+ "finished_at": 1796197127499,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-d0b7-77d8-b573-e6cda4dcb3ab/output/model.glb?Expires=4949769600&Signature=IDKvAzncKshzQMYiE~zpPEQ3xHgNzJfYtEa1X5uKsYaNhrV~38SyWJGRrf9EtcuRzDY82YEPW35avhET1aAPY6KdcBBIQgxEv28~2jq4f27a-xwetTfAUDC8ba1Y1ukh9UsDa-NGnb2~ygOA3zLQ035pEEQdDY8Tnzq4tbVy8TWBFMsjTjj0dyPO06ga3NgfVl00RAqI50lxAyQqkSq1CjHIINjEtFsMdbqFVz59pJbz5ZncG~Slj~jEUOBdIEQgHl3ecNi~2U1vco2Dllw4SR66ZZ7JgpmyaG5nxE23LYMNp~jMzenBicO-mHSIC5ewS9BKkGlpQI2OZxdghRT7iA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-d0b7-77d8-b573-e6cda4dcb3ab/output/preview.png?Expires=4949769600&Signature=bjQ-emA1Huvv3clKxTYVHZsXE4xw4-AtK5VFPE8SxmdN~0DXDa5ae3AVhuv681MAPbv4xFI65CGifo~eP3FAJDuRBgJf0xy3Q8TrQhyBrrhd1rhgBT4Un7PAIp5dh8z2UY~sNIbc2pcv6khs70k1gQdsl21n3xTHCaoaae-CwAKBSxom6gsPDsJ8eK7pWpJtzFxqoOSoZl3bPMXCwM2NJtpT7ZcLWbGLDfyJT68IIT9I9zJt6JXgs6D3RGwNddp4K3Yo2nydqPr~0rUBhU1s~8bdiPdPPmulJNRzA5njI54fDudKX8rR4uR6o3wQnPyz~8qbp9JLlikGpzws4zrKjA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated old broad fir tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Wide and heavy: five big tiers, massive lower boughs sweeping down almost to the roots, thick gnarled trunk with deep bark furrows and exposed root flare, irregular lopsided crown with a blunt top.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 20000
+ },
+ "output": {
+  "seed": 2814393337,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-d0b7-77d8-b573-e6cda4dcb3ab/output/model.glb?Expires=4949769600&Signature=IDKvAzncKshzQMYiE~zpPEQ3xHgNzJfYtEa1X5uKsYaNhrV~38SyWJGRrf9EtcuRzDY82YEPW35avhET1aAPY6KdcBBIQgxEv28~2jq4f27a-xwetTfAUDC8ba1Y1ukh9UsDa-NGnb2~ygOA3zLQ035pEEQdDY8Tnzq4tbVy8TWBFMsjTjj0dyPO06ga3NgfVl00RAqI50lxAyQqkSq1CjHIINjEtFsMdbqFVz59pJbz5ZncG~Slj~jEUOBdIEQgHl3ecNi~2U1vco2Dllw4SR66ZZ7JgpmyaG5nxE23LYMNp~jMzenBicO-mHSIC5ewS9BKkGlpQI2OZxdghRT7iA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-d0b7-77d8-b573-e6cda4dcb3ab/output/preview.png?Expires=4949769600&Signature=bjQ-emA1Huvv3clKxTYVHZsXE4xw4-AtK5VFPE8SxmdN~0DXDa5ae3AVhuv681MAPbv4xFI65CGifo~eP3FAJDuRBgJf0xy3Q8TrQhyBrrhd1rhgBT4Un7PAIp5dh8z2UY~sNIbc2pcv6khs70k1gQdsl21n3xTHCaoaae-CwAKBSxom6gsPDsJ8eK7pWpJtzFxqoOSoZl3bPMXCwM2NJtpT7ZcLWbGLDfyJT68IIT9I9zJt6JXgs6D3RGwNddp4K3Yo2nydqPr~0rUBhU1s~8bdiPdPPmulJNRzA5njI54fDudKX8rR4uR6o3wQnPyz~8qbp9JLlikGpzws4zrKjA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

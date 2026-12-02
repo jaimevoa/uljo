@@ -1,0 +1,44 @@
+{
+ "id": "01a235b3-822a-7344-bc91-7e2ece8c1b16",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 774107886,
+ "prompt": "Single isolated massive standing stone, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A heavy natural monolith leaning slightly, about twice as tall as wide with a broad base, rough irregular faceted sides, one diagonal crack, a blunt chipped top, small moss tufts on its upper ledges.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796197289740,
+ "progress": 100,
+ "started_at": 1796197289750,
+ "finished_at": 1796197303462,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b3-822a-7344-bc91-7e2ece8c1b16/output/model.glb?Expires=4949769600&Signature=GUbM5D4mKR5wwcYZA~xPbB5Wsa8ZdlwL30S55nrqacbJXLUzmY7B9hdP0sAqrKOLDgFnRf7pWNZvCpvSjL5b8h7EmbsSdqon2DFRuEGG2CsPnb8bfwWQCAQQqKRY9E3lQVnIypaMLvfF0jHT8vBfWCeZBvL9jmeKogR0QvM0Oo4zRMLjLLMzF1AL1Bka7lhptDvTWrKphqMMxFv8quLEHS7sTPrHfadt4aX6OYItCNeqLXcoumHUhh5dVdpQF-Ad2VvEHRLLWfqsXyTt-wUkXFCMtVxs5jV3Xbsx-jseRle-OobqYeGI-ruJh8KtmMOEO2liQXQkj6rNemIMT0outg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b3-822a-7344-bc91-7e2ece8c1b16/output/preview.png?Expires=4949769600&Signature=md58G5n3Qm-sgpOwZT6JH~8uTuPtPffdcxH~1uLZf2Yx2J8T4KZ7HJM5zGjYnsUJdy66VJXfaA-k1foJtoFz1pNvURb0Ypld2x7LmptpzEgUc1QFzwh11gDnIf4bsKFTiuIQw7PVq~qDMWBXiergPm2IqMghbHRP6qhX0IQ7vsMrOOt0-0LuAWBMAiLX~AHkJ0VEPxm5QlHIU8p~-ejtFjVpHg548NUlgEUjuepIZuuX-O0nw2XgLfK-xhHokTEIQCxdR5hazPgrmprSh5AVLqHamHGBChXGEYCPyUcJCTvP1ZkOlDEwAGLXN98KsQ3TBPQBxdIJK8f1yIrsBlWWMA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated massive standing stone, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A heavy natural monolith leaning slightly, about twice as tall as wide with a broad base, rough irregular faceted sides, one diagonal crack, a blunt chipped top, small moss tufts on its upper ledges.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 8000
+ },
+ "output": {
+  "seed": 774107886,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b3-822a-7344-bc91-7e2ece8c1b16/output/model.glb?Expires=4949769600&Signature=GUbM5D4mKR5wwcYZA~xPbB5Wsa8ZdlwL30S55nrqacbJXLUzmY7B9hdP0sAqrKOLDgFnRf7pWNZvCpvSjL5b8h7EmbsSdqon2DFRuEGG2CsPnb8bfwWQCAQQqKRY9E3lQVnIypaMLvfF0jHT8vBfWCeZBvL9jmeKogR0QvM0Oo4zRMLjLLMzF1AL1Bka7lhptDvTWrKphqMMxFv8quLEHS7sTPrHfadt4aX6OYItCNeqLXcoumHUhh5dVdpQF-Ad2VvEHRLLWfqsXyTt-wUkXFCMtVxs5jV3Xbsx-jseRle-OobqYeGI-ruJh8KtmMOEO2liQXQkj6rNemIMT0outg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b3-822a-7344-bc91-7e2ece8c1b16/output/preview.png?Expires=4949769600&Signature=md58G5n3Qm-sgpOwZT6JH~8uTuPtPffdcxH~1uLZf2Yx2J8T4KZ7HJM5zGjYnsUJdy66VJXfaA-k1foJtoFz1pNvURb0Ypld2x7LmptpzEgUc1QFzwh11gDnIf4bsKFTiuIQw7PVq~qDMWBXiergPm2IqMghbHRP6qhX0IQ7vsMrOOt0-0LuAWBMAiLX~AHkJ0VEPxm5QlHIU8p~-ejtFjVpHg548NUlgEUjuepIZuuX-O0nw2XgLfK-xhHokTEIQCxdR5hazPgrmprSh5AVLqHamHGBChXGEYCPyUcJCTvP1ZkOlDEwAGLXN98KsQ3TBPQBxdIJK8f1yIrsBlWWMA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

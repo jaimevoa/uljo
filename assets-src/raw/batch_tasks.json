@@ -1,0 +1,648 @@
+{
+ "tree_conifer_warm_A": {
+  "preview": {
+   "task_id": "01a235b0-c040-773c-aae6-1a25e59951ab",
+   "status": "SUCCEEDED",
+   "cost": 20,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated autumn larch tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Classic cone silhouette, seven airy tiers of upswept feathery boughs with gaps between them showing the trunk, pointed top, straight slim trunk with plated bark.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-7.1",
+    "model_type": "standard",
+    "should_remesh": true,
+    "topology": "triangle",
+    "target_polycount": 24000
+   },
+   "progress": 100
+  }
+ },
+ "tree_pine_dark_B": {
+  "rejected": [
+   {
+    "preview": {
+     "task_id": "01a235b0-d0b7-77d8-b573-e6cda4dcb3ab",
+     "status": "SUCCEEDED",
+     "cost": 5,
+     "body": {
+      "mode": "preview",
+      "prompt": "Single isolated old broad fir tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Wide and heavy: five big tiers, massive lower boughs sweeping down almost to the roots, thick gnarled trunk with deep bark furrows and exposed root flare, irregular lopsided crown with a blunt top.",
+      "target_formats": [
+       "glb"
+      ],
+      "origin_at": "bottom",
+      "ai_model": "meshy-t2.5",
+      "model_type": "smart-topology",
+      "target_polycount": 20000
+     },
+     "progress": 100
+    },
+    "refine": null,
+    "why": "preview shape rejected by eye (see DECISIONS.md)"
+   }
+  ],
+  "preview": {
+   "task_id": "01a235b3-4e56-73e5-b8ab-dd583efb348a",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated old broad spruce conifer tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A wide heavy conifer with a classic cone silhouette: five big tiers of drooping needle boughs, the lowest tier very wide and sweeping down almost to the ground, thick straight trunk with deep bark furrows, blunt broken top. Needles only, no leaves.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 20000
+   },
+   "progress": 100
+  }
+ },
+ "tree_conifer_warm_B": {
+  "rejected": [
+   {
+    "preview": {
+     "task_id": "01a235b0-e228-703d-93d1-c52293de7668",
+     "status": "SUCCEEDED",
+     "cost": 5,
+     "body": {
+      "mode": "preview",
+      "prompt": "Single isolated stout autumn larch tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Short and full, almost egg-shaped crown of four dense bushy tiers that hide most of the trunk, rounded top, thick short trunk.",
+      "target_formats": [
+       "glb"
+      ],
+      "origin_at": "bottom",
+      "ai_model": "meshy-t2.5",
+      "model_type": "smart-topology",
+      "target_polycount": 12000
+     },
+     "progress": 100
+    },
+    "refine": null,
+    "why": "preview shape rejected by eye (see DECISIONS.md)"
+   }
+  ],
+  "preview": {
+   "task_id": "01a235b3-63b0-76de-9284-f5be6197e91e",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated stout autumn larch conifer tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Short and full conifer, cone-shaped like a small Christmas tree, four dense tiers of needle boughs reaching down close to the ground and hiding most of the trunk, rounded tip, thick short trunk. Needles only.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 12000
+   },
+   "progress": 100
+  }
+ },
+ "rock_boulder_B": {
+  "rejected": [
+   {
+    "preview": {
+     "task_id": "01a235b0-f100-7086-874b-e964a238ed98",
+     "status": "SUCCEEDED",
+     "cost": 5,
+     "body": {
+      "mode": "preview",
+      "prompt": "Single isolated large cracked stone slab, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Flat-topped angular slab split by two deep cracks into three tilted blocks, sharp broken edges, layered strata lines on the sides, thin moss in the cracks and on the top.",
+      "target_formats": [
+       "glb"
+      ],
+      "origin_at": "bottom",
+      "ai_model": "meshy-t2.5",
+      "model_type": "smart-topology",
+      "target_polycount": 8000
+     },
+     "progress": 100
+    },
+    "refine": null,
+    "why": "preview shape rejected by eye (see DECISIONS.md)"
+   }
+  ],
+  "preview": {
+   "task_id": "01a235b3-72ca-71c8-9e82-ec3c589762f2",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated large cracked flat boulder, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Low and wide natural rock with an irregular rounded outline, much wider than tall, flat top split by two deep cracks into three uneven blocks, chunky broken edges, layered strata lines on the sides, thin moss in the cracks.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 8000
+   },
+   "progress": 100
+  }
+ },
+ "rock_boulder_C": {
+  "rejected": [
+   {
+    "preview": {
+     "task_id": "01a235b0-ff81-7247-812f-74b71a2459bf",
+     "status": "SUCCEEDED",
+     "cost": 5,
+     "body": {
+      "mode": "preview",
+      "prompt": "Single isolated tall leaning standing stone, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A tall narrow monolith leaning slightly, twice as tall as wide, faceted like a rough crystal with a chipped pointed top, small moss tufts on its upper ledges.",
+      "target_formats": [
+       "glb"
+      ],
+      "origin_at": "bottom",
+      "ai_model": "meshy-t2.5",
+      "model_type": "smart-topology",
+      "target_polycount": 8000
+     },
+     "progress": 100
+    },
+    "refine": null,
+    "why": "preview shape rejected by eye (see DECISIONS.md)"
+   }
+  ],
+  "preview": {
+   "task_id": "01a235b3-822a-7344-bc91-7e2ece8c1b16",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated massive standing stone, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A heavy natural monolith leaning slightly, about twice as tall as wide with a broad base, rough irregular faceted sides, one diagonal crack, a blunt chipped top, small moss tufts on its upper ledges.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 8000
+   },
+   "progress": 100
+  }
+ },
+ "rock_medium_A": {
+  "preview": {
+   "task_id": "01a235b1-0e3c-70b5-a1d7-77a7c50e3a00",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated medium blocky rock, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A squat angular block with flat chiselled faces and bevelled corners, like a rough cube.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 3000
+   },
+   "progress": 100
+  },
+  "refine": {
+   "task_id": "01a235b3-979c-74a8-a5fa-b118679d1bec",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a235b1-0e3c-70b5-a1d7-77a7c50e3a00",
+    "enable_pbr": true,
+    "texture_prompt": "Lavender-grey stone, lighter worn edges. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   },
+   "progress": 100
+  }
+ },
+ "stone_pond_A": {
+  "preview": {
+   "task_id": "01a235b1-1fad-7644-98b1-455273cfb30d",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated flat water-worn river stone, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A wide flat oval stepping stone, very smooth rounded edges, slightly domed top, like a river pebble.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 1600
+   },
+   "progress": 100
+  },
+  "refine": {
+   "task_id": "01a235b3-a633-728d-8262-a3a0fb80053a",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a235b1-1fad-7644-98b1-455273cfb30d",
+    "enable_pbr": true,
+    "texture_prompt": "Dark slate blue-grey, damp looking, darker wet band at the bottom edge. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   },
+   "progress": 100
+  }
+ },
+ "bush_leafy_B": {
+  "preview": {
+   "task_id": "01a235b1-2edb-73e4-b08e-2b074ed406ab",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated wide low leafy shrub, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A low spreading mound, twice as wide as tall, made of three leafy clumps with broad pointed leaves.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 5000
+   },
+   "progress": 100
+  },
+  "refine": {
+   "task_id": "01a235b3-b588-73c2-97e8-7e0a66a63116",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a235b1-2edb-73e4-b08e-2b074ed406ab",
+    "enable_pbr": true,
+    "texture_prompt": "Dark green leaves with mossy olive highlights. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   },
+   "progress": 100
+  }
+ },
+ "log_fallen_A": {
+  "preview": {
+   "task_id": "01a235b1-3ec4-70dd-a403-ef620da93971",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated fallen mossy tree log, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A long thick log lying on its side, one broken jagged end and one cut end with rings, two short branch stubs, a blanket of moss along the top.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 3000
+   },
+   "progress": 100
+  },
+  "refine": {
+   "task_id": "01a235b3-c67c-71fc-a3cf-d1dc908b8058",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a235b1-3ec4-70dd-a403-ef620da93971",
+    "enable_pbr": true,
+    "texture_prompt": "Weathered wood brown bark, mossy olive blanket on top, pale cut end. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   },
+   "progress": 100
+  }
+ },
+ "stump_A": {
+  "preview": {
+   "task_id": "01a235b1-4e6b-7110-a80e-7f3492bbe958",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated old tree stump, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A short wide stump with spreading roots, clear growth rings on the flat cut top, chunky bark plates, a little moss on one side.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 3000
+   },
+   "progress": 100
+  },
+  "refine": {
+   "task_id": "01a235b3-d5db-7012-ac7e-78433cce86d4",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a235b1-4e6b-7110-a80e-7f3492bbe958",
+    "enable_pbr": true,
+    "texture_prompt": "Weathered wood brown bark, pale amber cut top with ring lines, mossy olive patch. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   },
+   "progress": 100
+  }
+ },
+ "fern_A": {
+  "preview": {
+   "task_id": "01a235b1-5dbe-725c-962d-532b552e81d8",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated fern clump, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A rosette of eight long arching fronds with clearly cut leaflets, radiating from one centre.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 3000
+   },
+   "progress": 100
+  },
+  "refine": {
+   "task_id": "01a235b3-e775-7738-a24f-fb3e92d50bc5",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a235b1-5dbe-725c-962d-532b552e81d8",
+    "enable_pbr": true,
+    "texture_prompt": "Mossy olive and deep green fronds, lighter spine. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   },
+   "progress": 100
+  }
+ },
+ "mushrooms_A": {
+  "preview": {
+   "task_id": "01a235b1-6e59-779b-b9ae-f549f3033773",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated cluster of five fantasy mushrooms, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Five mushrooms of different heights growing from one point, wide umbrella caps with spots, thick pale stems.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 2000
+   },
+   "progress": 100
+  },
+  "refine": {
+   "task_id": "01a235b3-f603-747b-9c7e-3c2ddbef9b8e",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a235b1-6e59-779b-b9ae-f549f3033773",
+    "enable_pbr": true,
+    "texture_prompt": "Bioluminescent teal-cyan caps with brighter spots, pale cream stems. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   },
+   "progress": 100
+  }
+ },
+ "flowers_A": {
+  "preview": {
+   "task_id": "01a235b1-7db3-7637-bada-2a6f4028cb48",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated small clump of bell flowers, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Six thin stems with drooping bell-shaped flowers above a tuft of small leaves.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 1600
+   },
+   "progress": 100
+  },
+  "refine": {
+   "task_id": "01a235b4-076a-74e5-b0f7-7970c9489524",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a235b1-7db3-7637-bada-2a6f4028cb48",
+    "enable_pbr": true,
+    "texture_prompt": "Pale luminous blue-white petals that look softly glowing, dark green leaves. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   },
+   "progress": 100
+  }
+ },
+ "campfire_base_A": {
+  "preview": {
+   "task_id": "01a235b1-8dc1-7270-b17c-f8801150abe5",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated campfire base without flames, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A ring of eight rounded stones around four charred logs stacked like a small teepee, no fire, no flames, no smoke.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 3000
+   },
+   "progress": 100
+  }
+ },
+ "log_seat_A": {
+  "preview": {
+   "task_id": "01a235b1-a091-7376-b169-c701dc4865f2",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated short log seat, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A short upright section of tree trunk used as a stool, flat cut top with rings, thick bark, one axe notch.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 1600
+   },
+   "progress": 100
+  },
+  "refine": {
+   "task_id": "01a235b4-163d-7220-9337-bdd5c41469fd",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "preview_task_id": "01a235b1-a091-7376-b169-c701dc4865f2",
+    "enable_pbr": true,
+    "texture_prompt": "Weathered wood brown bark, warm amber cut top. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   },
+   "progress": 100
+  }
+ },
+ "tree_pine_dark_A": {
+  "preview": {
+   "task_id": "01a235a9-fcf0-7692-8daf-264d600d625d",
+   "status": "SUCCEEDED",
+   "cost": 20,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated tall narrow spruce tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Slender spire silhouette, nine clear tiers of drooping layered boughs tapering to a sharp tip, needle masses sculpted as chunky overlapping clumps, short straight trunk with furrowed bark visible at the bottom.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-7.1",
+    "model_type": "standard",
+    "should_remesh": true,
+    "topology": "triangle",
+    "target_polycount": 27000
+   }
+  },
+  "refine": {
+   "task_id": "01a235ad-dafd-7366-a8bb-c520c7b7a673",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "enable_pbr": true,
+    "texture_prompt": "Deep blue-green needles, darker teal in the folds, slightly lighter tips; dark umber furrowed bark. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   }
+  },
+  "note": "pilot"
+ },
+ "tree_pine_dark_C": {
+  "preview": {
+   "task_id": "01a235aa-3547-7265-9229-3cd9f8c6cf18",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated tall narrow spruce tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Slender spire silhouette, nine clear tiers of drooping layered boughs tapering to a sharp tip, needle masses sculpted as chunky overlapping clumps, short straight trunk with furrowed bark visible at the bottom.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 18000
+   }
+  },
+  "refine": {
+   "task_id": "01a235ad-ed57-7246-b6ea-c5d630a17be2",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "enable_pbr": true,
+    "texture_prompt": "Deep blue-green needles, darker teal in the folds, slightly lighter tips; dark umber furrowed bark. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   }
+  },
+  "note": "pilot; generated from tree_pine_dark_A's prompt on the smart-topology model (the pilot's model comparison), kept as the young/fuller spruce"
+ },
+ "rock_boulder_A": {
+  "preview": {
+   "task_id": "01a235aa-0e05-71dc-8d68-62299dbe627a",
+   "status": "SUCCEEDED",
+   "cost": 20,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated large rounded granite boulder, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Big smooth dome shape, wider than tall, a few broad chiselled facets, one shallow crack, soft worn edges, thick moss cap only on the top surfaces.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-7.1",
+    "model_type": "standard",
+    "should_remesh": true,
+    "topology": "triangle",
+    "target_polycount": 12000
+   }
+  },
+  "refine": {
+   "task_id": "01a235ad-fa56-71bf-a4ac-ac1541ce63c8",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "enable_pbr": true,
+    "texture_prompt": "Lavender-grey stone with cooler violet shadows painted in the cracks; mossy olive cap on top only. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   }
+  },
+  "note": "pilot"
+ },
+ "bush_leafy_A": {
+  "preview": {
+   "task_id": "01a235aa-1f48-710a-b413-987c8abc0d2f",
+   "status": "SUCCEEDED",
+   "cost": 5,
+   "body": {
+    "mode": "preview",
+    "prompt": "Single isolated round leafy bush, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A dense dome of big broad overlapping leaves, each leaf clearly sculpted with a centre vein, no visible stems, slightly taller than wide.",
+    "target_formats": [
+     "glb"
+    ],
+    "origin_at": "bottom",
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 5000
+   }
+  },
+  "refine": {
+   "task_id": "01a235ae-0c98-701e-aad2-d1e28f704da7",
+   "status": "SUCCEEDED",
+   "cost": 10,
+   "body": {
+    "mode": "refine",
+    "enable_pbr": true,
+    "texture_prompt": "Dark green broad leaves, deeper blue-green inside, a few mossy olive leaves on top. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+    "target_formats": [
+     "glb"
+    ]
+   }
+  },
+  "note": "pilot"
+ }
+}

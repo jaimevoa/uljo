@@ -1,0 +1,44 @@
+{
+ "id": "01a235b0-f100-7086-874b-e964a238ed98",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 2220625208,
+ "prompt": "Single isolated large cracked stone slab, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Flat-topped angular slab split by two deep cracks into three tilted blocks, sharp broken edges, layered strata lines on the sides, thin moss in the cracks and on the top.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796197119784,
+ "progress": 100,
+ "started_at": 1796197119795,
+ "finished_at": 1796197133460,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-f100-7086-874b-e964a238ed98/output/model.glb?Expires=4949769600&Signature=L4-9PTYPfcC2awXY~coaA3UaPLvl960ixSpLVUJhB2kt-XIf~DmRmaKqq9I1xx3O3I0CUNgvrkSdiZRcFwkVdvQu8xQ08QLYx6q~s2hzSaduL6g8OxI3sxp3XamNj2C5G~6RJvO5XrRQw26KB~olw02M3alsVxje612aQQaQSQxrB4zkqMxxKhb4u379H6ZuYHKWhGAwFJ7OSih0wAtKnPf7P6~--P8~L-KKLP1Yxa~iMMSXCczEeNv06kURu2IejudcRtl3ONva5Nsr-9IoQZNWERJMkCjKOTVLXEUU5-hahLA7EY8tuQwfYPcSw8U6aDEDm1sN950QAn~PjQP4Jw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-f100-7086-874b-e964a238ed98/output/preview.png?Expires=4949769600&Signature=p7scfZdxoUKOgkxVgj5H9Bk-xiLVO2cfnaCVPMxi8JEUEXT3rUps4CDSE7amak88myjPUmBNN07qwEQiKWss4OUsKkNv4QFGG11bAFLpVXguDfu-RigDni7NUhVpRtEnoj0mfYsVv51wQI2yRjKcDEveTlKMpxMn50etFXRPkAYpsVTjT3g4YCiqJHWjf3ibmXMP90bIjdyUpLBXn7jdwKvOCDBccB77rR-q1-Dc6xFrLcRVCMwDVLfTI5BQiCu0tW1aDEamTxJ9MPbrhVGWcLKrb1~67~d~IFa6xbRz91O6QBN9bEjp9dd5rL2vrr2gDYDwyor3tvW3~3BCtnyXag__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated large cracked stone slab, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Flat-topped angular slab split by two deep cracks into three tilted blocks, sharp broken edges, layered strata lines on the sides, thin moss in the cracks and on the top.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 8000
+ },
+ "output": {
+  "seed": 2220625208,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-f100-7086-874b-e964a238ed98/output/model.glb?Expires=4949769600&Signature=L4-9PTYPfcC2awXY~coaA3UaPLvl960ixSpLVUJhB2kt-XIf~DmRmaKqq9I1xx3O3I0CUNgvrkSdiZRcFwkVdvQu8xQ08QLYx6q~s2hzSaduL6g8OxI3sxp3XamNj2C5G~6RJvO5XrRQw26KB~olw02M3alsVxje612aQQaQSQxrB4zkqMxxKhb4u379H6ZuYHKWhGAwFJ7OSih0wAtKnPf7P6~--P8~L-KKLP1Yxa~iMMSXCczEeNv06kURu2IejudcRtl3ONva5Nsr-9IoQZNWERJMkCjKOTVLXEUU5-hahLA7EY8tuQwfYPcSw8U6aDEDm1sN950QAn~PjQP4Jw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-f100-7086-874b-e964a238ed98/output/preview.png?Expires=4949769600&Signature=p7scfZdxoUKOgkxVgj5H9Bk-xiLVO2cfnaCVPMxi8JEUEXT3rUps4CDSE7amak88myjPUmBNN07qwEQiKWss4OUsKkNv4QFGG11bAFLpVXguDfu-RigDni7NUhVpRtEnoj0mfYsVv51wQI2yRjKcDEveTlKMpxMn50etFXRPkAYpsVTjT3g4YCiqJHWjf3ibmXMP90bIjdyUpLBXn7jdwKvOCDBccB77rR-q1-Dc6xFrLcRVCMwDVLfTI5BQiCu0tW1aDEamTxJ9MPbrhVGWcLKrb1~67~d~IFa6xbRz91O6QBN9bEjp9dd5rL2vrr2gDYDwyor3tvW3~3BCtnyXag__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

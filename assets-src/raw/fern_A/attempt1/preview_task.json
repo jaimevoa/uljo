@@ -1,0 +1,44 @@
+{
+ "id": "01a235b1-5dbe-725c-962d-532b552e81d8",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 2316092481,
+ "prompt": "Single isolated fern clump, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A rosette of eight long arching fronds with clearly cut leaflets, radiating from one centre.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796197148200,
+ "progress": 100,
+ "started_at": 1796197148211,
+ "finished_at": 1796197161251,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-5dbe-725c-962d-532b552e81d8/output/model.glb?Expires=4949769600&Signature=Rq2v~511OpE1j0v94Rbf5OBDpuiIDrbZRFlIp-QtaZLVco8aOgR0h2sORoMeSh0m6rcuW3ziWk6CpVZpFp2z7IQo~YmHtEfq2vajU-JUv~d7w6H4k28Bz0tjwNtiQRe-aHBDWd2V-LA2llGDg5HKb1P2sMMjsUCfYT-gmQBp9dklib6GeX1ugsbqc~CQkgQx1xEgiQoPiQCNGlPeD2cxQc7oZf3R2WxdBgwOkYIEm6ipmdcUACg~VW~Sns2TCDtLz5Zquh6Xg1V8VwN8PFNc32A8bIsFoOuzKgo5Q8eVH7rygFEBH5d67J1vhg86wrT5YL7euWbCZIhlvV5nZS-DGA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-5dbe-725c-962d-532b552e81d8/output/preview.png?Expires=4949769600&Signature=End-q5m6BpU8jz4Qg3GCGkjZLZ~yS~NygHQJZlMIp0gqC3dxeDhk6FU~uwAiPGLIWyg~9opQAW6OflFiu-n3THRODj-deqh5UlvNu6JEyo6bK5dcoTQz7DNEnHus3IYOwW8FfyG0G2JN35f4pAJPpoDvfSZBUyRoz04IWygnMoWSFk01vVEbau66Wvk2GC8eoO3n0iSZIn1euJrMAzMFYARcGqjlq~ZJ5H3OaqiDsSoo3lJJY8BDGSgRWtoTISOnucMwJjlb-JBxSYdtT4UWD1vMc8DKuV~igPttMwbWQaTCJN-J9EkUxJh8WEnVB87souma~FkYMOC3bvP3A2oqSw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated fern clump, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A rosette of eight long arching fronds with clearly cut leaflets, radiating from one centre.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 3000
+ },
+ "output": {
+  "seed": 2316092481,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-5dbe-725c-962d-532b552e81d8/output/model.glb?Expires=4949769600&Signature=Rq2v~511OpE1j0v94Rbf5OBDpuiIDrbZRFlIp-QtaZLVco8aOgR0h2sORoMeSh0m6rcuW3ziWk6CpVZpFp2z7IQo~YmHtEfq2vajU-JUv~d7w6H4k28Bz0tjwNtiQRe-aHBDWd2V-LA2llGDg5HKb1P2sMMjsUCfYT-gmQBp9dklib6GeX1ugsbqc~CQkgQx1xEgiQoPiQCNGlPeD2cxQc7oZf3R2WxdBgwOkYIEm6ipmdcUACg~VW~Sns2TCDtLz5Zquh6Xg1V8VwN8PFNc32A8bIsFoOuzKgo5Q8eVH7rygFEBH5d67J1vhg86wrT5YL7euWbCZIhlvV5nZS-DGA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-5dbe-725c-962d-532b552e81d8/output/preview.png?Expires=4949769600&Signature=End-q5m6BpU8jz4Qg3GCGkjZLZ~yS~NygHQJZlMIp0gqC3dxeDhk6FU~uwAiPGLIWyg~9opQAW6OflFiu-n3THRODj-deqh5UlvNu6JEyo6bK5dcoTQz7DNEnHus3IYOwW8FfyG0G2JN35f4pAJPpoDvfSZBUyRoz04IWygnMoWSFk01vVEbau66Wvk2GC8eoO3n0iSZIn1euJrMAzMFYARcGqjlq~ZJ5H3OaqiDsSoo3lJJY8BDGSgRWtoTISOnucMwJjlb-JBxSYdtT4UWD1vMc8DKuV~igPttMwbWQaTCJN-J9EkUxJh8WEnVB87souma~FkYMOC3bvP3A2oqSw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

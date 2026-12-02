@@ -1,0 +1,58 @@
+{
+ "id": "01a235ad-dafd-7366-a8bb-c520c7b7a673",
+ "type": "text-to-3d-refine",
+ "mode": "refine",
+ "name": "",
+ "model_type": "standard",
+ "seed": 478900914,
+ "prompt": "Single isolated tall narrow spruce tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Slender spire silhouette, nine clear tiers of drooping layered boughs tapering to a sharp tip, needle masses sculpted as chunky overlapping clumps, short straight trunk with furrowed bark visible at the bottom.",
+ "texture_prompt": "Deep blue-green needles, darker teal in the folds, slightly lighter tips; dark umber furrowed bark. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796196918050,
+ "progress": 100,
+ "started_at": 1796196918062,
+ "finished_at": 1796196945285,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235ad-dafd-7366-a8bb-c520c7b7a673/output/model.glb?Expires=4949769600&Signature=LH8Fyh3wIrUcrnAi6kz0BWJSdgXjnsI6Bay-y-ssm3UD1-VxQv97dbdCdzPRmPPvKhVPtaU5SqKGLoOYwqu1ihbq4qLQv6XrjAGzHgqj3jiDnGaBDBUPwHjs59f2jmWZjNU6LQOIAx8cqhQp5QWDg6v~6Wam6wvcMpBCQEMYA7ywig48euGxNHyPiVy9JXob2512W7o3YI1QyNL1A-gWmlzofKsM~AColHCsWoyyxFfv1IAccUUJjpKEI7FLtd4264C7A-XzeRWZnbEs-4f7Bp9qbGQRI7BAnxygxB8x7neHcKLAYbaTF4jWmVfNhcbmnVzGHWqg3Es7fINywcZGfA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235ad-dafd-7366-a8bb-c520c7b7a673/output/preview.png?Expires=4949769600&Signature=m167if9tg1QsGzoSoJbZvd2HJT5x1tfRLT~lprgcUfEMMYRnYkN0spCsm8E4MH1zlIXCbEAHKwLiAI6TDKodsPFA~W8jmWFFWFp7jihYWgt8CdBK0imdBNbE0j3ugG47mAEFaHXcX72KgX6FKDZbi8cJyhBLsb1b2ZhI1amNpGnCTbla5AIm2hMqUsKW9EY0cvkUPMrAivVMuzHO-yTxtIZeHKeWTxmDwo2zjwN99bQ~PyWbcxNjEieHyZ256AXCooI5VbmiO-OGWsiTmBVbV7AuuMRGu~gOacURDHz41Pp3snQjyyicFfc2f-ea1lULLteZc7GbUW1XeoMKlV7zhA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [
+  {
+   "base_color": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235ad-dafd-7366-a8bb-c520c7b7a673/output/texture_0.png?Expires=4949769600&Signature=Ffcv6fPyNOtkwTD7ZvZLtFG4uGF0dw1sd8oyXPlK4gjdZ5vA1KNgnTzW~tSuENiM647uDMdBxv0SjvIwx705JHf8pbhwHn5UdiKjiOdVdTLdVP6kbIJy1HstirgZzQDxapcKRbOfcNVOBwHqwDoAfPFuBjY76JZY3IktXf13FwXQ-GoloyD5Mvr1plw7ufDMPrDa94CPKigG0lujk9Bz3eRvy8rMmlWtRxCJJYjccqPDHgLxMaX3yAm1X8xIolGannzMzLL3CJ8mMayzHuiUuZ4oSK5gQYVqEENlL6CO1~el2MCi8rNNfYNF6ovxF6KN5-O9j5N74S7H~kFC9wdNzQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "metallic": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235ad-dafd-7366-a8bb-c520c7b7a673/output/texture_0_metallic.png?Expires=4949769600&Signature=PCFua~AEBnDDC55eZ50NClEksBbo2msmNxRJYVU47k28-7ns5T-yNwkmw9k0Znj58760VingdaFINnWN7xWkP2NWrfKlKvYlF01CNFY~ec7kWghT0miKXifFbhsd~yfLr3uJ6VgO1bcInNeOb2bPUWxltn9o1CVvnqi-sRfW3zPKxUeT2hYNl-YcgtFORqEifkI21YxH~TS~xSpC1ymeMSzHDylt4vZCPmCwqZaPZQsjnN-Jdb6qseEu11Uzt5FjNT1ge-N9bzDHAT0XQ4r67FKuhadHWJSx9RiP0lkqhxO~qm0KSr1rhup~HdpCVZYmVj-OBbkOsEaJumc7ze81jg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "roughness": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235ad-dafd-7366-a8bb-c520c7b7a673/output/texture_0_roughness.png?Expires=4949769600&Signature=qnRUCm9VR3-Qzq-VQ0-EbpyzLJWICC3bLwlhXNsmHtBvUGzab3q-MJvG0BrJxq6jZ31FrFqRx8PaJiSkCl5Cn6rAeEnV3KGRNLOnMYLiZ8y9ldGNrnobzlAemTCEnRpRBZ0xQz-66U9U-F~3m8YLN66bB7N2FmWDakvsTzsCSEmEV8MaI2wNRqXT6BlYyaD8gYuqKVmRDmmklX5sPUat~TXlrObQZYK1m0Tta1KyL4KvNnSbnZOqmNQF9rKhYD6eUPw9-zhF79lbBmXFxrmOkJEJZF12WMY9Ay2jP1Lhw8JhWN9NSpfXK~SUhP~EBbc72G2EKOILUUmrIDUQjv~qtw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "normal": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235ad-dafd-7366-a8bb-c520c7b7a673/output/texture_0_normal.png?Expires=4949769600&Signature=WAKUYWTxFr~ISV-84Yd9nnKx~1JbvbffvqSyWRdWCSs29QX7eHHkOOzdlu0ijIhgqPaeWqM10TEz2pEYiwGeqHyn838iHAeF0yoTXTH6ddwOi~z6GlxUxZMm7jEVaUrQ8Rzz~2AbNyaGmcZjmsQIO6vFPBHrF9lDYVI3Ip-bIcqR5oSp7-jYkwwRCD8-R0tfilFKtG5YN4rjcBZWNLwOnnOwtC~8ThnILf22ILP8C7TJPNAr4a6dDlQnrpboLA9RlIrAytFRzNzbWJqFSoTlm4nqWwWCjQkqpFA9zoGZbYcug6SplAYUseVO~xOs8fpJ4oOVU2sYBCX6YJoXPmUXlA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  }
+ ],
+ "consumed_credits": 10,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "enable_pbr": true,
+  "mode": "refine",
+  "preview_task_id": "01a235a9-fcf0-7692-8daf-264d600d625d",
+  "target_formats": [
+   "glb"
+  ],
+  "texture_prompt": "Deep blue-green needles, darker teal in the folds, slightly lighter tips; dark umber furrowed bark. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin."
+ },
+ "output": {
+  "seed": 478900914,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235ad-dafd-7366-a8bb-c520c7b7a673/output/model.glb?Expires=4949769600&Signature=LH8Fyh3wIrUcrnAi6kz0BWJSdgXjnsI6Bay-y-ssm3UD1-VxQv97dbdCdzPRmPPvKhVPtaU5SqKGLoOYwqu1ihbq4qLQv6XrjAGzHgqj3jiDnGaBDBUPwHjs59f2jmWZjNU6LQOIAx8cqhQp5QWDg6v~6Wam6wvcMpBCQEMYA7ywig48euGxNHyPiVy9JXob2512W7o3YI1QyNL1A-gWmlzofKsM~AColHCsWoyyxFfv1IAccUUJjpKEI7FLtd4264C7A-XzeRWZnbEs-4f7Bp9qbGQRI7BAnxygxB8x7neHcKLAYbaTF4jWmVfNhcbmnVzGHWqg3Es7fINywcZGfA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235ad-dafd-7366-a8bb-c520c7b7a673/output/preview.png?Expires=4949769600&Signature=m167if9tg1QsGzoSoJbZvd2HJT5x1tfRLT~lprgcUfEMMYRnYkN0spCsm8E4MH1zlIXCbEAHKwLiAI6TDKodsPFA~W8jmWFFWFp7jihYWgt8CdBK0imdBNbE0j3ugG47mAEFaHXcX72KgX6FKDZbi8cJyhBLsb1b2ZhI1amNpGnCTbla5AIm2hMqUsKW9EY0cvkUPMrAivVMuzHO-yTxtIZeHKeWTxmDwo2zjwN99bQ~PyWbcxNjEieHyZ256AXCooI5VbmiO-OGWsiTmBVbV7AuuMRGu~gOacURDHz41Pp3snQjyyicFfc2f-ea1lULLteZc7GbUW1XeoMKlV7zhA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": [
+   {
+    "base_color": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235ad-dafd-7366-a8bb-c520c7b7a673/output/texture_0.png?Expires=4949769600&Signature=Ffcv6fPyNOtkwTD7ZvZLtFG4uGF0dw1sd8oyXPlK4gjdZ5vA1KNgnTzW~tSuENiM647uDMdBxv0SjvIwx705JHf8pbhwHn5UdiKjiOdVdTLdVP6kbIJy1HstirgZzQDxapcKRbOfcNVOBwHqwDoAfPFuBjY76JZY3IktXf13FwXQ-GoloyD5Mvr1plw7ufDMPrDa94CPKigG0lujk9Bz3eRvy8rMmlWtRxCJJYjccqPDHgLxMaX3yAm1X8xIolGannzMzLL3CJ8mMayzHuiUuZ4oSK5gQYVqEENlL6CO1~el2MCi8rNNfYNF6ovxF6KN5-O9j5N74S7H~kFC9wdNzQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+    "metallic": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235ad-dafd-7366-a8bb-c520c7b7a673/output/texture_0_metallic.png?Expires=4949769600&Signature=PCFua~AEBnDDC55eZ50NClEksBbo2msmNxRJYVU47k28-7ns5T-yNwkmw9k0Znj58760VingdaFINnWN7xWkP2NWrfKlKvYlF01CNFY~ec7kWghT0miKXifFbhsd~yfLr3uJ6VgO1bcInNeOb2bPUWxltn9o1CVvnqi-sRfW3zPKxUeT2hYNl-YcgtFORqEifkI21YxH~TS~xSpC1ymeMSzHDylt4vZCPmCwqZaPZQsjnN-Jdb6qseEu11Uzt5FjNT1ge-N9bzDHAT0XQ4r67FKuhadHWJSx9RiP0lkqhxO~qm0KSr1rhup~HdpCVZYmVj-OBbkOsEaJumc7ze81jg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+    "roughness": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235ad-dafd-7366-a8bb-c520c7b7a673/output/texture_0_roughness.png?Expires=4949769600&Signature=qnRUCm9VR3-Qzq-VQ0-EbpyzLJWICC3bLwlhXNsmHtBvUGzab3q-MJvG0BrJxq6jZ31FrFqRx8PaJiSkCl5Cn6rAeEnV3KGRNLOnMYLiZ8y9ldGNrnobzlAemTCEnRpRBZ0xQz-66U9U-F~3m8YLN66bB7N2FmWDakvsTzsCSEmEV8MaI2wNRqXT6BlYyaD8gYuqKVmRDmmklX5sPUat~TXlrObQZYK1m0Tta1KyL4KvNnSbnZOqmNQF9rKhYD6eUPw9-zhF79lbBmXFxrmOkJEJZF12WMY9Ay2jP1Lhw8JhWN9NSpfXK~SUhP~EBbc72G2EKOILUUmrIDUQjv~qtw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+    "normal": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235ad-dafd-7366-a8bb-c520c7b7a673/output/texture_0_normal.png?Expires=4949769600&Signature=WAKUYWTxFr~ISV-84Yd9nnKx~1JbvbffvqSyWRdWCSs29QX7eHHkOOzdlu0ijIhgqPaeWqM10TEz2pEYiwGeqHyn838iHAeF0yoTXTH6ddwOi~z6GlxUxZMm7jEVaUrQ8Rzz~2AbNyaGmcZjmsQIO6vFPBHrF9lDYVI3Ip-bIcqR5oSp7-jYkwwRCD8-R0tfilFKtG5YN4rjcBZWNLwOnnOwtC~8ThnILf22ILP8C7TJPNAr4a6dDlQnrpboLA9RlIrAytFRzNzbWJqFSoTlm4nqWwWCjQkqpFA9zoGZbYcug6SplAYUseVO~xOs8fpJ4oOVU2sYBCX6YJoXPmUXlA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+    "metallic_roughness": null,
+    "emission": null
+   }
+  ]
+ }
+}

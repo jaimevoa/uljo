@@ -132,7 +132,7 @@
    "id": "rock_boulder_B",
    "category": "rocks",
    "priority": 2,
-   "prompt": "Single isolated large cracked stone slab, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Flat-topped angular slab split by two deep cracks into three tilted blocks, sharp broken edges, layered strata lines on the sides, thin moss in the cracks and on the top.",
+   "prompt": "Single isolated large cracked flat boulder, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Low and wide natural rock with an irregular rounded outline, much wider than tall, flat top split by two deep cracks into three uneven blocks, chunky broken edges, layered strata lines on the sides, thin moss in the cracks.",
    "texture_prompt": "Lavender-grey layered stone, darker slate in the strata; thin mossy olive on top surfaces only. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
    "target_polycount": 4000,
    "texture_resolution": 1024,
@@ -149,14 +149,12 @@
     "aspect": "round",
     "min_tris": 400
    },
-   "tier": "hero",
-   "est_credits": 30,
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "ai_model": "meshy-7.1",
-    "model_type": "standard",
-    "should_remesh": true,
-    "topology": "triangle",
-    "target_polycount": 12000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 8000
    }
   },
   {
@@ -194,7 +192,7 @@
    "id": "tree_pine_dark_B",
    "category": "trees",
    "priority": 2,
-   "prompt": "Single isolated old broad fir tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Wide and heavy: five big tiers, massive lower boughs sweeping down almost to the roots, thick gnarled trunk with deep bark furrows and exposed root flare, irregular lopsided crown with a blunt top.",
+   "prompt": "Single isolated old broad spruce conifer tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A wide heavy conifer with a classic cone silhouette: five big tiers of drooping needle boughs, the lowest tier very wide and sweeping down almost to the ground, thick straight trunk with deep bark furrows, blunt broken top. Needles only, no leaves.",
    "texture_prompt": "Deep blue-green needles with mossy olive undersides; thick dark brown bark with grey lichen patches. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
    "target_polycount": 10000,
    "texture_resolution": 1024,
@@ -211,14 +209,12 @@
     "aspect": "tall",
     "min_tris": 400
    },
-   "tier": "hero",
-   "est_credits": 30,
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "ai_model": "meshy-7.1",
-    "model_type": "standard",
-    "should_remesh": true,
-    "topology": "triangle",
-    "target_polycount": 30000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 20000
    }
   },
   {
@@ -284,7 +280,7 @@
    "id": "tree_conifer_warm_B",
    "category": "trees",
    "priority": 3,
-   "prompt": "Single isolated stout autumn larch tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Short and full, almost egg-shaped crown of four dense bushy tiers that hide most of the trunk, rounded top, thick short trunk.",
+   "prompt": "Single isolated stout autumn larch conifer tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Short and full conifer, cone-shaped like a small Christmas tree, four dense tiers of needle boughs reaching down close to the ground and hiding most of the trunk, rounded tip, thick short trunk. Needles only.",
    "texture_prompt": "Rust orange and burnt amber needles with a few golden tips; dark brown bark. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
    "target_polycount": 6000,
    "texture_resolution": 1024,
@@ -301,14 +297,12 @@
     "aspect": "tall",
     "min_tris": 400
    },
-   "tier": "hero",
-   "est_credits": 30,
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "ai_model": "meshy-7.1",
-    "model_type": "standard",
-    "should_remesh": true,
-    "topology": "triangle",
-    "target_polycount": 18000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 12000
    }
   },
   {
@@ -374,7 +368,7 @@
    "id": "rock_boulder_C",
    "category": "rocks",
    "priority": 4,
-   "prompt": "Single isolated tall leaning standing stone, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A tall narrow monolith leaning slightly, twice as tall as wide, faceted like a rough crystal with a chipped pointed top, small moss tufts on its upper ledges.",
+   "prompt": "Single isolated massive standing stone, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A heavy natural monolith leaning slightly, about twice as tall as wide with a broad base, rough irregular faceted sides, one diagonal crack, a blunt chipped top, small moss tufts on its upper ledges.",
    "texture_prompt": "Lavender-grey stone with a faint blue tint; small mossy olive tufts on ledges only. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
    "target_polycount": 4000,
    "texture_resolution": 1024,
@@ -391,14 +385,12 @@
     "aspect": "tall",
     "min_tris": 400
    },
-   "tier": "hero",
-   "est_credits": 30,
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "ai_model": "meshy-7.1",
-    "model_type": "standard",
-    "should_remesh": true,
-    "topology": "triangle",
-    "target_polycount": 12000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 8000
    }
   },
   {
@@ -422,21 +414,19 @@
     "aspect": "tall",
     "min_tris": 400
    },
-   "tier": "hero",
-   "est_credits": 30,
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "ai_model": "meshy-7.1",
-    "model_type": "standard",
-    "should_remesh": true,
-    "topology": "triangle",
-    "target_polycount": 12000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 8000
    }
   },
   {
    "id": "campfire_base_A",
    "category": "props",
    "priority": 5,
-   "prompt": "Single isolated campfire base without flames, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A ring of eight rounded stones around four charred logs stacked like a small teepee, no fire, no flames, no smoke.",
+   "prompt": "Single isolated ring of stones with stacked charred logs, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Eight rounded stones in a tight circle around a small teepee of four short burnt logs, grey ash at the centre.",
    "texture_prompt": "Lavender-grey stones blackened with soot on the inside, charred black and brown logs with grey ash. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin.",
    "target_polycount": 1500,
    "texture_resolution": 512,
@@ -718,14 +708,12 @@
     "aspect": "tall",
     "min_tris": 400
    },
-   "tier": "hero",
-   "est_credits": 30,
+   "tier": "prop",
+   "est_credits": 15,
    "api": {
-    "ai_model": "meshy-7.1",
-    "model_type": "standard",
-    "should_remesh": true,
-    "topology": "triangle",
-    "target_polycount": 18000
+    "ai_model": "meshy-t2.5",
+    "model_type": "smart-topology",
+    "target_polycount": 12000
    }
   },
   {

@@ -1,0 +1,44 @@
+{
+ "id": "01a235b1-2edb-73e4-b08e-2b074ed406ab",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 1699358168,
+ "prompt": "Single isolated wide low leafy shrub, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A low spreading mound, twice as wide as tall, made of three leafy clumps with broad pointed leaves.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796197135897,
+ "progress": 100,
+ "started_at": 1796197135908,
+ "finished_at": 1796197151043,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-2edb-73e4-b08e-2b074ed406ab/output/model.glb?Expires=4949769600&Signature=o4gEoz~WSKDrv4cUMEbWHgrgNBOpRKqAePyf~ZEHK1rx7MEG4gftdRCN1gx-aL93mfnwFlzYBvo1Yhub97O3ag-GkdAnCp~Magwibi3AqWqXG7PTusez0AVEGlwzwTjWFkItLyD3GCA8Oeq8gka7T4OOSB0XXRA3NkJUyMczXNS~yLFnJiGNM8CivMtU3RYgyCI47TVyYUnFoZkevQUU711E6Iw804ZKq3bgRDoc8wpsQ-kmF7r2J-gd4oWhjbvaW3B7naGJnnBp1Bb40d9-AgFy6jCO88neXM5C73RnY6AeF8IkGPo7BzByqeBketLv0CHQUhpnIKnQYhGn-8YESg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-2edb-73e4-b08e-2b074ed406ab/output/preview.png?Expires=4949769600&Signature=Lfj0PRPalQHnntEZr3ifz-9yGNT7i2c1fP4y9-C0vZxHRikSWL0Om6jR8TpXFTjg5oX5bOufdsoIROTVdNSIbnROKa1gDZ4e5MjuBnxsMB4Y0NjY~C4Q1uZ1GQrg~j4yrcC846lkPAZIut1WSMumGYVGIDYfeT9rzzCY5L5UhbrnzmK3DBMir5lqmYeXG7cPtWEgGrvl2~H3OYrSwfe5epWOScGiK877yqst0q9MTxLzs9rzLH05Ln-vTt1K4oYhh2wPZ9T48OQhbBA7akX8JJ02GBiFtkrLIexJ2F~aEVNKawA46GZ~VcQXPqVq8Vwor2VvyWhDWs26B44J5yoXyQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated wide low leafy shrub, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A low spreading mound, twice as wide as tall, made of three leafy clumps with broad pointed leaves.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 5000
+ },
+ "output": {
+  "seed": 1699358168,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-2edb-73e4-b08e-2b074ed406ab/output/model.glb?Expires=4949769600&Signature=o4gEoz~WSKDrv4cUMEbWHgrgNBOpRKqAePyf~ZEHK1rx7MEG4gftdRCN1gx-aL93mfnwFlzYBvo1Yhub97O3ag-GkdAnCp~Magwibi3AqWqXG7PTusez0AVEGlwzwTjWFkItLyD3GCA8Oeq8gka7T4OOSB0XXRA3NkJUyMczXNS~yLFnJiGNM8CivMtU3RYgyCI47TVyYUnFoZkevQUU711E6Iw804ZKq3bgRDoc8wpsQ-kmF7r2J-gd4oWhjbvaW3B7naGJnnBp1Bb40d9-AgFy6jCO88neXM5C73RnY6AeF8IkGPo7BzByqeBketLv0CHQUhpnIKnQYhGn-8YESg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-2edb-73e4-b08e-2b074ed406ab/output/preview.png?Expires=4949769600&Signature=Lfj0PRPalQHnntEZr3ifz-9yGNT7i2c1fP4y9-C0vZxHRikSWL0Om6jR8TpXFTjg5oX5bOufdsoIROTVdNSIbnROKa1gDZ4e5MjuBnxsMB4Y0NjY~C4Q1uZ1GQrg~j4yrcC846lkPAZIut1WSMumGYVGIDYfeT9rzzCY5L5UhbrnzmK3DBMir5lqmYeXG7cPtWEgGrvl2~H3OYrSwfe5epWOScGiK877yqst0q9MTxLzs9rzLH05Ln-vTt1K4oYhh2wPZ9T48OQhbBA7akX8JJ02GBiFtkrLIexJ2F~aEVNKawA46GZ~VcQXPqVq8Vwor2VvyWhDWs26B44J5yoXyQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

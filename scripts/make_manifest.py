@@ -38,9 +38,10 @@ add("tree_pine_dark_A", "trees", 1, "tall narrow spruce tree",
     "sculpted as chunky overlapping clumps, short straight trunk with furrowed bark visible at the bottom.",
     "Deep blue-green needles, darker teal in the folds, slightly lighter tips; dark umber furrowed bark.",
     9000, 1024, 9.0, "tall", 9)
-add("tree_pine_dark_B", "trees", 2, "old broad fir tree",
-    "Wide and heavy: five big tiers, massive lower boughs sweeping down almost to the roots, thick gnarled trunk "
-    "with deep bark furrows and exposed root flare, irregular lopsided crown with a blunt top.",
+add("tree_pine_dark_B", "trees", 2, "old broad spruce conifer tree",      # attempt 2 (attempt 1 came back as a gnarled leafy oak)
+    "A wide heavy conifer with a classic cone silhouette: five big tiers of drooping needle boughs, the lowest "
+    "tier very wide and sweeping down almost to the ground, thick straight trunk with deep bark furrows, blunt "
+    "broken top. Needles only, no leaves.",
     "Deep blue-green needles with mossy olive undersides; thick dark brown bark with grey lichen patches.",
     10000, 1024, 8.0, "tall", 5)
 add("tree_pine_dark_C", "trees", 4, "young spruce sapling",
@@ -53,9 +54,9 @@ add("tree_conifer_warm_A", "trees", 2, "autumn larch tree",
     "trunk, pointed top, straight slim trunk with plated bark.",
     "Golden amber and ochre needles, deeper rust orange in the folds; warm grey-brown plated bark.",
     8000, 1024, 7.0, "tall", 7)
-add("tree_conifer_warm_B", "trees", 3, "stout autumn larch tree",
-    "Short and full, almost egg-shaped crown of four dense bushy tiers that hide most of the trunk, rounded top, "
-    "thick short trunk.",
+add("tree_conifer_warm_B", "trees", 3, "stout autumn larch conifer tree",   # attempt 2 (attempt 1: a leafy lollipop tree on a base disc)
+    "Short and full conifer, cone-shaped like a small Christmas tree, four dense tiers of needle boughs reaching "
+    "down close to the ground and hiding most of the trunk, rounded tip, thick short trunk. Needles only.",
     "Rust orange and burnt amber needles with a few golden tips; dark brown bark.",
     6000, 1024, 4.6, "tall", 6)
 add("tree_conifer_warm_C", "trees", 6, "tall thin autumn larch tree",
@@ -69,14 +70,15 @@ add("rock_boulder_A", "rocks", 1, "large rounded granite boulder",
     "thick moss cap only on the top surfaces.",
     "Lavender-grey stone with cooler violet shadows painted in the cracks; mossy olive cap on top only.",
     4000, 1024, 1.6, "round", 6)
-add("rock_boulder_B", "rocks", 2, "large cracked stone slab",
-    "Flat-topped angular slab split by two deep cracks into three tilted blocks, sharp broken edges, layered "
-    "strata lines on the sides, thin moss in the cracks and on the top.",
+add("rock_boulder_B", "rocks", 2, "large cracked flat boulder",            # attempt 2 (attempt 1: a rectangular tablet standing on end)
+    "Low and wide natural rock with an irregular rounded outline, much wider than tall, flat top split by two "
+    "deep cracks into three uneven blocks, chunky broken edges, layered strata lines on the sides, thin moss in "
+    "the cracks.",
     "Lavender-grey layered stone, darker slate in the strata; thin mossy olive on top surfaces only.",
     4000, 1024, 1.1, "round", 5)
-add("rock_boulder_C", "rocks", 4, "tall leaning standing stone",
-    "A tall narrow monolith leaning slightly, twice as tall as wide, faceted like a rough crystal with a chipped "
-    "pointed top, small moss tufts on its upper ledges.",
+add("rock_boulder_C", "rocks", 4, "massive standing stone",                 # attempt 2 (attempt 1: a thin pencil-like spike)
+    "A heavy natural monolith leaning slightly, about twice as tall as wide with a broad base, rough irregular "
+    "faceted sides, one diagonal crack, a blunt chipped top, small moss tufts on its upper ledges.",
     "Lavender-grey stone with a faint blue tint; small mossy olive tufts on ledges only.",
     4000, 1024, 2.4, "tall", 4)
 # ---- medium rocks: three truly different shapes ---------------------------------------------------------------
@@ -178,12 +180,16 @@ add("log_seat_B", "props", 9, "split log bench",
     "A half log lying flat side up on two short log feet, a simple rustic bench.",
     "Weathered wood brown, smooth pale amber seat.",
     1000, 512, 0.42, "long", 1, scale_axis="width", width=1.5)
-add("campfire_base_A", "props", 5, "campfire base without flames",
-    "A ring of eight rounded stones around four charred logs stacked like a small teepee, no fire, no flames, "
-    "no smoke.",
+add("campfire_base_A", "props", 5, "ring of stones with stacked charred logs",   # attempt 2 wording (attempt 1 sculpted a flame in the middle: the words "no flames" invited one)
+    "Eight rounded stones in a tight circle around a small teepee of four short burnt logs, grey ash at the "
+    "centre.",
     "Lavender-grey stones blackened with soot on the inside, charred black and brown logs with grey ash.",
     1500, 512, 0.4, "flat", 1, scale_axis="width", width=1.2, keep_parts=True)
 
+# Pilot result (2026-12-02): the same pine prompt on both models gave two equally good trees — a slender one from
+# meshy-7.1 and a fuller, chunkier one from the smart-topology model at half the price. With 412 credits in the
+# account, the newest model is kept for the three assets at the centre of the picture; the rest use smart topology.
+HERO = {"tree_pine_dark_A", "rock_boulder_A", "tree_conifer_warm_A"}
 TIERS = {
     "hero": dict(credits=30, api=dict(ai_model="meshy-7.1", model_type="standard", should_remesh=True, topology="triangle")),
     "prop": dict(credits=15, api=dict(ai_model="meshy-t2.5", model_type="smart-topology")),
@@ -213,11 +219,11 @@ def build():
         lods = a["id"].startswith(("tree_", "rock_boulder", "rock_medium"))
         e = dict(a["extra"])
         # two quality tiers (prices checked against Meshy's official clients, Nov 2026):
-        #   hero — trees and large boulders: the newest model at full detail (20-credit preview + 10-credit texture);
+        #   hero — the assets in HERO: the newest model at full detail (20-credit preview + 10-credit texture);
         #          we ask for ~3x the final triangle count, our own simplifier then keeps the silhouette and the
         #          normal map keeps the detail
         #   prop — everything small: Meshy's "smart topology" game-asset model (5-credit preview + 10-credit texture)
-        tier = e.pop("tier", "hero" if a["id"].startswith(("tree_", "rock_boulder")) else "prop")
+        tier = e.pop("tier", "hero" if a["id"] in HERO else "prop")
         poly = max(6000, a["tris"] * 3) if tier == "hero" else min(30000, max(1500, a["tris"] * 2))
         entry = dict(
             id=a["id"], category=cat, priority=a["priority"],

@@ -1,0 +1,44 @@
+{
+ "id": "01a235b1-a091-7376-b169-c701dc4865f2",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 3745551412,
+ "prompt": "Single isolated short log seat, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A short upright section of tree trunk used as a stool, flat cut top with rings, thick bark, one axe notch.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796197165079,
+ "progress": 100,
+ "started_at": 1796197165088,
+ "finished_at": 1796197178399,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-a091-7376-b169-c701dc4865f2/output/model.glb?Expires=4949769600&Signature=paxgXs3oNs46C3XDQickKLgpWakouXK9~W6GK~Ps4MljT3f66gY1XL3VTL68zm2JJvypcLwQmdabS9mqLC~kb~jMTlaVxslaSXQ2aX-jFslQcz6MnGmx5d53V5nYuV5I4YZatvH4zEaIifzUwi2tnk5FEfiF0nUyGpYp0STL6Ot-5aJzq~AwluF2-gQ4BbjJQ5SPEBYxRqKyTah1qvretJLuRiy362aCKPtUBnECONxbGIrm~i6-0l1~FmWYyvZ4f-FiW~QA5vDSSVkVnkVscIKhHcnUI9vZ59YA2RSRpv2mpFA5fdUhru4eKSLeOejUQbb4Ovf67-yDQyaU3ldq3w__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-a091-7376-b169-c701dc4865f2/output/preview.png?Expires=4949769600&Signature=AJVOF3ccm4cHW10~k~~dVyKym0tFQN1LWEudIk7V5nC7Pn9OEz48Emc9dsB3blGM8TkH6KEsEBK4ssgGVeYnxAUlIVS5jNPqyXcx07hJS4STf9LoM0LAGhpsMMzEr37jAJa8BUav1KHZp66QMuBv3I-Ew6RdSnUQ45XMf7Ib~kdaHqXsavsJycwuZVpPi82GrLugXMrK6Zx~J~wkbY3duVgVNh7KAoCX7MeOz5ziMXSDi~wm39TueK7vG8HlL0NDLILlQomwqWXoIaWF3~OE18TLHNDjHjGR9p6nMmVNckXcCHpMBa~GKdyFpneDp1xgwyb-Uuxdp1oVQrzKsUSv6g__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated short log seat, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A short upright section of tree trunk used as a stool, flat cut top with rings, thick bark, one axe notch.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 1600
+ },
+ "output": {
+  "seed": 3745551412,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-a091-7376-b169-c701dc4865f2/output/model.glb?Expires=4949769600&Signature=paxgXs3oNs46C3XDQickKLgpWakouXK9~W6GK~Ps4MljT3f66gY1XL3VTL68zm2JJvypcLwQmdabS9mqLC~kb~jMTlaVxslaSXQ2aX-jFslQcz6MnGmx5d53V5nYuV5I4YZatvH4zEaIifzUwi2tnk5FEfiF0nUyGpYp0STL6Ot-5aJzq~AwluF2-gQ4BbjJQ5SPEBYxRqKyTah1qvretJLuRiy362aCKPtUBnECONxbGIrm~i6-0l1~FmWYyvZ4f-FiW~QA5vDSSVkVnkVscIKhHcnUI9vZ59YA2RSRpv2mpFA5fdUhru4eKSLeOejUQbb4Ovf67-yDQyaU3ldq3w__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-a091-7376-b169-c701dc4865f2/output/preview.png?Expires=4949769600&Signature=AJVOF3ccm4cHW10~k~~dVyKym0tFQN1LWEudIk7V5nC7Pn9OEz48Emc9dsB3blGM8TkH6KEsEBK4ssgGVeYnxAUlIVS5jNPqyXcx07hJS4STf9LoM0LAGhpsMMzEr37jAJa8BUav1KHZp66QMuBv3I-Ew6RdSnUQ45XMf7Ib~kdaHqXsavsJycwuZVpPi82GrLugXMrK6Zx~J~wkbY3duVgVNh7KAoCX7MeOz5ziMXSDi~wm39TueK7vG8HlL0NDLILlQomwqWXoIaWF3~OE18TLHNDjHjGR9p6nMmVNckXcCHpMBa~GKdyFpneDp1xgwyb-Uuxdp1oVQrzKsUSv6g__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

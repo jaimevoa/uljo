@@ -1,0 +1,44 @@
+{
+ "id": "01a235b0-ff81-7247-812f-74b71a2459bf",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 118066774,
+ "prompt": "Single isolated tall leaning standing stone, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A tall narrow monolith leaning slightly, twice as tall as wide, faceted like a rough crystal with a chipped pointed top, small moss tufts on its upper ledges.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796197123597,
+ "progress": 100,
+ "started_at": 1796197123608,
+ "finished_at": 1796197136513,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-ff81-7247-812f-74b71a2459bf/output/model.glb?Expires=4949769600&Signature=eK0m5f5xXtC1LcfHX9gnGmwSb1YP2i2GuOCs2GU~j9uVbrD3P9nyLIZnVdTBvgXw1Vc8P6ISwaZQJWlgySFnhXieQ0Rw5q~i0rqhO1tbRmR1lFlvX08bsUXaoGCXRe8w~OhqYSWRnz9cbBhOfAIIDkyo1WiZWdO97ed9ElvavId04ahdkvbTyOuAE77PjlJgIf-BSc6NvVmo4XVlSLHzf49hgiekZ1a1N3KAHTyveLOZHEo~pneYb70ze1rUHrqLRlhoBrB3Ev1hQaxFBWBzMQTNduALNDRw0xjdoywKtBU3ab3UN~YHg1BVv8USRK7PzNkTjhcDNw0OG0Vhh8O25w__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-ff81-7247-812f-74b71a2459bf/output/preview.png?Expires=4949769600&Signature=VAq1aix4wOMrDnl54wASxtJhWpgmenvyyAt4otg8B6UZDhHOr9Gpxgdruhz6imHaG4bGdrI~anq6GaUcfjSsvTxzJqRBc4XglekZ7Sk5RoeXLMisF1KJo1Sb9~P3~HT8LTH0uCzNwhhVnxagQRX5C58WPxT5Emm8gE3lpH3hCqWl2GiIbNK9PG0935f~2HKWhVEZe4O0RJ5v5JvmYUS1GEn1iFDNPvj2gMcwcZqlDzs-dkOuOt3MQS5NPAur7cBgLIxefyCYs0UP1f971-ywuBnCpRJQ~V3ZrZrld8ILyYpld04Kax68I3S5M~kklAI0pYbnH1qE~pm7BliRaQ8vLA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated tall leaning standing stone, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A tall narrow monolith leaning slightly, twice as tall as wide, faceted like a rough crystal with a chipped pointed top, small moss tufts on its upper ledges.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 8000
+ },
+ "output": {
+  "seed": 118066774,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-ff81-7247-812f-74b71a2459bf/output/model.glb?Expires=4949769600&Signature=eK0m5f5xXtC1LcfHX9gnGmwSb1YP2i2GuOCs2GU~j9uVbrD3P9nyLIZnVdTBvgXw1Vc8P6ISwaZQJWlgySFnhXieQ0Rw5q~i0rqhO1tbRmR1lFlvX08bsUXaoGCXRe8w~OhqYSWRnz9cbBhOfAIIDkyo1WiZWdO97ed9ElvavId04ahdkvbTyOuAE77PjlJgIf-BSc6NvVmo4XVlSLHzf49hgiekZ1a1N3KAHTyveLOZHEo~pneYb70ze1rUHrqLRlhoBrB3Ev1hQaxFBWBzMQTNduALNDRw0xjdoywKtBU3ab3UN~YHg1BVv8USRK7PzNkTjhcDNw0OG0Vhh8O25w__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b0-ff81-7247-812f-74b71a2459bf/output/preview.png?Expires=4949769600&Signature=VAq1aix4wOMrDnl54wASxtJhWpgmenvyyAt4otg8B6UZDhHOr9Gpxgdruhz6imHaG4bGdrI~anq6GaUcfjSsvTxzJqRBc4XglekZ7Sk5RoeXLMisF1KJo1Sb9~P3~HT8LTH0uCzNwhhVnxagQRX5C58WPxT5Emm8gE3lpH3hCqWl2GiIbNK9PG0935f~2HKWhVEZe4O0RJ5v5JvmYUS1GEn1iFDNPvj2gMcwcZqlDzs-dkOuOt3MQS5NPAur7cBgLIxefyCYs0UP1f971-ywuBnCpRJQ~V3ZrZrld8ILyYpld04Kax68I3S5M~kklAI0pYbnH1qE~pm7BliRaQ8vLA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

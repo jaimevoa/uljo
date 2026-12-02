@@ -1,0 +1,44 @@
+{
+ "id": "01a235b1-3ec4-70dd-a403-ef620da93971",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 3434877186,
+ "prompt": "Single isolated fallen mossy tree log, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A long thick log lying on its side, one broken jagged end and one cut end with rings, two short branch stubs, a blanket of moss along the top.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796197139993,
+ "progress": 100,
+ "started_at": 1796197140003,
+ "finished_at": 1796197152918,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-3ec4-70dd-a403-ef620da93971/output/model.glb?Expires=4949769600&Signature=T4Mti9J1jfr8QNijpSkFzOByxxAr50H0qdDIbskBDVEcrOLcfl~QYHfdQUZAAkTH2taibSmF03~ZqTuRZyr5Yw6SjTjL-4Pya25plbAB2zBc~p4s6drSWSGSmOxv7Vsyz0As3cPrFGC3vo~p89CzFHNtjdr~pTFSaT155zzFYOwhXyk2p3AaDo~FSvAAaxCkmvxoSC7bivBLO11zmTTXCrymrPmlvxU5kul0WCsxeUOa8m0G0dlNQj9D-QdOFe3NLw9o4YVWkUJsU2eb-y377ha7bgjtowumHqNAXzQo1x8RFGXN7KJO2PPS1j5HZYkzreUOooQ~v0zzSUS95Uygbw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-3ec4-70dd-a403-ef620da93971/output/preview.png?Expires=4949769600&Signature=QFmJhxG0J8m5n06XBweZtOwWrLFG-WYY9gQenGkq~fPDZ4qrXIsBwjKnuMCfIV7SG~wepOb-ACpU141yy02nKWHln8k-fiy8JMHAERs-KJ1cs6quN2mreYqggWpP9RquCeYTwuiRCtiFbPJv3AHtvYnxMge7EshSU04x1hNBIRo2OkfgSa4qpiLSzvrrcXugjML6FHxHpveMtIW9aWWMsEHzm0IF2WVTPSyb6PqH1M6X14B7-jVt3V8M1vjIJwAZnjA~-vjZxVOiJN3p-Wo3tBh7TQHFNU50nGOKjoSJLriJiNOtrO2wD2Kd49krcpYsvlMlwV9lsma8sabXUzl3zA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated fallen mossy tree log, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A long thick log lying on its side, one broken jagged end and one cut end with rings, two short branch stubs, a blanket of moss along the top.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 3000
+ },
+ "output": {
+  "seed": 3434877186,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-3ec4-70dd-a403-ef620da93971/output/model.glb?Expires=4949769600&Signature=T4Mti9J1jfr8QNijpSkFzOByxxAr50H0qdDIbskBDVEcrOLcfl~QYHfdQUZAAkTH2taibSmF03~ZqTuRZyr5Yw6SjTjL-4Pya25plbAB2zBc~p4s6drSWSGSmOxv7Vsyz0As3cPrFGC3vo~p89CzFHNtjdr~pTFSaT155zzFYOwhXyk2p3AaDo~FSvAAaxCkmvxoSC7bivBLO11zmTTXCrymrPmlvxU5kul0WCsxeUOa8m0G0dlNQj9D-QdOFe3NLw9o4YVWkUJsU2eb-y377ha7bgjtowumHqNAXzQo1x8RFGXN7KJO2PPS1j5HZYkzreUOooQ~v0zzSUS95Uygbw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-3ec4-70dd-a403-ef620da93971/output/preview.png?Expires=4949769600&Signature=QFmJhxG0J8m5n06XBweZtOwWrLFG-WYY9gQenGkq~fPDZ4qrXIsBwjKnuMCfIV7SG~wepOb-ACpU141yy02nKWHln8k-fiy8JMHAERs-KJ1cs6quN2mreYqggWpP9RquCeYTwuiRCtiFbPJv3AHtvYnxMge7EshSU04x1hNBIRo2OkfgSa4qpiLSzvrrcXugjML6FHxHpveMtIW9aWWMsEHzm0IF2WVTPSyb6PqH1M6X14B7-jVt3V8M1vjIJwAZnjA~-vjZxVOiJN3p-Wo3tBh7TQHFNU50nGOKjoSJLriJiNOtrO2wD2Kd49krcpYsvlMlwV9lsma8sabXUzl3zA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

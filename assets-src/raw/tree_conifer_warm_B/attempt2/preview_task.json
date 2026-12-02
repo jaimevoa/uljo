@@ -1,0 +1,44 @@
+{
+ "id": "01a235b3-63b0-76de-9284-f5be6197e91e",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 3556436458,
+ "prompt": "Single isolated stout autumn larch conifer tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Short and full conifer, cone-shaped like a small Christmas tree, four dense tiers of needle boughs reaching down close to the ground and hiding most of the trunk, rounded tip, thick short trunk. Needles only.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796197280409,
+ "progress": 100,
+ "started_at": 1796197280418,
+ "finished_at": 1796197295314,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b3-63b0-76de-9284-f5be6197e91e/output/model.glb?Expires=4949769600&Signature=LNXso2ree296ww8QVri~pwFXKNvMnnZX5I0B4zl-2I0edL48EYNcLWwFkbhqhVSbGI29OC08eR4vgpU9Zfk5bTlFVfM1~vrit0Z8qqAqLyLLCWG914O44zCfarRo5VLj7C19iZENc6CyDguQOguXrodb3vZunyxV8doe5I~uMYPPstgBkMhvQriI2yTsLNI2IG7w2fNX5g6KMFdXRkTc4P8VQv4ZrsiLiZqnNQmhmXEEF6-iTiWLsFA31z5DqLwn0CXzTfF6A4-qHN~YZEZ33xoj5ASnrVNv1wX-s0B~EVE1~pZm3RyoZjxg6SUUTjAKBMshugDmQ1ISeWZGDDwFwg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b3-63b0-76de-9284-f5be6197e91e/output/preview.png?Expires=4949769600&Signature=CDnqlM58Lb7P88dkM9hOtxdvlukXn-4N5WoD2ReYi1~U35V31hZ3FpBfaAb28t2sjbMohio450V6jk4avPmh6tTJmQsAipspjSx9IhEx5a8c6iSsMVbLC5V~8qwMfNFWtHC-VJpKRgqCvkuvdoz1OI7ihwa6aBlzA0RwsavDepbr2hjp3NCH~4A6BPpn8Alu5fy4pFzMWXIQU5~TkNCS6QCUoW6XC44pMe1~yqMhUv26qpG6bDhcKJq9EMHKx8i0~OUst2GE8A8YRKJzlfct~769~raibaT5Gns8DNUffseu0x-x8JQ3LyFJBh-3MJAvmxPpHgcky8ogBmdKiidRIg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated stout autumn larch conifer tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Short and full conifer, cone-shaped like a small Christmas tree, four dense tiers of needle boughs reaching down close to the ground and hiding most of the trunk, rounded tip, thick short trunk. Needles only.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 12000
+ },
+ "output": {
+  "seed": 3556436458,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b3-63b0-76de-9284-f5be6197e91e/output/model.glb?Expires=4949769600&Signature=LNXso2ree296ww8QVri~pwFXKNvMnnZX5I0B4zl-2I0edL48EYNcLWwFkbhqhVSbGI29OC08eR4vgpU9Zfk5bTlFVfM1~vrit0Z8qqAqLyLLCWG914O44zCfarRo5VLj7C19iZENc6CyDguQOguXrodb3vZunyxV8doe5I~uMYPPstgBkMhvQriI2yTsLNI2IG7w2fNX5g6KMFdXRkTc4P8VQv4ZrsiLiZqnNQmhmXEEF6-iTiWLsFA31z5DqLwn0CXzTfF6A4-qHN~YZEZ33xoj5ASnrVNv1wX-s0B~EVE1~pZm3RyoZjxg6SUUTjAKBMshugDmQ1ISeWZGDDwFwg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b3-63b0-76de-9284-f5be6197e91e/output/preview.png?Expires=4949769600&Signature=CDnqlM58Lb7P88dkM9hOtxdvlukXn-4N5WoD2ReYi1~U35V31hZ3FpBfaAb28t2sjbMohio450V6jk4avPmh6tTJmQsAipspjSx9IhEx5a8c6iSsMVbLC5V~8qwMfNFWtHC-VJpKRgqCvkuvdoz1OI7ihwa6aBlzA0RwsavDepbr2hjp3NCH~4A6BPpn8Alu5fy4pFzMWXIQU5~TkNCS6QCUoW6XC44pMe1~yqMhUv26qpG6bDhcKJq9EMHKx8i0~OUst2GE8A8YRKJzlfct~769~raibaT5Gns8DNUffseu0x-x8JQ3LyFJBh-3MJAvmxPpHgcky8ogBmdKiidRIg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

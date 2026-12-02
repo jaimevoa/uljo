@@ -1,0 +1,44 @@
+{
+ "id": "01a235b3-72ca-71c8-9e82-ec3c589762f2",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 1242085644,
+ "prompt": "Single isolated large cracked flat boulder, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Low and wide natural rock with an irregular rounded outline, much wider than tall, flat top split by two deep cracks into three uneven blocks, chunky broken edges, layered strata lines on the sides, thin moss in the cracks.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796197284339,
+ "progress": 100,
+ "started_at": 1796197284349,
+ "finished_at": 1796197299705,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b3-72ca-71c8-9e82-ec3c589762f2/output/model.glb?Expires=4949769600&Signature=odv5qrq6sjo2ymiiSSy39POgY1IqC8ZT92PT3kx8ncol8X~aI59c2Fk0f39UoRjIrW7L91Yd-HCSIsIhq~OK5VoFnxqMOiPP6Euzp~CPoRow0ajcLR9E9d8m4CS0NIp7V4PuxO4dSZ~JUeV9z0ZfFJwmGfnLaouHWT7oeZMM~wk34Mgns~-LHmhCY1vhy2Jwe26wxEQurHiwc2z3H5zaq5GCVZmLy8diVtY15rRpablagxPDm6hsKHfkHDNAu-5R7nBzKDgjvhUGolusBvsCJcWGO3FxkjYD-X2h-U5DX3wCLdRq~tRY5yBOyNksnxLrEh9O~YymTJQFvboUYPN1Ww__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b3-72ca-71c8-9e82-ec3c589762f2/output/preview.png?Expires=4949769600&Signature=qyDyORKh-IzGJVV2Pz0SODHiUXeamJqxU~jEya9Rs3G63l3Jh3C7etG4o4KKZjr7fuJzB2xZvGonOagAV2lix0IfSGiOMlOKpSbDlk7dw1cI6JNbcUvc7iBsY4wvw2OhbuPOOnW0UynccStMDG2x3izNMo-r0YA7XCIpc2~FXNFnlvld49AjmxAnQfF5h-MWCpSRNbrhzLR8vG3lv66atnTzYqLKp1PhOppUiz7TVskO6j3WOYRdD4FFmU4j2ES63RTQ-eHBUzCwI7NkJbkPopziFZtuOUpKEZhKfK3awgt2vcZ6MO63HAL00Z416cgFBNGkjdGmV3k1h1X8um16UQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated large cracked flat boulder, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Low and wide natural rock with an irregular rounded outline, much wider than tall, flat top split by two deep cracks into three uneven blocks, chunky broken edges, layered strata lines on the sides, thin moss in the cracks.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 8000
+ },
+ "output": {
+  "seed": 1242085644,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b3-72ca-71c8-9e82-ec3c589762f2/output/model.glb?Expires=4949769600&Signature=odv5qrq6sjo2ymiiSSy39POgY1IqC8ZT92PT3kx8ncol8X~aI59c2Fk0f39UoRjIrW7L91Yd-HCSIsIhq~OK5VoFnxqMOiPP6Euzp~CPoRow0ajcLR9E9d8m4CS0NIp7V4PuxO4dSZ~JUeV9z0ZfFJwmGfnLaouHWT7oeZMM~wk34Mgns~-LHmhCY1vhy2Jwe26wxEQurHiwc2z3H5zaq5GCVZmLy8diVtY15rRpablagxPDm6hsKHfkHDNAu-5R7nBzKDgjvhUGolusBvsCJcWGO3FxkjYD-X2h-U5DX3wCLdRq~tRY5yBOyNksnxLrEh9O~YymTJQFvboUYPN1Ww__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b3-72ca-71c8-9e82-ec3c589762f2/output/preview.png?Expires=4949769600&Signature=qyDyORKh-IzGJVV2Pz0SODHiUXeamJqxU~jEya9Rs3G63l3Jh3C7etG4o4KKZjr7fuJzB2xZvGonOagAV2lix0IfSGiOMlOKpSbDlk7dw1cI6JNbcUvc7iBsY4wvw2OhbuPOOnW0UynccStMDG2x3izNMo-r0YA7XCIpc2~FXNFnlvld49AjmxAnQfF5h-MWCpSRNbrhzLR8vG3lv66atnTzYqLKp1PhOppUiz7TVskO6j3WOYRdD4FFmU4j2ES63RTQ-eHBUzCwI7NkJbkPopziFZtuOUpKEZhKfK3awgt2vcZ6MO63HAL00Z416cgFBNGkjdGmV3k1h1X8um16UQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

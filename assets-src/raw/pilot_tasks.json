@@ -1,0 +1,74 @@
+[
+ {
+  "asset": "tree_pine_dark_A",
+  "tag": "main",
+  "task_id": "01a235a9-fcf0-7692-8daf-264d600d625d",
+  "body": {
+   "mode": "preview",
+   "prompt": "Single isolated tall narrow spruce tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Slender spire silhouette, nine clear tiers of drooping layered boughs tapering to a sharp tip, needle masses sculpted as chunky overlapping clumps, short straight trunk with furrowed bark visible at the bottom.",
+   "target_formats": [
+    "glb"
+   ],
+   "origin_at": "bottom",
+   "ai_model": "meshy-7.1",
+   "model_type": "standard",
+   "should_remesh": true,
+   "topology": "triangle",
+   "target_polycount": 27000
+  },
+  "cost": 20
+ },
+ {
+  "asset": "rock_boulder_A",
+  "tag": "main",
+  "task_id": "01a235aa-0e05-71dc-8d68-62299dbe627a",
+  "body": {
+   "mode": "preview",
+   "prompt": "Single isolated large rounded granite boulder, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Big smooth dome shape, wider than tall, a few broad chiselled facets, one shallow crack, soft worn edges, thick moss cap only on the top surfaces.",
+   "target_formats": [
+    "glb"
+   ],
+   "origin_at": "bottom",
+   "ai_model": "meshy-7.1",
+   "model_type": "standard",
+   "should_remesh": true,
+   "topology": "triangle",
+   "target_polycount": 12000
+  },
+  "cost": 20
+ },
+ {
+  "asset": "bush_leafy_A",
+  "tag": "main",
+  "task_id": "01a235aa-1f48-710a-b413-987c8abc0d2f",
+  "body": {
+   "mode": "preview",
+   "prompt": "Single isolated round leafy bush, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A dense dome of big broad overlapping leaves, each leaf clearly sculpted with a centre vein, no visible stems, slightly taller than wide.",
+   "target_formats": [
+    "glb"
+   ],
+   "origin_at": "bottom",
+   "ai_model": "meshy-t2.5",
+   "model_type": "smart-topology",
+   "target_polycount": 5000
+  },
+  "cost": 5
+ },
+ {
+  "asset": "tree_pine_dark_A",
+  "tag": "compare_smart",
+  "task_id": "01a235aa-3547-7265-9229-3cd9f8c6cf18",
+  "body": {
+   "mode": "preview",
+   "prompt": "Single isolated tall narrow spruce tree, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Slender spire silhouette, nine clear tiers of drooping layered boughs tapering to a sharp tip, needle masses sculpted as chunky overlapping clumps, short straight trunk with furrowed bark visible at the bottom.",
+   "target_formats": [
+    "glb"
+   ],
+   "origin_at": "bottom",
+   "ai_model": "meshy-t2.5",
+   "model_type": "smart-topology",
+   "target_polycount": 18000
+  },
+  "cost": 5
+ }
+]

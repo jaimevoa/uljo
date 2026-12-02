@@ -17,3 +17,9 @@ POST https://api.meshy.ai/openapi/v2/text-to-3d  — validation messages returne
 - GET https://api.meshy.ai/openapi/v1/balance -> `{"balance":412,"monthly_credits":90,"permanent_credits":322,"monthly_resets_at":...}`
 
 `symmetry_mode` and `art_style` with nonsense values were NOT rejected in the same response (the server reports type errors first, then enum errors; unknown).
+
+## Real create calls (pilot, 2026-12-02 07:31 UTC)
+
+- `POST /openapi/v2/text-to-3d` answers **HTTP 202** with the **whole task object** — the body carries both `"result": "<id>"` and the task fields (`"id"`, `"type"`, `"status"` ...). A client should accept either: `id = body.get("result") or body.get("id")`.
+- Measured cost by balance delta: `meshy-7.1` / `standard` preview = **20** credits; `meshy-t2.5` / `smart-topology` preview = **5** credits. The balance drops immediately at creation.
+- Accepted together on a preview without complaint: `should_remesh`, `topology:"triangle"`, `target_polycount`, `target_formats:["glb"]`, `origin_at:"bottom"`.

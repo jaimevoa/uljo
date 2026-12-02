@@ -1,0 +1,44 @@
+{
+ "id": "01a235b1-1fad-7644-98b1-455273cfb30d",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 341270002,
+ "prompt": "Single isolated flat water-worn river stone, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A wide flat oval stepping stone, very smooth rounded edges, slightly domed top, like a river pebble.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796197131944,
+ "progress": 100,
+ "started_at": 1796197131953,
+ "finished_at": 1796197146385,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-1fad-7644-98b1-455273cfb30d/output/model.glb?Expires=4949769600&Signature=XjH8Gn9UBV~Xat5rewm~2yKJSG1eKnhx01SMyWIkbYsZ5VXjnR2o8urUpJAoPNXkVBJ2McaWfARQIMjLTCjLCBR~bZcoHyVSsiET7n9gwuxhz6256CNbqfyu~JsbWekGITa1yxQ50uhMmxsts2Foq~kgF~SSWSL84wTpjA6OuPIgQVz5brtoRFzgqJKVv7VVsjkqJAOFcjx4lxhEQAC5IlrNV-rKG0ugHJwl7SLTf3qr7rmHaH4aYFQIblXjq1muccPpvLpzsdoTIaFAB5O9bNVj0wesF9f44qT5cQ~l6blCgwieykmR6LbTiGA8n2rV-za1V2A7ukcMZQTiIVUYBg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-1fad-7644-98b1-455273cfb30d/output/preview.png?Expires=4949769600&Signature=WNOQN1qxsmaO3VN8tPzwyxL5ASocXPXkC9poytEc4hVCZ11rTPOrRcKfELflGrHKW6mVFh8tx7XfGP1K~ql5JRPKCmRuip09IAiv0LsVZzUHqFYDEmXYmgzYbMDTnfvsbGIx40uBGdfpF5o222mZoAMMOWIWeAyJsdd4Ozzu6XNdNA9oh7Pa6s6VvQjKJc63ZefmeLit3hkMqMvhcv-3X8LKvaYHhhTN~0PZHjM40s5migqq8gsRydq~tjwg8kKkZ96028lka0kFIpvRxUce2tguC-PB8m2DLhkELoKgx6PGR-9y0PC1mgKuH0VyoCJS2-qfGIsAOGhiVvQevuZR7A__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated flat water-worn river stone, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A wide flat oval stepping stone, very smooth rounded edges, slightly domed top, like a river pebble.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 1600
+ },
+ "output": {
+  "seed": 341270002,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-1fad-7644-98b1-455273cfb30d/output/model.glb?Expires=4949769600&Signature=XjH8Gn9UBV~Xat5rewm~2yKJSG1eKnhx01SMyWIkbYsZ5VXjnR2o8urUpJAoPNXkVBJ2McaWfARQIMjLTCjLCBR~bZcoHyVSsiET7n9gwuxhz6256CNbqfyu~JsbWekGITa1yxQ50uhMmxsts2Foq~kgF~SSWSL84wTpjA6OuPIgQVz5brtoRFzgqJKVv7VVsjkqJAOFcjx4lxhEQAC5IlrNV-rKG0ugHJwl7SLTf3qr7rmHaH4aYFQIblXjq1muccPpvLpzsdoTIaFAB5O9bNVj0wesF9f44qT5cQ~l6blCgwieykmR6LbTiGA8n2rV-za1V2A7ukcMZQTiIVUYBg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-1fad-7644-98b1-455273cfb30d/output/preview.png?Expires=4949769600&Signature=WNOQN1qxsmaO3VN8tPzwyxL5ASocXPXkC9poytEc4hVCZ11rTPOrRcKfELflGrHKW6mVFh8tx7XfGP1K~ql5JRPKCmRuip09IAiv0LsVZzUHqFYDEmXYmgzYbMDTnfvsbGIx40uBGdfpF5o222mZoAMMOWIWeAyJsdd4Ozzu6XNdNA9oh7Pa6s6VvQjKJc63ZefmeLit3hkMqMvhcv-3X8LKvaYHhhTN~0PZHjM40s5migqq8gsRydq~tjwg8kKkZ96028lka0kFIpvRxUce2tguC-PB8m2DLhkELoKgx6PGR-9y0PC1mgKuH0VyoCJS2-qfGIsAOGhiVvQevuZR7A__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

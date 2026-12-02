@@ -1,0 +1,44 @@
+{
+ "id": "01a235b1-4e6b-7110-a80e-7f3492bbe958",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 1956331823,
+ "prompt": "Single isolated old tree stump, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A short wide stump with spreading roots, clear growth rings on the flat cut top, chunky bark plates, a little moss on one side.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796197143949,
+ "progress": 100,
+ "started_at": 1796197143959,
+ "finished_at": 1796197157125,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-4e6b-7110-a80e-7f3492bbe958/output/model.glb?Expires=4949769600&Signature=Tm1c6mhQ75Nttw06sSaqT6r2mqLEHQwupVYSIWIw5JRISAp2hLikTQQH7viyDqaQgFS8QtFOLeKERtUf0VCCy~PE9dCJkSu8r0BSOprDwPPEeX~5E1yYlkvk0FhSwrq2jIthd7zcJqRl8ygnNkKBwpKeWw709XVK3ZjDE4uvmfazHhJihcC739C289qYUZmfd2Oeyt4Yu7d5sj3VFr55u5wzwnIMR7erZmQ232pQMa2k9wYDSyLqHU2c7C5A5a7y2qbq8E3K4XhW-fvd5oh9dA00p9iFFyYDT1lt8yVF5csYLXwlDiFqj9GDMzhvl0QLC4slGThMuupFUomNg8jnbg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-4e6b-7110-a80e-7f3492bbe958/output/preview.png?Expires=4949769600&Signature=chsrnEksTSJGI2gx44VmOhjfl67A8s4uIfjYM3R~wjA~2XINCEWx2k8ybwgjQNHXaB8Zn-mW~pIxUbvPyoa8nwX1fsQN0C3Igdx7-~~5-Dt9Lmb7sqZfn-PoEmQJVmtxxLQZYwl4OLtSTAKS~Yghc~ev5A5gTAsyaG9-Qv3McOnAopIqhVTGq4hMx-KGpqZf7MFTqP6yJhXI-k~26rk5-3~vJSjQiPPqXypu5voNMctN7TuI1IUwR0lqEB2USDM6nICJlA8QYwjvHu~px5QYx1wKwYXDv9pioQm5ez5IWIQ0jVIk07hUKU1oO0o5BbW~3i0hcUhHGCx2yb4T5m-lxg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated old tree stump, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A short wide stump with spreading roots, clear growth rings on the flat cut top, chunky bark plates, a little moss on one side.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 3000
+ },
+ "output": {
+  "seed": 1956331823,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-4e6b-7110-a80e-7f3492bbe958/output/model.glb?Expires=4949769600&Signature=Tm1c6mhQ75Nttw06sSaqT6r2mqLEHQwupVYSIWIw5JRISAp2hLikTQQH7viyDqaQgFS8QtFOLeKERtUf0VCCy~PE9dCJkSu8r0BSOprDwPPEeX~5E1yYlkvk0FhSwrq2jIthd7zcJqRl8ygnNkKBwpKeWw709XVK3ZjDE4uvmfazHhJihcC739C289qYUZmfd2Oeyt4Yu7d5sj3VFr55u5wzwnIMR7erZmQ232pQMa2k9wYDSyLqHU2c7C5A5a7y2qbq8E3K4XhW-fvd5oh9dA00p9iFFyYDT1lt8yVF5csYLXwlDiFqj9GDMzhvl0QLC4slGThMuupFUomNg8jnbg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-4e6b-7110-a80e-7f3492bbe958/output/preview.png?Expires=4949769600&Signature=chsrnEksTSJGI2gx44VmOhjfl67A8s4uIfjYM3R~wjA~2XINCEWx2k8ybwgjQNHXaB8Zn-mW~pIxUbvPyoa8nwX1fsQN0C3Igdx7-~~5-Dt9Lmb7sqZfn-PoEmQJVmtxxLQZYwl4OLtSTAKS~Yghc~ev5A5gTAsyaG9-Qv3McOnAopIqhVTGq4hMx-KGpqZf7MFTqP6yJhXI-k~26rk5-3~vJSjQiPPqXypu5voNMctN7TuI1IUwR0lqEB2USDM6nICJlA8QYwjvHu~px5QYx1wKwYXDv9pioQm5ez5IWIQ0jVIk07hUKU1oO0o5BbW~3i0hcUhHGCx2yb4T5m-lxg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

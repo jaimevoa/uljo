@@ -1,0 +1,44 @@
+{
+ "id": "01a235b1-7db3-7637-bada-2a6f4028cb48",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 2023451399,
+ "prompt": "Single isolated small clump of bell flowers, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Six thin stems with drooping bell-shaped flowers above a tuft of small leaves.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796197156250,
+ "progress": 100,
+ "started_at": 1796197156259,
+ "finished_at": 1796197169591,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-7db3-7637-bada-2a6f4028cb48/output/model.glb?Expires=4949769600&Signature=SiMgZF5pDw4UgvysulpmKROEFuQ-b5GxpM95IP-2U7pJpjSZOe-Iae3-9ttEAzv6NTzTbR10jdie7HpO-yVR1wSUPJJw5M1QAVdPsjbU0D5byxyBDUP4w~iTj6SbZes5wiP7QluzW~vmkmeQBYQf3wuj6EkWRyfcvTWeVgkjUkd1HszO6S1kcRVlCo39mpmJ8b6juthA-FOgAtbUWjYKokvKeZfiodSyOniEWIkPS9cp7JYp8x~jyb9ZyJpandTiMYlQjfZhopLDbwx9uThTolDbBD-ME8X011YjSI1Zf5is2GRKC7B5SgAw5X8AiJaFhTBYsY0fY1S4ijZYWvWEGg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-7db3-7637-bada-2a6f4028cb48/output/preview.png?Expires=4949769600&Signature=P~fVlymLJ70yLr0~qkyKjdt72jF6AcgPi1BFywzDhiG5xbyepE3GsO1ZBVuUJePQPcXqjl6gchonWvnwDmZcdf20HK19F-VCLKNcZku124-kvKC~1xLk~1D3I6qhij94YMyyZfy9jScoTgCMh~iL9ArjucErHEE1m0990FPL6Etl2g2HOHd7Nr~4UFXfnU0j4usP~L34yIFWAZsRFmoo9xkv9Vno9MhTeoqDV14AalhROSgXQC1Fe6bom16uNFyJ8Du8uNwQ30PunZ8B2vvb8X7W1oiIps2WVN-228ieqT0tQ~6GSt5f7~nnECCbwUPaLY1iNfpjrcVe1iQW7i6UaQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated small clump of bell flowers, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. Six thin stems with drooping bell-shaped flowers above a tuft of small leaves.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 1600
+ },
+ "output": {
+  "seed": 2023451399,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-7db3-7637-bada-2a6f4028cb48/output/model.glb?Expires=4949769600&Signature=SiMgZF5pDw4UgvysulpmKROEFuQ-b5GxpM95IP-2U7pJpjSZOe-Iae3-9ttEAzv6NTzTbR10jdie7HpO-yVR1wSUPJJw5M1QAVdPsjbU0D5byxyBDUP4w~iTj6SbZes5wiP7QluzW~vmkmeQBYQf3wuj6EkWRyfcvTWeVgkjUkd1HszO6S1kcRVlCo39mpmJ8b6juthA-FOgAtbUWjYKokvKeZfiodSyOniEWIkPS9cp7JYp8x~jyb9ZyJpandTiMYlQjfZhopLDbwx9uThTolDbBD-ME8X011YjSI1Zf5is2GRKC7B5SgAw5X8AiJaFhTBYsY0fY1S4ijZYWvWEGg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-7db3-7637-bada-2a6f4028cb48/output/preview.png?Expires=4949769600&Signature=P~fVlymLJ70yLr0~qkyKjdt72jF6AcgPi1BFywzDhiG5xbyepE3GsO1ZBVuUJePQPcXqjl6gchonWvnwDmZcdf20HK19F-VCLKNcZku124-kvKC~1xLk~1D3I6qhij94YMyyZfy9jScoTgCMh~iL9ArjucErHEE1m0990FPL6Etl2g2HOHd7Nr~4UFXfnU0j4usP~L34yIFWAZsRFmoo9xkv9Vno9MhTeoqDV14AalhROSgXQC1Fe6bom16uNFyJ8Du8uNwQ30PunZ8B2vvb8X7W1oiIps2WVN-228ieqT0tQ~6GSt5f7~nnECCbwUPaLY1iNfpjrcVe1iQW7i6UaQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

@@ -1,0 +1,42 @@
+[
+ {
+  "name": "tree_pine_dark_A__main",
+  "asset": "tree_pine_dark_A",
+  "kind": "text",
+  "task_id": "01a235ad-dafd-7366-a8bb-c520c7b7a673",
+  "cost": 10,
+  "texture_prompt": "Deep blue-green needles, darker teal in the folds, slightly lighter tips; dark umber furrowed bark. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin."
+ },
+ {
+  "name": "tree_pine_dark_A__compare_smart",
+  "asset": "tree_pine_dark_A",
+  "kind": "text",
+  "task_id": "01a235ad-ed57-7246-b6ea-c5d630a17be2",
+  "cost": 10,
+  "texture_prompt": "Deep blue-green needles, darker teal in the folds, slightly lighter tips; dark umber furrowed bark. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin."
+ },
+ {
+  "name": "rock_boulder_A__main",
+  "asset": "rock_boulder_A",
+  "kind": "text",
+  "task_id": "01a235ad-fa56-71bf-a4ac-ac1541ce63c8",
+  "cost": 10,
+  "texture_prompt": "Lavender-grey stone with cooler violet shadows painted in the cracks; mossy olive cap on top only. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin."
+ },
+ {
+  "name": "bush_leafy_A__main",
+  "asset": "bush_leafy_A",
+  "kind": "text",
+  "task_id": "01a235ae-0c98-701e-aad2-d1e28f704da7",
+  "cost": 10,
+  "texture_prompt": "Dark green broad leaves, deeper blue-green inside, a few mossy olive leaves on top. Palette: deep blue-green, warm amber, lavender-grey stone, mossy olive, weathered wood brown. Hand-painted stylized texture, visible brush strokes, matte, no baked shadows, no highlights, same style as a cozy weathered wooden fantasy cabin."
+ },
+ {
+  "name": "rock_boulder_A__main",
+  "asset": "rock_boulder_A",
+  "kind": "image",
+  "task_id": "01a235ae-1eb0-74d3-a247-0dbdc5eb4bba",
+  "cost": 10,
+  "texture_prompt": null
+ }
+]

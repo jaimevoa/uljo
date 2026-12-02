@@ -1,0 +1,44 @@
+{
+ "id": "01a235b1-0e3c-70b5-a1d7-77a7c50e3a00",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 1867474014,
+ "prompt": "Single isolated medium blocky rock, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A squat angular block with flat chiselled faces and bevelled corners, like a rough cube.",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796197128052,
+ "progress": 100,
+ "started_at": 1796197128065,
+ "finished_at": 1796197141035,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-0e3c-70b5-a1d7-77a7c50e3a00/output/model.glb?Expires=4949769600&Signature=kZjIug44htV3CZYBAxDDcfmCln7d1SDZ~JuQnxDQXu-TwDtX3Re0uklSPHvx86vhthfWDSNGYuBQgZiYgcLlLC~tNFOdpzoA-71OefFd6nTUOqF~ZNDldRo3XKIjJ1PNX36oZFmryXs6OYogy9weX1dZjV5oAjKyUKaC9dXJA56RZmZlspw-9uh64Ss7-6YKvuFCdj1q3ESdh969DEoBk6Jp-mQfS4S8xxIoPTHj91ztVGjkazW6en94JpxaZwmBOZor8NyysSNZBMe5O7aDufuIs4PgQ6iFSK~fEiVRJVrUAfpSDVEzxqWPb1KCNIoP6mFYMj9MMET5uz0EbiPfNQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-0e3c-70b5-a1d7-77a7c50e3a00/output/preview.png?Expires=4949769600&Signature=dcKtYdVUNsV~FP~rCLSdcAVJbw7Y3u8ipWc8FldfVJ3fyQkIrszILn243pILu4v2b8ULy3w2YTNrkSFDnpxzwJQEoXXWsJ-oE9~D7BGO8Do~v5Xrp7rK7L9ntUQpFD6kRrxgXcffMZmoUrjBXgzfKZgbCZ0yrORLG7yKqmLpBcb-BUwbjhWnI~Mneg61uLeA9XD6fwNF1999VgodU2rEyYHvoaZKgaYndFxuFWyHDRbxDI7iUKj0fL9Z7AtCEXQeTVINr~CeSPavyOHzMsZu9R4SXmaO0bhnU8pO8eFpzR~0ShgMGo01PfMx3JoqL6GraN7uRF1tikHm2JdI~6n7VA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "origin_at": "bottom",
+  "prompt": "Single isolated medium blocky rock, stylized hand-painted fantasy game asset, premium quality, chunky readable shapes, crisp sculpted detail, rich but natural colors, clean PBR materials, neutral flat lighting with no baked shadows or highlights, no ground plane, no base, no background, centered, upright. A squat angular block with flat chiselled faces and bevelled corners, like a rough cube.",
+  "target_formats": [
+   "glb"
+  ],
+  "target_polycount": 3000
+ },
+ "output": {
+  "seed": 1867474014,
+  "model_urls": {
+   "glb": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-0e3c-70b5-a1d7-77a7c50e3a00/output/model.glb?Expires=4949769600&Signature=kZjIug44htV3CZYBAxDDcfmCln7d1SDZ~JuQnxDQXu-TwDtX3Re0uklSPHvx86vhthfWDSNGYuBQgZiYgcLlLC~tNFOdpzoA-71OefFd6nTUOqF~ZNDldRo3XKIjJ1PNX36oZFmryXs6OYogy9weX1dZjV5oAjKyUKaC9dXJA56RZmZlspw-9uh64Ss7-6YKvuFCdj1q3ESdh969DEoBk6Jp-mQfS4S8xxIoPTHj91ztVGjkazW6en94JpxaZwmBOZor8NyysSNZBMe5O7aDufuIs4PgQ6iFSK~fEiVRJVrUAfpSDVEzxqWPb1KCNIoP6mFYMj9MMET5uz0EbiPfNQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/b8cb5f26-840f-4348-8cdc-47530c46a2cb/tasks/01a235b1-0e3c-70b5-a1d7-77a7c50e3a00/output/preview.png?Expires=4949769600&Signature=dcKtYdVUNsV~FP~rCLSdcAVJbw7Y3u8ipWc8FldfVJ3fyQkIrszILn243pILu4v2b8ULy3w2YTNrkSFDnpxzwJQEoXXWsJ-oE9~D7BGO8Do~v5Xrp7rK7L9ntUQpFD6kRrxgXcffMZmoUrjBXgzfKZgbCZ0yrORLG7yKqmLpBcb-BUwbjhWnI~Mneg61uLeA9XD6fwNF1999VgodU2rEyYHvoaZKgaYndFxuFWyHDRbxDI7iUKj0fL9Z7AtCEXQeTVINr~CeSPavyOHzMsZu9R4SXmaO0bhnU8pO8eFpzR~0ShgMGo01PfMx3JoqL6GraN7uRF1tikHm2JdI~6n7VA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}
