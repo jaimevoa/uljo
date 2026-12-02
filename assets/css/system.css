@@ -3188,3 +3188,33 @@ html .lab__halo,html .lab__halo *{font-family:var(--hf,inherit)!important;letter
 .world-letter__sign{text-align:right;margin-top:1.2rem!important}
 .world-letter__close{height:2.6rem;padding:0 1.2rem;border:0;border-radius:99rem;background:#e8dbc3;color:#17130d;font:600 .95rem/1 var(--font);cursor:pointer}
 .world-letter__close:hover{background:#f2e7d3}
+/* ============================================================
+   SCENE REBUILD — PASS 5: the lab's phones are a real iPhone. phone3d.js draws the model in a canvas (.dev3d) just under each phone,
+   posed from the phone's own transform; the live screen (.dev__glass) stays the page, laid exactly on the model's display. Once the
+   model is there (.dev.is-3d) the CSS body is put away; without WebGL or the model, none of this applies and the CSS phone stays.
+   ============================================================ */
+.dev3d{position:absolute;left:0;top:0;z-index:0;display:block;pointer-events:none;transform-origin:0 0}
+.dev.is-3d > .dev__slice,.dev.is-3d > .dev__wall,.dev.is-3d > .dev__back{display:none}
+.dev.is-3d .dev__front{background:none;box-shadow:none}
+.dev.is-3d .dev__glass{border-radius:var(--gr3d,var(--gr))}
+/* the light on the turning glass (main.js lightDev) falls on the glass only: the frame round it is the model's, lit by three.js */
+.dev.is-3d .dev__front > .dev__shade,.dev.is-3d .dev__front > .dev__spec{inset:var(--bz);border-radius:var(--gr3d,var(--gr))}
+/* landed: its soft shadow and glow start at the model's outline, not inside it */
+.dev.is-3d .dev__front::before{inset:var(--out3d-y,-1px) var(--out3d-x,-1px);border-radius:var(--r3d,var(--r))}
+/* Try prototype beside its device (Jaime): on wide screens the words move up so their buttons are level with the device's middle
+   (main.js alignActs sets --act-y); narrower, the buttons stand beside the device, stacked; on a phone, just under it */
+@media (min-width:52.01em){.show__text{translate:0 var(--act-y,0px)}}
+@media (max-width:52em){
+  .show__item{grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"name" "line" "stage" "act";row-gap:0}
+  .show__text{display:contents}
+  .show__name{grid-area:name;position:relative;z-index:2}
+  .show__line{grid-area:line;position:relative;z-index:2;margin-bottom:.6rem}
+  .show__stage{grid-area:stage}
+  .show__actions{grid-area:act;position:relative;z-index:3;justify-self:center;justify-content:center;margin-top:.6rem}
+  /* (the words have no box of their own here: what hid the box hides them one by one) */
+  .show__item.is-stage .show__text > *,.show__item.is-casing .show__text > *,.show__item.is-diving .show__text > *{visibility:hidden}
+}
+@media (min-width:36em) and (max-width:52em){
+  .show__item{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"name name" "line line" "stage act";column-gap:1rem}
+  .show__actions{flex-direction:column;align-items:stretch;align-self:center;margin-top:0}
+}

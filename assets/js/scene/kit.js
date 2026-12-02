@@ -73,12 +73,12 @@ export const DETAIL = {
 const DETAIL_URL = new URL('../../../public/textures/detail/', import.meta.url).href;
 const detailTex = {}; let detailAniso = 8, detailLite = false;      // lite (phones): the larger layer is left out (half the reads)
 /* each photo is one shared uniform: a neutral grey pixel (no effect) until the JPEG has arrived, so nothing waits for it */
-function detailUniform(name) {
+function detailUniform(name, srgb = false) {
   if (detailTex[name]) return detailTex[name];
   const n = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); n.needsUpdate = true;
   const u = detailTex[name] = { value: n }, url = DETAIL_URL + name + '.jpg';
   const done = (img) => {
-    const t = new THREE.Texture(img); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    const t = new THREE.Texture(img); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = detailAniso; t.needsUpdate = true;
     u.value = t;
   };
@@ -94,14 +94,23 @@ const DETAIL_GLSL = `
   vec2 dSel(vec3 v, int a) { return a == 0 ? v.zy : a == 1 ? v.xz : v.xy; }
   float dAx(vec3 v, int a) { return a == 0 ? v.x : a == 1 ? v.y : v.z; }
   /* p: where, in metres, in the frame the photo is laid in; n: the surface's normal in that frame; nv: the view-space normal */
-  void dBegin(vec3 p, vec3 n, vec3 nv, vec3 eye) {
+  void dBeginP(vec3 p, vec3 n) {                       // where (enough for colour)
     dP = p; dPx = dFdx(p); dPy = dFdy(p);
-    vec3 q0 = dFdx(eye), q1 = dFdy(eye); dQ1p = cross(q1, nv); dQ0p = cross(nv, q0);
     vec3 a = abs(n);
     dMa = a.x >= a.y && a.x >= a.z ? 0 : a.y >= a.z ? 1 : 2;
     int mi = a.x < a.y && a.x < a.z ? 0 : a.y < a.z ? 1 : 2; dMe = 3 - dMa - mi;
     dW = clamp((vec2(dAx(a, dMa), dAx(a, dMe)) - .5) * 2., 0., 1.); dW *= dW; dW /= dW.x + dW.y + 1e-6;
   }
+  void dBeginN(vec3 nv, vec3 eye) { vec3 q0 = dFdx(eye), q1 = dFdy(eye); dQ1p = cross(q1, nv); dQ0p = cross(nv, q0); }      // …and the frame for relief
+  void dBegin(vec3 p, vec3 n, vec3 nv, vec3 eye) { dBeginP(p, n); dBeginN(nv, eye); }
+  /* a photo's own colour (an sRGB texture: linear here), the same two projections; k = repeats per metre */
+  vec3 dCol(sampler2D t, float k) {
+    vec3 r = textureGrad(t, dSel(dP, dMa) * k, dSel(dPx, dMa) * k, dSel(dPy, dMa) * k).rgb * dW.x;
+    if (dW.y > .02) r += textureGrad(t, dSel(dP, dMe) * k, dSel(dPx, dMe) * k, dSel(dPy, dMe) * k).rgb * dW.y;
+    return r;
+  }
+  /* …with a 3.7 times larger copy of it varying its brightness, so the repeats don't show (the photos' mean luminance is .18) */
+  vec3 dCol2(sampler2D t, float k, float vary) { return dCol(t, k) * mix(1., dot(dCol(t, k * .27), vec3(.2126, .7152, .0722)) / .18, vary); }
   /* one projection: the photo's normal turned into view space by the frame its own coordinates make on screen */
   vec4 dProj(sampler2D t, vec2 uv, vec2 gx, vec2 gy) {
     vec3 s = textureGrad(t, uv, gx, gy).rgb;
@@ -134,23 +143,28 @@ const DETAIL_MASK = {
   light: 'dot(dC, vec3(.2126, .7152, .0722))',                      // light cut wood against dark bark: logs, stump
   grey: '1. - (max(dC.r, max(dC.g, dC.b)) - min(dC.r, min(dC.g, dC.b))) / (max(dC.r, max(dC.g, dC.b)) + .004)',   // low saturation: the generated conifers' trunks
 };
-/* crispen(material, { a, b, mask, lo, hi, tile, strength, oct, scale, frame })
+/* crispen(material, { a, b, mask, lo, hi, tile, strength, shade, oct, scale, frame, grain, col })
      a, b      DETAIL names (either may be null); mask: a DETAIL_MASK name; b covers smoothstep(lo, hi, mask) of the surface
      tile      multiplies every tile size; strength multiplies relief and shade; oct overrides the larger layer's weight
      scale     metres per model unit (a scaled model)
      frame     a Matrix3 that turns the model's coordinates so that its "up" is +Y (the grain runs along it)
      grain     'level': the grain runs level instead of up (walls of horizontal logs or boards)
+     col       pass 5: a photo's own colour (DETAIL_COL name) replaces the painted one, laid like `a`, keeping the model's
+               brightness (its shading, its cracks) and its moss; shade = multiplier of `a`'s light and shade (the colour
+               photo already has it)
    Works on any MeshStandardMaterial with or without its own onBeforeCompile (it is kept, and runs first); instanced
    models get each instance's scale and a different patch of the photo. Returns the material. */
-const MAT3 = new THREE.Matrix3(), LEVEL = new THREE.Matrix3().makeRotation(Math.PI / 2), crispU = new WeakMap(), key0 = (o) => [o.a, o.b, o.mask].join(',');
+const MAT3 = new THREE.Matrix3(), LEVEL = new THREE.Matrix3().makeRotation(Math.PI / 2), crispU = new WeakMap(), key0 = (o) => [o.a, o.b, o.mask, o.col].join(',');
 export function crispen(mat, o = {}) {
   if (!mat || crispU.has(mat)) return mat;
   const A = o.a && DETAIL[o.a], B = o.b && DETAIL[o.b]; if (!A && !B) return mat;
   const k = o.strength ?? 1, tile = o.tile ?? 1;
-  const v4 = (D) => new THREE.Vector4(1 / (D.tile * tile), D.nrm * k, D.shade * k, detailLite ? 0 : o.oct ?? D.oct ?? 0);
+  const v4 = (D) => new THREE.Vector4(1 / (D.tile * tile), D.nrm * k, D.shade * k * (o.shade ?? 1), detailLite ? 0 : o.oct ?? D.oct ?? 0);
+  const C = o.col && (A || B) ? (A || B) : null;
   const un = { uDM: { value: new THREE.Vector4(o.lo ?? 1, o.hi ?? 1.5, 0, DETAIL.far) }, uDF: { value: (o.frame || MAT3).clone().premultiply(o.grain === 'level' ? LEVEL : MAT3) }, uDS: { value: o.scale ?? 1 } };
   if (A) Object.assign(un, { tDA: detailUniform(o.a), uDA: { value: v4(A) } });
   if (B) Object.assign(un, { tDB: detailUniform(o.b), uDB: { value: v4(B) } });
+  if (C) Object.assign(un, { tDC: detailUniform(o.col, true), uDC: { value: new THREE.Vector4(o.colK ?? 1, 1 / (C.tile * tile), detailLite ? 0 : .4, 0) } });
   mat.userData.crisp = key0(o); crispU.set(mat, un);            // (a plain string in userData: a cloned material copies it as JSON)
   const mask = o.mask && DETAIL_MASK[o.mask] ? `smoothstep(uDM.x, uDM.y, ${DETAIL_MASK[o.mask]})` : A ? '0.' : '1.';
   const key = key0(o);
@@ -166,7 +180,7 @@ export function crispen(mat, o = {}) {
         vDp = uDF * (position * uDS);
       #endif
       vDn = uDF * objectNormal;`);
-    sh.fragmentShader = `uniform vec4 uDM${A ? ', uDA' : ''}${B ? ', uDB' : ''};${A ? ' uniform sampler2D tDA;' : ''}${B ? ' uniform sampler2D tDB;' : ''}\nvarying vec3 vDp, vDn;\n`
+    sh.fragmentShader = `uniform vec4 uDM${A ? ', uDA' : ''}${B ? ', uDB' : ''}${C ? ', uDC' : ''};${A ? ' uniform sampler2D tDA;' : ''}${B ? ' uniform sampler2D tDB;' : ''}${C ? ' uniform sampler2D tDC;' : ''}\nvarying vec3 vDp, vDn;\n`
       + sh.fragmentShader.replace('void main() {', DETAIL_GLSL + '\nvoid main() {').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       {
         #ifdef USE_MAP
@@ -175,6 +189,9 @@ export function crispen(mat, o = {}) {
           vec3 dC = diffuseColor.rgb;
         #endif
         dBegin(vDp, normalize(vDn), normal, -vViewPosition);
+        ${C ? `{ float lumD = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));                  // the real colour, at the model's own brightness
+          float moss = smoothstep(.12, .32, (dC.g - max(dC.r, dC.b)) / (dot(dC, vec3(.2126, .7152, .0722)) + .02));      // its moss stays
+          diffuseColor.rgb = mix(diffuseColor.rgb, dCol2(tDC, uDC.y, uDC.z) * (lumD / .18), uDC.x * (1. - moss)); }` : ''}
         float dm = ${mask}; vec4 dd = vec4(0.);
         ${A ? 'if (dm < .995) dd += (1. - dm) * dLayer(tDA, uDA);' : ''}
         ${B ? 'if (dm > .005) dd += dm * dLayer(tDB, uDB);' : ''}
@@ -191,19 +208,25 @@ export function crispen(mat, o = {}) {
 function upFrame(up) { return new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up.clone().normalize(), V(0, 1, 0)))); }
 
 /* ---------- the ground ---------- */
+/* pass 5: the lawn is a real photo of grassy ground (Poly Haven "Forest Ground 01", the same photo and tile as the grass
+   relief, so the two line up), darkened to a natural night green, wherever the land data says lawn. tint: its colour
+   (linear multipliers of the photo, whose mean is a light olive); vary: how much a 3.7 times larger copy varies it. */
+export const LAWN = { tint: [.15, .25, .16], vary: .45 };
 function terrainMaterial(U) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .96, metalness: 0 });
   /* texture pass: the real ground under the paint — grass where the paint is lawn, forest soil where it is earth, rock on
      the rocks, soil faintly under the water (world space; DETAIL above) */
   const dv = (D) => ({ value: new THREE.Vector4(1 / D.tile, D.nrm, D.shade, detailLite ? 0 : D.oct || 0) });
-  const DU = { tDGr: detailUniform('grass'), tDSo: detailUniform('soil'), tDRo: detailUniform('rock'), uDGr: dv(DETAIL.grass), uDSo: dv(DETAIL.soil), uDRo: dv(DETAIL.rock), uDM: { value: new THREE.Vector4(0, 0, 0, DETAIL.far) } };
+  const DU = { tDGr: detailUniform('grass'), tDSo: detailUniform('soil'), tDRo: detailUniform('rock'), uDGr: dv(DETAIL.grass), uDSo: dv(DETAIL.soil), uDRo: dv(DETAIL.rock), uDM: { value: new THREE.Vector4(0, 0, 0, DETAIL.far) },
+    tLawn: detailUniform('lawn', true), uLawn: { value: new THREE.Vector4(1 / DETAIL.grass.tile, detailLite ? 0 : LAWN.vary, 0, 0) }, uLawnTint: { value: new THREE.Vector3(...LAWN.tint) } };
+  U.lawnTint = DU.uLawnTint;
   m.userData.crisp = 'terrain';
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uNoise: U.noise, uTime: U.time, uLift: U.lift, uFire: U.fire, uWater: U.water, uGround: U.ground, uHasGround: U.hasGround }, DU);
     sh.vertexShader = 'attribute vec4 aSplat; attribute vec2 aShore; varying vec4 vSplat; varying vec2 vShore; varying vec3 vWp;\n' + sh.vertexShader
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vSplat = aSplat; vShore = aShore; vWp = (modelMatrix * vec4(transformed, 1.)).xyz;');
     sh.fragmentShader = `varying vec4 vSplat; varying vec2 vShore; varying vec3 vWp; uniform sampler2D uNoise, uGround; uniform float uTime, uLift, uWater, uHasGround; uniform vec4 uFire;
-      uniform sampler2D tDGr, tDSo, tDRo; uniform vec4 uDGr, uDSo, uDRo, uDM;
+      uniform sampler2D tDGr, tDSo, tDRo, tLawn; uniform vec4 uDGr, uDSo, uDRo, uDM, uLawn; uniform vec3 uLawnTint;
       /* scene-rebuild pass 2: the old ground's own paint, baked into one map (scripts/bake_ground.mjs): u round the planet, v from +X to -X — the land grid's mapping, so the camp sits on its equator. Sampled with continuous derivatives across the u seam. */
       vec4 groundPaint(vec3 d) { float u = (atan(d.z, d.y) + 3.14159265) / 6.2831853, v = acos(clamp(d.x, -1., 1.)) / 3.14159265; float u2 = fract(u + .5) - .5;
         vec2 dx = vec2(dFdx(u), dFdx(v)), dy = vec2(dFdy(u), dFdy(v)), dx2 = vec2(dFdx(u2), dFdx(v)), dy2 = vec2(dFdy(u2), dFdy(v));
@@ -211,7 +234,7 @@ function terrainMaterial(U) {
         return textureGrad(uGround, vec2(u, v), dx, dy); }
       vec4 triN(vec3 p) { vec3 n = abs(normalize(vWp)); n *= n; n /= (n.x + n.y + n.z); return texture2D(uNoise, p.yz) * n.x + texture2D(uNoise, p.zx) * n.y + texture2D(uNoise, p.xy) * n.z; }
       float caust(vec2 p, float t) { vec2 q = p; float c = 0.; for (int i = 0; i < 3; i++) { float f = float(i) + 1.; q = p * (1.3 + .5 * f) + vec2(cos(t * .6 + q.y * 1.7 + f), sin(t * .5 + q.x * 1.9 - f)) * .55; c += 1. / (.35 + 14. * abs(sin(q.x * 3.1) * sin(q.y * 3.1))); } return c / 3.; }
-      vec4 tA, tB; float tWet, tBed;\n` + sh.fragmentShader
+      vec4 tA, tB; float tWet, tBed, tLawnK;\n` + sh.fragmentShader
       .replace('void main() {', DETAIL_GLSL + '\nvoid main() {')
       .replace('#include <map_fragment>', `
         tA = triN(vWp * .11); tB = triN(vWp * .47 + 3.7);
@@ -240,14 +263,17 @@ function terrainMaterial(U) {
           c = mix(gp, c, tBed * .55);
           c += vec3(.25, .62, .7) * ca * .2 * uWater * tBed;
         }
+        dBeginP(vWp, normalize(vWp));                                           // pass 5: the real lawn
+        tLawnK = smoothstep(.2, .8, wg) * (1. - tBed);
+        if (tLawnK > .002) c = mix(c, dCol2(tLawn, uLawn.x, uLawn.y) * uLawnTint * (.84 + .32 * tA.r), tLawnK);
         diffuseColor.rgb *= c;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 bump = (vec3(tB.r, tB.g, tB.b) - .5) * (.55 * vSplat.b + .3 * vSplat.r) * (1. - tBed) * (1. - .7 * uHasGround); normal = normalize(normal + bump); }
-        { dBegin(vWp, normalize(vWp), normal, -vViewPosition);
-          float kR = wr / max(.001, wd + wg + wr), green = smoothstep(.95, 1.35, c.g / (c.r + .002));      // the painted lawn against the painted earth
+        { dBeginN(normal, -vViewPosition);
+          float kR = wr / max(.001, wd + wg + wr), green = max(tLawnK, smoothstep(.95, 1.35, c.g / (c.r + .002)));      // the lawn against the painted earth
           float kG = (1. - kR) * green * (1. - tBed), kS = (1. - kR) * (1. - green) * (1. - tBed) + .45 * tBed; kR *= 1. - tBed;
           vec4 dd = vec4(0.);
-          if (kG > .01) dd += kG * dLayer(tDGr, uDGr);
+          if (kG > .01) { vec4 gl = dLayer(tDGr, uDGr); gl.w *= 1. - .75 * tLawnK; dd += kG * gl; }      // (the lawn's photo has its own light and shade)
           if (kS > .01) dd += kS * dLayer(tDSo, uDSo);
           if (kR > .01) dd += kR * dLayer(tDRo, uDRo);
           float df = dFade();
@@ -302,10 +328,42 @@ function propDetail(id, kind) {
   if (kind === 'tree') return { a: 'needles', b: 'bark', mask: 'grey', lo: .5, hi: .75 };                 // the generated conifers: their foliage is amber, their trunks grey
   if (id.startsWith('log_seat')) return { a: 'wood' };                                                    // split wood all over (also the campfire's logs)
   if (kind === 'prop') return { a: 'bark', b: 'wood', mask: 'light', lo: .12, hi: .3 };                  // fallen log, stump: grey bark, light cut ends
-  if (kind === 'rock') return { a: 'rock', tile: id.startsWith('pebbles') || id.startsWith('stone_') ? .35 : id.startsWith('rock_medium') ? .6 : 1 };
+  if (kind === 'rock') return { a: 'rock', col: 'rock_col', shade: .35, tile: id.startsWith('pebbles') || id.startsWith('stone_') ? .35 : id.startsWith('rock_medium') ? .6 : 1 };      // pass 5: real stone colour too (also the campfire's ring)
   if (id.startsWith('mushrooms')) return { a: 'leaves', tile: .5, strength: .4 };
   if (id.startsWith('flowers')) return { a: 'leaves', tile: .6, strength: .7 };
   return { a: 'leaves' };                                                                                 // bushes, ferns
+}
+
+/* pass 5: the terrain mesh's own surface along a direction from the planet's centre (rays against its triangles, found
+   through 0.6 m cells): what things really stand on. The game's ground(dir) (its height grid) and the mesh between its
+   points differ by 2 cm on average but by tens of centimetres on steep ground: trees floated there. NaN off the mesh. */
+function terrainSurface(geo) {
+  const P = geo.attributes.position, I = geo.index ? geo.index.array : null, n = I ? I.length : P.count, C = .6, cells = new Map(), v = new THREE.Vector3();
+  const pos = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z; }
+  const vi = (k) => (I ? I[k] : k) * 3, key = (x, y, z) => ((Math.floor(x / C) + 512) * 1024 + (Math.floor(y / C) + 512)) * 1024 + (Math.floor(z / C) + 512);
+  for (let t = 0; t < n; t += 3) { const a = vi(t), b = vi(t + 1), c = vi(t + 2), k = key((pos[a] + pos[b] + pos[c]) / 3, (pos[a + 1] + pos[b + 1] + pos[c + 1]) / 3, (pos[a + 2] + pos[b + 2] + pos[c + 2]) / 3); let l = cells.get(k); if (!l) cells.set(k, l = []); l.push(t); }
+  return (d, r0 = 9.5) => {
+    const qx = d.x * r0, qy = d.y * r0, qz = d.z * r0; let best = NaN;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
+      const l = cells.get(key(qx + i * C, qy + j * C, qz + k * C)); if (!l) continue;
+      for (const t of l) {                                 // Möller–Trumbore, the ray from the centre along d
+        const a = vi(t), b = vi(t + 1), c = vi(t + 2);
+        const e1x = pos[b] - pos[a], e1y = pos[b + 1] - pos[a + 1], e1z = pos[b + 2] - pos[a + 2], e2x = pos[c] - pos[a], e2y = pos[c + 1] - pos[a + 1], e2z = pos[c + 2] - pos[a + 2];
+        const px = d.y * e2z - d.z * e2y, py = d.z * e2x - d.x * e2z, pz = d.x * e2y - d.y * e2x, det = e1x * px + e1y * py + e1z * pz; if (Math.abs(det) < 1e-12) continue;
+        const inv = 1 / det, sx = -pos[a], sy = -pos[a + 1], sz = -pos[a + 2], u = (sx * px + sy * py + sz * pz) * inv; if (u < 0 || u > 1) continue;
+        const ox = sy * e1z - sz * e1y, oy = sz * e1x - sx * e1z, oz = sx * e1y - sy * e1x, w = (d.x * ox + d.y * oy + d.z * oz) * inv; if (w < 0 || u + w > 1) continue;
+        const tt = (e2x * ox + e2y * oy + e2z * oz) * inv; if (tt > 0 && !(tt <= best)) best = tt;
+      }
+    }
+    return best;
+  };
+}
+/* how far from its axis a model touches the ground: the 80th percentile of the distance of its lowest vertices (bottom 5 %) */
+function baseRadius(geo) {
+  const P = geo.attributes.position, v = new THREE.Vector3(); let lo = 1e9, hi = -1e9;
+  for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); }
+  const r = []; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); if (v.y < lo + (hi - lo) * .05) r.push(Math.hypot(v.x, v.z)); }
+  r.sort((a, b) => a - b); return r.length ? r[Math.floor(r.length * .8)] : 0;
 }
 
 export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = false, time, glow, focus, onProgress }) {
@@ -334,6 +392,8 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
     g.computeBoundingSphere(); g.computeBoundingBox();
     const m = new THREE.Mesh(g, terrainMaterial(U)); m.name = 'terrain'; m.receiveShadow = true; m.castShadow = true; m.matrixAutoUpdate = false;
     scene.add(m); kit.terrain = m; kit.parts.push(m);
+    const surf = terrainSurface(g);
+    kit.surface = (dir) => { const r = surf(dir, ground(dir)); return r === r ? r : ground(dir); };      // pass 5: where the ground really is
   }
 
   /* the cabin */
@@ -378,6 +438,14 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
         sh.fragmentShader = 'uniform float uLift, uWalk, uUpK;\nuniform vec3 uMe;\nvarying float vUp, vPh;\nvarying vec3 vWq;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uLift;' + WALK_GLSL); };
         mt.customProgramCacheKey = () => 'oldfir'; }
       crispen(mt, { a: 'needles', b: 'bark', mask: 'brown', lo: 1.25, hi: 1.9, frame: upFrame(firDir[o.name] || o.geometry.boundingSphere.center) });
+      /* pass 5: its trunk reaches 0.25 m below the game's ground; where the terrain mesh lies lower than that round the
+         trunk, the fir comes down to it */
+      const ti = (oldInfo && (oldInfo.camp || oldInfo.trees) || []).find((t) => t.id === o.name);
+      if (ti && ti.dir && ti.ground_radius) {
+        const d = firDir[o.name].clone().normalize(), rt = Math.max(.25, (ti.trunk_radius_m || .25) * 1.6), t1 = (Math.abs(d.y) < .9 ? V(0, 1, 0) : V(1, 0, 0)).cross(d).normalize(), t2 = d.clone().cross(t1);
+        let lo = kit.surface(d); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.2832; lo = Math.min(lo, kit.surface(d.clone().multiplyScalar(R).addScaledVector(t1, Math.cos(a) * rt).addScaledVector(t2, Math.sin(a) * rt).normalize())); }
+        const drop = ti.ground_radius - .18 - lo; if (drop > 0) { o.position.addScaledVector(d, -drop); o.updateMatrix(); o.updateMatrixWorld(true); }
+      }
       kit.parts.push(o);
     });
     scene.add(oldFile.scene); kit.oldFirs = oldFile.scene;
@@ -411,8 +479,22 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
       const im = new THREE.InstancedMesh(g, mat, list.length); im.count = 0; im.frustumCulled = false; im.name = id + ':LOD' + k;
       im.castShadow = cast && k < 1; im.userData.cast = im.castShadow; im.receiveShadow = true; im.matrixAutoUpdate = false; scene.add(im); return im;
     });
+    /* pass 5: each one stands on the LOWEST ground under its foot (the terrain mesh, sampled round the trunk or the base),
+       and sinks a little more where that ground slopes, so no side of it floats; in the water, as authored */
+    const baseR = baseRadius(geos[0]), slopeK = kind === 'tree' ? .4 : kind === 'prop' ? .3 : kind === 'rock' ? .25 : .2, tq = new THREE.Vector3();
     const items = list.map(([dx, dy, dz, yaw, s, sink]) => {
-      const dir = V(dx, dy, dz).normalize(), r = ground(dir) - sink;
+      const dir = V(dx, dy, dz).normalize(); let r;
+      if (lakeAt(dir) > -.05) r = ground(dir) - sink;
+      else {
+        const rf = Math.max(.04, Math.min(baseR, Math.max(A.size[0], A.size[2]) * .45) * s);
+        const t1 = (Math.abs(dir.y) < .9 ? V(0, 1, 0) : V(1, 0, 0)).cross(dir).normalize(), t2 = dir.clone().cross(t1);
+        let lo = kit.surface(dir), hi = lo;
+        for (let k = 0; k < 8; k++) for (const f of [1, .5]) {
+          const a = (k + f) / 8 * 6.2832; tq.copy(dir).multiplyScalar(R).addScaledVector(t1, Math.cos(a) * rf * f).addScaledVector(t2, Math.sin(a) * rf * f).normalize();
+          const h = kit.surface(tq); lo = Math.min(lo, h); hi = Math.max(hi, h);
+        }
+        r = lo - sink - Math.min(.2, (hi - lo) * slopeK);
+      }
       q0.setFromUnitVectors(up, dir); q1.setFromAxisAngle(up, yaw); o3.quaternion.copy(q0).multiply(q1); o3.position.copy(dir).multiplyScalar(r); o3.scale.setScalar(s); o3.updateMatrix();
       const b = .9 + rnd() * .2, w = (rnd() - .5) * .08;
       const it = { dir, m: o3.matrix.clone(), c: new THREE.Color(b * (1 + w), b, b * (1 - w)), size: Math.max(A.size[0], A.size[1], A.size[2]) * s };
@@ -433,7 +515,7 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
     const tex = new THREE.CanvasTexture(c), geo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
     const mat = new THREE.MeshBasicMaterial({ map: tex, color: 0x02030a, transparent: true, opacity: KIT.contact, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false });
     const im = new THREE.InstancedMesh(geo, mat, contact.length); im.frustumCulled = false; im.renderOrder = 1; im.matrixAutoUpdate = false;
-    contact.forEach((o, i) => { q0.setFromUnitVectors(up, o.dir); o3.quaternion.copy(q0); o3.position.copy(o.dir).multiplyScalar(ground(o.dir) + .03); o3.scale.set(o.r, 1, o.r); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); });
+    contact.forEach((o, i) => { q0.setFromUnitVectors(up, o.dir); o3.quaternion.copy(q0); o3.position.copy(o.dir).multiplyScalar(kit.surface(o.dir) + .03); o3.scale.set(o.r, 1, o.r); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); });
     scene.add(im); kit.contact = im;
   }
 

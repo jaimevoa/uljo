@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>if(/[?&]inphone\b/.test(location.search))document.documentElement.classList.add('inphone')</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Recyco</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,6 +55,11 @@ img{max-width:100%}
   .phone::before,.phone::after{display:none}
   .screen{border-radius:0}
 }
+/* ?inphone: inside the phone on Jaime's home page (an iPhone drawn round it, 440 × 956): full-bleed, with the app's own status bar and
+   home bar, as in its own phone frame; the page draws the island */
+html.inphone .sbar{display:flex;z-index:999}            /* (above its sheets, as a phone's own status bar is) */
+html.inphone .hbar{display:block}
+html.inphone .island{display:none}
 
 /* ── ATMOSPHERE: drifting green haze + film grain + vignette ── */
 .atmos{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--void)}

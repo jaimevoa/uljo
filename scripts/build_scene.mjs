@@ -179,6 +179,21 @@ for (const p of placed.filter((p) => /rock_boulder|tree_pine_dark|old_fir/.test(
     if (rnd() < .5) { const d2 = around(d, rr(.25, .45), rr(0, 6.283)); if (L.kind(d2) === 1 && L.lakeAt(d2) < -.2 && clear(d2, .1)) put('flowers_A', d2, { height: rr(.18, .28), sink: .12, r: .12 }); }
   } }
 
+// pass 5: the glowing mushrooms and flowers all over the planet too — in the forest he walks in, not only round the camp
+{ let n = 0; const far = treeSpots.filter((t) => arc(t.d, CAMP, R) >= 11).sort(() => rnd() - .5);
+  for (const t of far) {
+    if (n >= 44) break;
+    for (let j = 0, k = rnd() < .5 ? 3 : 1; j < k; j++) { const d = around(t.d, rr(.4, .8), rr(0, 6.283)); if (L.lakeAt(d) < -.1 && !inHouse(d) && !onTrail(d, .5) && clear(d, .1)) { put('mushrooms_A', d, { height: rr(.18, .34), sink: .07, r: .1 }); n++; } }
+  }
+  let m = 0, tries = 0;
+  while (m < 64 && tries++ < 12000) {
+    const u = rnd() * 2 - 1, a = rnd() * 6.283, q = Math.sqrt(1 - u * u), d = [q * Math.cos(a), u, q * Math.sin(a)];
+    if (arc(d, CAMP, R) < 11 || L.kind(d) !== 1 || L.lakeAt(d) > -.25 || inHouse(d) || onTrail(d, .6) || L.free(d) < .2 || !clear(d, .2)) continue;
+    const id = have('flowers_B') && rnd() < .3 ? 'flowers_B' : 'flowers_A';
+    put(id, d, id === 'flowers_B' ? { width: rr(.22, .34), sink: .08, r: .16 } : { height: rr(.22, .36), sink: .12, r: .16 }); m++;
+    if (rnd() < .6) { const d2 = around(d, rr(.25, .5), rr(0, 6.283)); if (L.kind(d2) === 1 && L.lakeAt(d2) < -.2 && clear(d2, .1)) put('flowers_A', d2, { height: rr(.18, .3), sink: .12, r: .12 }); }
+  } }
+
 /* ---------------- wood by the fire ---------------- */
 const SEAT_LOG = L.at(-1.02, .42), STUMP = L.at(-2.55, 2.35), LOG = L.at(3.55, 2.35);
 put('log_seat_A', SEAT_LOG, { height: .52, sink: .06, r: .22, jitter: 0, yaw: .7 });

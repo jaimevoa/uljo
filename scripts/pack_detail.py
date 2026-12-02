@@ -48,3 +48,59 @@ for name, pid, dsuf, hp, ngain, lstd in TABLE:
     f = os.path.join(OUT, name + '.jpg')
     Image.fromarray(np.clip(np.round(px * 255), 0, 255).astype(np.uint8)).save(f, quality=QUALITY, subsampling=0, optimize=True)
     print(f'{f}: {os.path.getsize(f) / 1024:.0f} KB  shade std {B.std():.3f}  relief std {n[..., :2].std():.3f}')
+
+# ---------- pass 5: real colour where the painted one is replaced (the lawn, the rocks) ----------
+# The photo's own colour, its very large-scale light and shade taken out (so its repeats don't show), scaled so its mean
+# luminance is 0.18 (linear): the shader sets the brightness (kit.js LAWN, rock albedo). Same photos and the same tile as
+# 'grass' and 'rock' above, so the colour and the relief line up.
+#  name        Poly Haven id        suffix  flatten (share of the tile)  saturation
+ALBEDO = [
+    ('lawn',     'forrest_ground_01', 'diff', 1 / 4, 1.0),
+    ('rock_col', 'mossy_rock',        'diff', 1 / 4, .7),
+]
+for name, pid, dsuf, fl, sat in ALBEDO:
+    d = lin(np.asarray(Image.open(os.path.join(SRC, f'{pid}_{dsuf}_2k.jpg')).convert('RGB').resize((SIZE, SIZE), Image.LANCZOS)).astype(np.float64) / 255)
+    L = d @ np.array([.2126, .7152, .0722])
+    low = np.exp(blur(np.log(np.maximum(L, 1e-4)), SIZE * fl))
+    d *= (np.exp(np.log(np.maximum(L, 1e-4)).mean()) / low)[..., None]
+    L = d @ np.array([.2126, .7152, .0722]); d = L[..., None] + (d - L[..., None]) * sat
+    d *= .18 / max((d @ np.array([.2126, .7152, .0722])).mean(), 1e-6)
+    s = np.where(d <= .0031308, d * 12.92, 1.055 * np.power(np.maximum(d, 0), 1 / 2.4) - .055)
+    f = os.path.join(OUT, name + '.jpg')
+    Image.fromarray(np.clip(np.round(s * 255), 0, 255).astype(np.uint8)).save(f, quality=86, optimize=True)
+    print(f'{f}: {os.path.getsize(f) / 1024:.0f} KB  mean sRGB {s.mean(axis=(0, 1)).round(3)}')
+
+# ---------- pass 5: grass cards (world.js grass) ----------
+# Five photographed grass clumps and two single sprigs, cut out of the Poly Haven grass_medium_01 and grass_bermuda_01
+# atlases (CC0) into one 1024 x 1024 atlas: grass_cards.jpg (colour, spread into the transparent parts so mipmaps don't
+# darken the edges) + grass_cards_a.png (grey = coverage; no alpha channel, so browsers can't premultiply it away).
+# Each cell is bottom-aligned; the printed rects (u0, v0, u1, v1, with v down the image) go into world.js GRASS_CELLS.
+from scipy import ndimage
+CARDS = [  # source, crop box in the 2K atlas (x0, y0, x1, y1), cell (x, y, w, h) in the 1024 atlas
+    ('grass_medium_01', (400, 1525, 1015, 1802), (0, 0, 512, 256)),
+    ('grass_medium_01', (1190, 1550, 1665, 1752), (512, 0, 512, 256)),
+    ('grass_medium_01', (55, 1778, 420, 2000), (0, 256, 512, 256)),
+    ('grass_medium_01', (488, 1812, 1025, 2010), (512, 256, 512, 256)),
+    ('grass_medium_01', (1170, 1760, 1610, 2045), (0, 512, 512, 256)),
+    ('grass_bermuda_01', (465, 1284, 795, 2024), (512, 512, 256, 512)),
+    ('grass_bermuda_01', (860, 1398, 1265, 2035), (768, 512, 256, 512)),
+]
+col = np.zeros((1024, 1024, 3)); alp = np.zeros((1024, 1024)); rects = []
+for src, box, (cx, cy, cw, ch) in CARDS:
+    c = Image.open(os.path.join(SRC, f'{src}_diff_2k.jpg')).convert('RGB').crop(box); a = Image.open(os.path.join(SRC, f'{src}_alpha_2k.png')).convert('L').crop(box)
+    k = min(cw / c.width, ch / c.height); w, h = max(1, round(c.width * k)), max(1, round(c.height * k))
+    c = c.resize((w, h), Image.LANCZOS); a = a.resize((w, h), Image.LANCZOS)
+    A = np.asarray(a) / 255; lab, n = ndimage.label(ndimage.binary_dilation(A > .1, iterations=3))      # keep the clump, drop stray bits of other cards
+    if n > 1: sizes = ndimage.sum(np.ones_like(A), lab, range(1, n + 1)); A = A * (lab == 1 + int(np.argmax(sizes)))
+    a = Image.fromarray(np.round(A * 255).astype(np.uint8), 'L')
+    x0, y0 = cx + (cw - w) // 2, cy + ch - h
+    col[y0:y0 + h, x0:x0 + w] = np.asarray(c) / 255; alp[y0:y0 + h, x0:x0 + w] = np.asarray(a) / 255
+    rects.append((round(x0 / 1024, 4), round(y0 / 1024, 4), round((x0 + w) / 1024, 4), round((y0 + h) / 1024, 4), round(w / h, 3)))
+solid = alp > .35
+idx = ndimage.distance_transform_edt(~solid, return_distances=False, return_indices=True)
+col = col[idx[0], idx[1]]
+col = np.where(solid[..., None], col, ndimage.gaussian_filter(col, (3, 3, 0)))
+f = os.path.join(OUT, 'grass_cards.jpg'); Image.fromarray(np.clip(np.round(col * 255), 0, 255).astype(np.uint8)).save(f, quality=88, optimize=True)
+g = os.path.join(OUT, 'grass_cards_a.png'); Image.fromarray(np.clip(np.round(alp * 255), 0, 255).astype(np.uint8), 'L').save(g, optimize=True)
+print(f'{f}: {os.path.getsize(f) / 1024:.0f} KB, {g}: {os.path.getsize(g) / 1024:.0f} KB')
+print('GRASS_CELLS (u0, v0, u1, v1, width/height):', rects)

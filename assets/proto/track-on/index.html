@@ -13,6 +13,10 @@
   <script>if(/[?&]desktop\b/.test(location.search)||window.TRACKON_NATIVE) document.documentElement.classList.add('desktop');</script>
   <link rel="stylesheet" href="css/app.css?v=8" />
   <link rel="stylesheet" href="css/desktop.css?v=12" />
+  <!-- ?inphone: inside the phone on Jaime's home page (an iPhone drawn round it, 402 x 874): full-bleed, with the app's own status bar
+       and its headers clear of it, as in its own phone frame; the page draws the island -->
+  <script>if(/[?&]inphone\b/.test(location.search)) document.documentElement.classList.add('inphone');</script>
+  <style>html.inphone .statusbar{display:flex;z-index:999}html.inphone .island{display:none}html.inphone .top{padding-top:58px}</style>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">

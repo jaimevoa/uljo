@@ -3,6 +3,7 @@
    1 · the intro: the ULJO mark drawn in outline, then filled
    2 · the contact page
    3 · pass 4: the home page's polish (menu, fireflies, the blue sentence, his picture, Let's connect, the bar, hovers)
+   4 · pass 5: the posters, a real cover flow
    ============================================================ */
 
 /* ============================================================
@@ -11,22 +12,22 @@
    Every step is a transform or an opacity, so the browser plays it by itself, whatever the page is doing.
    Pass 4: a second longer (every step stretched by the same share), and the mark stands exactly where the title
    screen's mark stands, left-aligned, its words left-aligned under it (index.html measures that mark: --ix, --iy, --iu);
-   at the end only the words go first, and the mark clears with the dark onto its twin: no jump. The timings, from the
-   first frame:
-       0.09 → 1.22 s  the outline is drawn across (a soft-edged wipe, as the lab's)
-       0.55 → 1.50 s  "My personal, personal portfolio" rises into place
-       0.76 → 1.68 s  his name, small, after it
-       0.89 → 1.81 s  the outline fills white
-       2.14 → 2.69 s  the two lines of words fade
-       2.14 → 2.90 s  the whole overlay fades away (the mark with it, onto the title screen's own) and the page clears
-   Gone at 2.9 s (main.js tidies up then; world.js INTRO_END should match: t0 + 2900).
+   at the end only the words go first, and the mark clears with the dark onto its twin: no jump. Pass 5: a second longer
+   again (2.9 → 3.9 s, every step stretched by the same share, 3.9 / 2.9). The timings, from the first frame:
+       0.12 → 1.64 s  the outline is drawn across (a soft-edged wipe, as the lab's)
+       0.74 → 2.02 s  "My personal, personal portfolio" rises into place
+       1.02 → 2.26 s  his name, small, after it (when there is one)
+       1.20 → 2.44 s  the outline fills white
+       2.88 → 3.62 s  the line of words fades
+       2.88 → 3.90 s  the whole overlay fades away (the mark with it, onto the title screen's own) and the page clears
+   Gone at 3.9 s (main.js tidies up then; world.js INTRO_END should match: t0 + 3900).
    ============================================================ */
 .intro.intro--draw{
   z-index:9700;                                        /* over the Contact me pill too, so that everything waits behind it */
   background:rgba(0,0,0,.5);
   -webkit-backdrop-filter:blur(1.5rem) brightness(.7);backdrop-filter:blur(1.5rem) brightness(.7);      /* the page waits behind it, blurred, and clears as it fades */
   transition:none;
-  animation:introDrawOut .76s cubic-bezier(.4,0,.2,1) 2.14s both;
+  animation:introDrawOut 1.02s cubic-bezier(.4,0,.2,1) 2.88s both;
 }
 @keyframes introDrawOut{from{opacity:1;visibility:visible}to{opacity:0;visibility:hidden}}
 body.is-arriving > :not(.intro){filter:none}             /* (the blur is the overlay's own now: nothing on the page is redrawn for it) */
@@ -47,31 +48,31 @@ body.is-arriving .hero-menu__logo{animation:none}
    edge, so that at the end the edge has gone past the last letter. */
 .intro--draw .intro__wipe{position:absolute;top:0;bottom:0;left:0;width:116%;overflow:hidden;
   -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 15%),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 15%),transparent);
-  transform:translate3d(-100%,0,0);animation:introDrawWipe 1.13s cubic-bezier(.45,.05,.4,1) .09s forwards}
-.intro--draw .intro__wipe-in{position:absolute;inset:0;transform:translate3d(100%,0,0);animation:introDrawWipe 1.13s cubic-bezier(.45,.05,.4,1) .09s forwards}
+  transform:translate3d(-100%,0,0);animation:introDrawWipe 1.52s cubic-bezier(.45,.05,.4,1) .12s forwards}
+.intro--draw .intro__wipe-in{position:absolute;inset:0;transform:translate3d(100%,0,0);animation:introDrawWipe 1.52s cubic-bezier(.45,.05,.4,1) .12s forwards}
 @keyframes introDrawWipe{to{transform:translate3d(0,0,0)}}
 .intro--draw .intro__wipe-in svg{position:absolute;left:0;top:0;width:calc(100% / 1.16);height:100%;overflow:visible}
 /* the line: as thin as the lab's, its pale blue-white; it gives way as the white comes */
 .intro--draw .intro__line{fill:none;stroke:rgb(214,240,255);stroke-width:1.2px;stroke-linejoin:round;
-  animation:introDrawLine .92s cubic-bezier(.4,0,.2,1) .89s forwards}
+  animation:introDrawLine 1.24s cubic-bezier(.4,0,.2,1) 1.2s forwards}
 @keyframes introDrawLine{to{opacity:0}}
-.intro--draw .intro__fill{fill:#fff;stroke:none;opacity:0;animation:introDrawFill .92s cubic-bezier(.4,0,.2,1) .89s forwards}
+.intro--draw .intro__fill{fill:#fff;stroke:none;opacity:0;animation:introDrawFill 1.24s cubic-bezier(.4,0,.2,1) 1.2s forwards}
 @keyframes introDrawFill{to{opacity:1}}
 
 /* the words under it: a short line, then his name, small; they go a little ahead of the dark (the mark stays to the end) */
 html .intro--draw .intro__tag{margin:clamp(1.1rem,2.6vh,1.6rem) 0 0;font-family:var(--font-head)!important;font-size:clamp(1.05rem,1.3vw,1.3rem);font-weight:400;line-height:1.2;
   letter-spacing:-.035em!important;color:#fff;opacity:0;
-  animation:introDrawRise .95s cubic-bezier(.2,.7,.2,1) .55s forwards,introDrawGo .55s cubic-bezier(.4,0,.2,1) 2.14s forwards}
+  animation:introDrawRise 1.28s cubic-bezier(.2,.7,.2,1) .74s forwards,introDrawGo .74s cubic-bezier(.4,0,.2,1) 2.88s forwards}
 html .intro--draw .intro__name{margin:.6rem 0 0;padding-left:.3em;font-family:var(--font)!important;font-size:clamp(.7rem,.74vw,.76rem);font-weight:400;line-height:1;
   letter-spacing:.3em!important;text-transform:uppercase;color:rgba(255,255,255,.56);opacity:0;
-  animation:introDrawRise .92s cubic-bezier(.2,.7,.2,1) .76s forwards,introDrawGo .55s cubic-bezier(.4,0,.2,1) 2.14s forwards}
+  animation:introDrawRise 1.24s cubic-bezier(.2,.7,.2,1) 1.02s forwards,introDrawGo .74s cubic-bezier(.4,0,.2,1) 2.88s forwards}
 html .intro--draw.is-placed .intro__name{padding-left:0}      /* (that room only balanced the letter-spacing when it was centred) */
 @keyframes introDrawRise{from{opacity:0;transform:translate3d(0,.5rem,0)}to{opacity:1;transform:none}}
 @keyframes introDrawGo{to{opacity:0}}
 
-/* less motion: no wipe, no rise: the finished mark and its words fade in, stay and fade away (gone at 2.9 s too) */
+/* less motion: no wipe, no rise: the finished mark and its words fade in, stay and fade away (gone at 3.9 s too) */
 @media (prefers-reduced-motion:reduce){
-  html .intro.intro--draw{animation:introDrawOut .4s ease 2.5s both;animation-duration:.4s!important}      /* (style.css cuts every animation to nothing here: these fades are kept) */
+  html .intro.intro--draw{animation:introDrawOut .4s ease 3.5s both;animation-duration:.4s!important}      /* (style.css cuts every animation to nothing here: these fades are kept) */
   html .intro--draw .intro__lockup{opacity:0;animation:introDrawCalm .35s ease .05s forwards;animation-duration:.35s!important}
   .intro--draw .intro__wipe,.intro--draw .intro__wipe-in{animation:none;transform:none;-webkit-mask-image:none;mask-image:none}
   .intro--draw .intro__line{display:none}
@@ -182,12 +183,11 @@ html .hello__h{grid-column:1/-1;margin:0 0 .15rem;font-size:max(22px,1.6rem);fon
    lab's name (main.js keeps them on). Still in the lab's layer: the posters and his card pass in front of them. ---------- */
 .lab__flies{position:fixed;inset:0;width:auto;height:auto}
 
-/* ---------- "I tend to look for / the music in everything.": the whole sentence in the lab's blue and its thin outline,
-   drawn across and then filled, as "the music" alone was (main.js sets --draw and --fill on the sentence). The wipe
-   runs across both lines at once (the mask is the sentence's); each line holds its own gradient, as the word did. ---------- */
-.lab__why-text.lab__why-text--blue{width:fit-content;max-width:none;padding:.16em .12em .22em;margin:-.16em -.12em -.22em;
-  -webkit-mask-image:linear-gradient(90deg,#000 calc(var(--draw,110%) - 8%),transparent calc(var(--draw,110%) + 2%));mask-image:linear-gradient(90deg,#000 calc(var(--draw,110%) - 8%),transparent calc(var(--draw,110%) + 2%))}
-.lab__why-text--blue .lab__why-line{width:fit-content;padding:.1em .08em .14em;margin:-.1em -.08em -.14em;
+/* ---------- "I tend to look for / the music in everything.": pass 5, the first line plain white (no blue, no outline: it
+   simply comes with the words); only the second line, "the music in everything.", in the lab's blue and its thin outline,
+   drawn across and then filled (main.js sets --draw and --fill on that line). Still two lines. ---------- */
+.lab__why-line.lab__why-line--blue{width:fit-content;padding:.1em .08em .14em;margin:-.1em -.08em -.14em;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(var(--draw,110%) - 8%),transparent calc(var(--draw,110%) + 2%));mask-image:linear-gradient(90deg,#000 calc(var(--draw,110%) - 8%),transparent calc(var(--draw,110%) + 2%));
   background:
     radial-gradient(closest-side,color-mix(in srgb,rgba(255,255,255,.85) calc(var(--fill,1) * 100%),transparent),transparent) 0 0/55% 120% no-repeat,
     radial-gradient(closest-side,color-mix(in srgb,rgba(214,242,255,.6) calc(var(--fill,1) * 100%),transparent),transparent) 100% 100%/45% 110% no-repeat,
@@ -227,3 +227,31 @@ html .btn{transition:box-shadow .18s var(--snap),filter .12s var(--snap),transfo
 .hello__ghost{transition:background-color .15s var(--snap),border-color .15s var(--snap),transform .14s var(--snap)}
 .contact-fab{transition:transform .16s var(--snap),background .14s var(--snap),opacity .4s ease}
 .carousel__arrow{transition:transform .16s var(--snap),background .14s var(--snap),border-color .14s var(--snap),color .14s var(--snap)}
+
+/* ============================================================
+   4 · PASS 5 — the posters: a real cover flow
+   ============================================================ */
+/* His words: "the posters are a bit stretched out and modified and not quite in perspective. I want a real perspective".
+   Each poster is always its own shape (its height x its own ratio, main.js --own-w): nothing is squeezed or stretched,
+   on its side or on the way there. The track holds one perspective for all of them, its eye in the middle of the
+   carousel; the posters are the track's own children, so nothing between flattens them. A poster beside the middle one
+   is turned on its upright axis and set back (main.js: --cf-x, --cf-z, --cf-a), its outer edge nearer, so its top and
+   bottom edges run towards the same vanishing point as its neighbours'. Only the transform changes between places, the
+   same three steps in each, so a move is a plain slide and turn. They are drawn in the order of their places (the middle
+   one on top), not sorted by depth, so two posters turning past each other never cut through one another. */
+[data-carousel="poster"]{--cf-levels:2}                        /* neighbours in sight each side (main.js reads it) */
+@media (max-width:900px){[data-carousel="poster"]{--cf-levels:1}}      /* (style.css hides the outer two there) */
+.carousel__track{perspective:var(--cf-persp,1300px);perspective-origin:50% 50%}
+.carousel .slide[data-pos]{width:var(--own-w,var(--panel-w));height:var(--panel-h);transform-origin:50% 50%;overflow:visible;      /* (square corners: nothing to clip; a clip with the dimming on a turned poster left black squares in it) */
+ 
+  transform:translate(-50%,-50%) translate3d(var(--cf-x,0px),0,calc(var(--cf-z,0px) + var(--cf-hz,0px))) rotateY(var(--cf-a,0deg));
+  transition:transform .6s cubic-bezier(.22,.7,.2,1),filter .6s cubic-bezier(.22,.7,.2,1),opacity .4s ease}
+.carousel .slide[data-pos] img{object-fit:contain}             /* (the plate is the poster's own shape: this never crops or bends) */
+.carousel .slide[data-pos="0"]{filter:none;z-index:3}
+.carousel .slide[data-pos="1"],.carousel .slide[data-pos="-1"]{filter:brightness(.44);z-index:2}
+.carousel .slide[data-pos="2"],.carousel .slide[data-pos="-2"]{filter:brightness(.21);z-index:1}
+.carousel .slide[data-pos="hidden"]{filter:brightness(.21);opacity:0;z-index:0}
+/* under the pointer the middle one comes a little nearer (3 %), along the same perspective */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .carousel .slide[data-pos="0"]:hover{--cf-hz:var(--cf-lift,40px)}
+}

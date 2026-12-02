@@ -67,15 +67,24 @@
       return d;
     }
 
-    /* Each poster keeps its own proportions at the shared plate height, so
-       the slots either side have to be placed from the real centre width. */
+    /* pass 5 (his words: "the posters are a bit stretched out and modified and not quite in perspective. I want a real
+       perspective"): a real cover flow. Every poster keeps its own proportions, always (width = its height x its own
+       ratio: nothing is ever squeezed or stretched, it only moves); the track holds ONE perspective for all of them
+       (pass3.css), and a poster beside the middle one is simply turned on its upright axis and set back, its outer edge
+       nearer, so its top and bottom run to the same vanishing point as its neighbours'. Here: each poster's width, and
+       where each one stands (--cf-x, --cf-z, --cf-a), so that each neighbour shows a set width beside the poster in front
+       of it, its inner edge tucked behind it. Only the transform changes from place to place, the same three steps in
+       every place, so the move between two places is a plain turn and slide, with nothing warped on the way. */
+    var CF = { ang: 56, persp: 2.5, back: .1, show: .36 };   // the turn (deg); perspective and set-back, in poster heights; what shows of a neighbour
+    var geo = { H: 0, P: 0, W: [] };
+    function ratioOf(el) {
+      var img = el.querySelector('img');
+      if (!img) return 1;                              // a stubbed plate (no art) is square — the logo set's proportions
+      if (img.naturalWidth) return img.naturalWidth / img.naturalHeight;
+      var aw = +img.getAttribute('width'), ah = +img.getAttribute('height');      // (not decoded yet: its size in the markup)
+      return aw && ah ? aw / ah : .65;
+    }
     function layout() {
-      var styles = getComputedStyle(root);
-      var rem    = parseFloat(getComputedStyle(document.documentElement).fontSize);
-      var toPx   = function (v) {
-        v = String(v).trim();
-        return v.slice(-3) === 'rem' ? parseFloat(v) * rem : parseFloat(v);
-      };
       // --panel-h can be a min()/clamp(), which no amount of parsing will
       // resolve — so measure it with a throwaway probe instead.
       if (!root._probe) {
@@ -84,46 +93,39 @@
         root.appendChild(pr);
         root._probe = pr;
       }
-      var panelH = root._probe.offsetHeight || toPx(styles.getPropertyValue('--panel-h'));
-      var sideW  = toPx(styles.getPropertyValue('--side-w'));
-      var gap    = 0;                              // plates meet edge to edge
-
-      // A side plate holds the WHOLE poster, tilted so it lands inside the
-      // --side-w slot. Given the plate's true width W and the slot width S:
-      //   cos(angle) = S / W                      (how far it has to turn)
-      //   a = (W/2)·sin(angle),  distance = a/.039 (keeps the design's
-      //                                             1.047 / .968 edge ratio)
-      var tiltH = panelH * 1.006;
-      slides.forEach(function (el) {
-        var img = el.querySelector('img');
-        if (img && !img.naturalWidth) return;          // not decoded yet
-        // a stubbed plate (no art) is square — the logo set's proportions
-        var ratio = img ? img.naturalWidth / img.naturalHeight : 1;
-
-        el.style.setProperty('--own-w', (panelH * ratio) + 'px');
-
-        var W = tiltH * ratio;                       // full poster at plate height
-        var cos = Math.min(0.999, sideW / W);        // never more than flat
-        var ang = Math.acos(cos);
-        el.style.setProperty('--tilt-w', W + 'px');
-        el.style.setProperty('--tilt-ang', (ang * 180 / Math.PI) + 'deg');
-        el.style.setProperty('--tilt-d', ((W / 2) * Math.sin(ang) / 0.039) + 'px');
+      var H = root._probe.offsetHeight || 500;
+      geo.H = H; geo.P = H * CF.persp;
+      root.style.setProperty('--cf-persp', geo.P.toFixed(1) + 'px');
+      root.style.setProperty('--cf-lift', (geo.P * .03).toFixed(1) + 'px');      // under the pointer the middle one comes 3 % nearer
+      geo.W = slides.map(function (el) {
+        var w = H * ratioOf(el);
+        el.style.setProperty('--own-w', w.toFixed(2) + 'px');
+        return w;
       });
-
-      var centre = slides[index];
-      var ownW = centre ? parseFloat(getComputedStyle(centre).getPropertyValue('--own-w')) : NaN;
-      if (!ownW) ownW = toPx(styles.getPropertyValue('--panel-w'));
-
-      // Cover-Flow stacking: each neighbour tucks partly BEHIND the plate in
-      // front of it, so only `show` of its projected width stays visible.
-      var show = 0.62;
-      var off1 = ownW / 2 + (show - 0.5) * sideW;
-      root.style.setProperty('--off-1', off1 + 'px');
-      root.style.setProperty('--off-2', (off1 + show * sideW) + 'px');
+    }
+    function place() {
+      var H = geo.H, P = geo.P, A = CF.ang * Math.PI / 180, sin = Math.sin(A), cos = Math.cos(A), D = CF.back * H;
+      var w0 = geo.W[index] || H * .65, room = (stage.clientWidth - w0) / 2;      // the room each side of the middle poster
+      var levels = parseInt(getComputedStyle(root).getPropertyValue('--cf-levels'), 10) || 2;      // neighbours in sight each side
+      var show = Math.max(8, Math.min(CF.show * H, room * (levels > 1 ? .5 : .9)));
+      slides.forEach(function (el, i) {
+        var d = offset(i), n = Math.abs(d), s = d < 0 ? -1 : 1, x = 0, z = 0, a = 0;
+        if (n) {
+          var w = geo.W[i], edge = w0 / 2 + show * Math.min(n, levels) + CF.show * H * Math.max(0, n - levels);
+          // its outer edge sits D behind the middle poster's plane, and shows up on screen at `edge` from the middle
+          z = -D - (w / 2) * sin;
+          x = s * (edge * (P + D) / P - (w / 2) * cos);
+          a = -s * CF.ang;
+        }
+        el.style.setProperty('--cf-x', x.toFixed(1) + 'px');
+        el.style.setProperty('--cf-z', z.toFixed(1) + 'px');
+        el.style.setProperty('--cf-a', a.toFixed(2) + 'deg');
+      });
     }
 
     function render() {
       layout();
+      place();
       slides.forEach(function (el, i) {
         var d = offset(i);
         if (Math.abs(d) <= 2) {
@@ -144,6 +146,9 @@
       if (yearEl) yearEl.textContent = (slides[index % real].dataset.year || '');
     }
 
+    /* pass 5 ("when swiping, it swipes 2 posters at once, I want 1 poster at once"): every gesture is one poster: an arrow,
+       a key press (holding the key does not run on), a click on a poster beside the middle one (one step towards it, even
+       from the far one), a drag or a swipe of the finger, a sideways swipe on a trackpad however long its glide. */
     function go(delta) {
       index = ((index + delta) % count + count) % count;
       render();
@@ -152,20 +157,20 @@
     root.querySelectorAll('[data-carousel-prev]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); go(-1); }); });
     root.querySelectorAll('[data-carousel-next]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); go(1); }); });
 
-    /* clicking a side plate brings it to the centre */
+    /* clicking a poster beside the middle one: one step towards it */
     slides.forEach(function (el, i) {
       el.addEventListener('click', function () {
-        if (dragged) return;              // ignore the click that ends a drag
+        if (moved) return;                // ignore the click that ends a drag
         var d = offset(i);
-        if (d !== 0) go(d);
+        if (d !== 0) go(d < 0 ? -1 : 1);
       });
     });
 
     /* --- pointer drag / touch swipe: one plate per gesture --- */
-    var startX = 0, startY = 0, down = false, dragged = false, axis = null, stepped = false;
+    var startX = 0, startY = 0, down = false, moved = false, axis = null, stepped = false;
 
     stage.addEventListener('pointerdown', function (e) {
-      down = true; dragged = false; axis = null; stepped = false;
+      down = true; moved = false; axis = null; stepped = false;
       startX = e.clientX; startY = e.clientY;
       stage.classList.add('is-dragging');
     });
@@ -177,15 +182,15 @@
 
       if (axis === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
         axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        moved = true;                     // a drag, whichever way: not a click
       }
       if (axis !== 'x') return;           // let the page scroll vertically
 
       e.preventDefault();
       if (stepped) return;                // a swipe moves exactly one plate
-      var threshold = stage.clientWidth * 0.08;
+      var threshold = Math.max(28, Math.min(e.pointerType === 'touch' ? 40 : 60, stage.clientWidth * .05));
       if (Math.abs(dx) > threshold) {
         go(dx < 0 ? 1 : -1);
-        dragged = true;
         stepped = true;                   // lift to swipe again
       }
     });
@@ -195,43 +200,61 @@
       down = false;
       stage.classList.remove('is-dragging');
       // clear the "was a drag" flag after the click event has fired
-      setTimeout(function () { dragged = false; }, 0);
+      setTimeout(function () { moved = false; }, 0);
     }
     stage.addEventListener('pointerup', endDrag);
     stage.addEventListener('pointercancel', endDrag);
     stage.addEventListener('pointerleave', endDrag);
 
-    /* --- trackpad horizontal scroll: one plate per swipe --- */
-    // A trackpad swipe is a burst of wheel events that keeps going for as
-    // long as the momentum lasts. The first one steps; the rest are swallowed
-    // until the burst has been quiet for a moment, so a swipe is one plate.
-    // A trackpad swipe is a burst of wheel events. Distance accumulates;
-    // every 140 px of it is one plate, no sooner than the slide takes to
-    // settle — so a long swipe keeps stepping, one at a time, instead of
-    // stalling until the burst has died down.
-    var wheelAcc = 0, wheelLast = 0, wheelQuiet = null;
+    /* --- trackpad / sideways wheel: one plate per swipe --- */
+    // A trackpad swipe is a stream of wheel events that goes on for as long as its glide lasts (a second or more). Its
+    // first 40 px step once; then the carousel holds until the stream has been quiet for a moment (a new swipe), the
+    // deltas turn the other way (a swipe back), or, having died down, they climb sharply again (a new swipe begun before
+    // the last one's glide had ended). A wheel spun sideways is a stream too. The times are the events' own (when the
+    // hand moved), not when the page got round to them, so a busy moment on the page never splits one swipe in two.
+    // (It used to step every 140 px of a stream: one swipe took two or three posters.)
+    var wh = { acc: 0, back: 0, lock: false, last: -1e9, at: 0, dir: 0, hist: [] };
+    function wheelStep(dir, now, ax) {
+      go(dir);
+      wh.lock = true; wh.dir = dir; wh.at = now; wh.acc = 0; wh.back = 0; wh.hist = [ax];
+    }
     stage.addEventListener('wheel', function (e) {
-      // Only a deliberate horizontal gesture steers the carousel. Trackpads
-      // emit small sideways jitter during a vertical scroll, so require both
-      // a real magnitude and a clear horizontal bias.
-      if (Math.abs(e.deltaX) < 12) return;
-      if (Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.5) return;
-      e.preventDefault();
-      wheelAcc += e.deltaX;
-      clearTimeout(wheelQuiet);
-      wheelQuiet = setTimeout(function () { wheelAcc = 0; }, 200);
-      var now = performance.now();
-      if (Math.abs(wheelAcc) < 140 || now - wheelLast < 380) return;
-      go(wheelAcc > 0 ? 1 : -1);
-      wheelAcc = 0; wheelLast = now;
+      var k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientWidth : 1;
+      var dx = e.deltaX * k, dy = e.deltaY * k, ax = Math.abs(dx), sg = dx > 0 ? 1 : -1;
+      // Only a deliberate horizontal gesture steers the carousel. Trackpads emit small sideways jitter during a vertical
+      // scroll, so it must be clearly sideways.
+      if (!ax || ax < Math.abs(dy) * 1.5) return;
+      e.preventDefault();                 // (and no browser "back" swipe)
+      var now = e.timeStamp || performance.now(), quiet = now - wh.last > 220;
+      wh.last = now;
+      if (quiet && wh.lock && sg === wh.dir && now - wh.at < 350) quiet = false;      // (too soon after its step to be another swipe)
+      if (!wh.lock || quiet) {            // a new stream: its first 40 px are one step
+        if (quiet) wh.acc = 0;
+        wh.lock = false; wh.acc += dx;
+        if (Math.abs(wh.acc) >= 40) wheelStep(wh.acc > 0 ? 1 : -1, now, ax);
+        return;
+      }
+      if (sg !== wh.dir) {                // the other way, mid-stream: a swipe back, once it has gone 40 px
+        wh.back += dx;
+        if (Math.abs(wh.back) >= 40) wheelStep(sg, now, ax);
+        return;
+      }
+      wh.back = 0;
+      var h = wh.hist; h.push(ax); if (h.length > 8) h.shift();
+      var n = h.length;
+      if (n < 8 || now - wh.at < 300 || ax < 20) return;
+      var recent = (h[n - 1] + h[n - 2] + h[n - 3]) / 3, before = (h[0] + h[1] + h[2] + h[3] + h[4]) / 5;
+      if (recent >= before * 1.6) wheelStep(sg, now, ax);      // it died down and climbs again: a new swipe the same way
     }, { passive: false });
 
     /* --- keyboard --- */
     stage.tabIndex = 0;
     stage.setAttribute('role', 'group');
     stage.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
-      if (e.key === 'ArrowLeft')  { e.preventDefault(); go(-1); }
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      if (e.repeat) return;               // a key held down is one press
+      go(e.key === 'ArrowRight' ? 1 : -1);
     });
 
     render();
@@ -1603,6 +1626,18 @@
       d.frame.removeAttribute('src'); d.loaded = false;
       d.item.classList.remove('is-live');
     }
+    /* pass 5 (Jaime): a device does not come to rest flat to the eye. It rests turned in three-quarters, its face towards its
+       words (about a quarter of a right angle), leaned back a little, a hair of roll; its screen still live, its light soft.
+       Opened with Try prototype it comes to face you, flat, to be used. The Manic GT's screen stays flat: the dive through the
+       car's windscreen lands on it (car-show.js). */
+    var REST = { y: -24, x: 6, z: -2.5, lit: .3 };
+    devs.forEach(function (d) {
+      d.ry = d.car ? 0 : REST.y * d.mir; d.rx = d.car ? 0 : REST.x; d.rz = d.car ? 0 : REST.z * d.mir; d.rl = d.car ? 0 : REST.lit;
+    });
+    function restT(d) {
+      return (d.car ? '' : 'rotateY(' + d.ry + 'deg) rotateX(' + d.rx + 'deg) rotateZ(' + d.rz + 'deg) ') + 'scale(' + d.k.toFixed(4) + ')';
+    }
+    function restLit(d) { if (calmMotion) d.dev._lit = d.rl; else lightDev(d, d.ry, d.rx, d.rl); }
     function fitDevs() {
       devs.forEach(function (d) {
         var r = d.stage.getBoundingClientRect();
@@ -1610,7 +1645,20 @@
         d.k = Math.min(r.width * .96 / d.w, r.height * .9 / d.h, 1);
         if (d.dev.classList.contains('dev--phone')) d.k = Math.min(d.k, r.height * .8 / d.h);      // a phone keeps some air round it
       });
+      alignActs();
     }
+    /* pass 5 (Jaime): Try prototype stands beside its device, level with the middle of it: the words move up so that their
+       buttons are at the height of the device's centre (wide screens; system.css puts them beside or under it on narrow ones) */
+    var wideActs = window.matchMedia('(min-width:52.01em)');
+    function alignActs() {
+      devs.forEach(function (d) {
+        var tx = d.item.querySelector('.show__text'), ac = tx && tx.querySelector('.show__actions');
+        if (!ac || !wideActs.matches) { d.item.style.removeProperty('--act-y'); return; }
+        var cy = d.stage.offsetTop + d.stage.offsetHeight / 2, ay = tx.offsetTop + ac.offsetTop + ac.offsetHeight / 2;
+        d.item.style.setProperty('--act-y', (cy - ay).toFixed(1) + 'px');
+      });
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignActs);
     /* pass 89: Case study opens in place. Nothing jumps: the device glides to where it stands on its case study (the
        middle, at the top), its words leave, and the case study comes up round it: its own page, in a sheet under the
        bar (an iframe, ?embed), its words appearing one after the other. Back (or the browser's back, or Escape) runs it
@@ -1641,7 +1689,7 @@
     function openCase(d, href) {
       if (cased) return;
       if (staged && staged !== d) unstage();
-      demoStop(d); tipOff();
+      demoStop(d); tipOff(); lightDev(d, 0, 0, 0);      // (pass 5: it glides flat onto the case study's own device)
       var sheet = document.createElement('div'); sheet.className = 'case-sheet';
       sheet.innerHTML = '<iframe class="case-sheet__frame" title="Case study"></iframe>' +
         '<button class="case-sheet__back" type="button" aria-label="Back to the projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
@@ -1677,7 +1725,8 @@
       c.sheet.classList.add('is-leaving');
       setTimeout(function () {
         d.dev.style.transition = 'transform 1s cubic-bezier(.65,0,.3,1)';
-        d.dev.style.transform = c.staged && staged === d ? c.from : 'scale(' + d.k.toFixed(4) + ')';
+        d.dev.style.transform = c.staged && staged === d ? c.from : restT(d);
+        if (!(c.staged && staged === d)) restLit(d);
         d.item.classList.remove('is-casing');
       }, calmMotion ? 0 : 260);
       setTimeout(function () {
@@ -1741,7 +1790,7 @@
         void d.dev.offsetWidth;
         toRest(d, function () { d.toRest = false; stageY = window.scrollY; paint(); }, from);
       }
-      demoStop(d); tipOff();
+      demoStop(d); tipOff(); lightDev(d, 0, 0, 0);      // (pass 5: opened, it comes to face you, flat)
       if (d.dirty) {                                       // it was showing itself: the visitor gets it from its first screen
         d.dirty = false;
         if (DEMO[d.key] && DEMO[d.key].after) { try { DEMO[d.key].after(); } catch (e) {} }
@@ -1761,7 +1810,7 @@
       if (!staged) return;
       var d = staged; staged = null;
       d.item.classList.remove('is-stage'); sec.classList.remove('has-stage');
-      if (d.state === 'down') { d.dev.style.transform = 'scale(' + d.k.toFixed(4) + ')'; d.dirty = true; demoSoon(d, 900); }
+      if (d.state === 'down') { d.dev.style.transform = restT(d); restLit(d); d.dirty = true; demoSoon(d, 900); }
     }
 
     /* — over a prototype the pointer becomes a button: "Try it", in the project's own colour — */
@@ -1984,14 +2033,14 @@
         fitDevs();
         devs.forEach(function (d) {
           d.item.classList.add('is-on', 'is-landed');
-          d.dev.style.transform = 'scale(' + d.k.toFixed(4) + ')';
+          d.dev.style.transform = restT(d); restLit(d);
           if ('IntersectionObserver' in window) {
             new IntersectionObserver(function (es) { if (es[0].isIntersecting) wake(d); }, { rootMargin: '300px' }).observe(d.item);
           } else wake(d);
         });
       });
       window.addEventListener('resize', function () {
-        fitDevs(); devs.forEach(function (d) { d.dev.style.transform = 'scale(' + d.k.toFixed(4) + ')'; });
+        fitDevs(); devs.forEach(function (d) { d.dev.style.transform = restT(d); });
       });
       return;
     }
@@ -2094,9 +2143,9 @@
     (function () {
       var pinEl = sec.querySelector('.lab__pin'); if (!pinEl || reduceMo) return;
       fliesEl = document.createElement('div'); fliesEl.className = 'lab__flies'; fliesEl.setAttribute('aria-hidden', 'true');
-      for (var fi = 0, h = ''; fi < 12; fi++) {      // scene-rebuild pass 2: 15 (it was 14), and easier to see · pass 4: 12, a few less
+      for (var fi = 0, h = ''; fi < 8; fi++) {      // scene-rebuild pass 2: 15 (it was 14), and easier to see · pass 4: 12, a few less · pass 5: 8, one in each eighth of the width (so so few never bunch up)
         var r = Math.random, sz = 20 + r() * 24;
-        h += '<i style="--x:' + (4 + r() * 92).toFixed(1) + '%;--y:' + (12 + r() * 78).toFixed(1) + '%;--r:' + sz.toFixed(0) + 'px;--dx:' + ((r() < .5 ? -1 : 1) * (40 + r() * 70)).toFixed(0) + 'px;--dy:' + ((r() < .5 ? -1 : 1) * (26 + r() * 50)).toFixed(0) + 'px;--a:' + (9 + r() * 9).toFixed(1) + 's;--b:' + (6 + r() * 7).toFixed(1) + 's;--c:' + (2.2 + r() * 3.4).toFixed(1) + 's;--dl:-' + (r() * 12).toFixed(1) + 's"><b></b></i>';
+        h += '<i style="--x:' + (4 + (fi + .15 + r() * .7) / 8 * 92).toFixed(1) + '%;--y:' + (12 + r() * 78).toFixed(1) + '%;--r:' + sz.toFixed(0) + 'px;--dx:' + ((r() < .5 ? -1 : 1) * (40 + r() * 70)).toFixed(0) + 'px;--dy:' + ((r() < .5 ? -1 : 1) * (26 + r() * 50)).toFixed(0) + 'px;--a:' + (9 + r() * 9).toFixed(1) + 's;--b:' + (6 + r() * 7).toFixed(1) + 's;--c:' + (2.2 + r() * 3.4).toFixed(1) + 's;--dl:-' + (r() * 12).toFixed(1) + 's"><b></b></i>';
       }
       fliesEl.innerHTML = h; pinEl.appendChild(fliesEl);
     })();
@@ -2184,6 +2233,7 @@
     var LIGHT = [-.5, -.55, .67], LH = (function () { var h = [LIGHT[0], LIGHT[1], LIGHT[2] + 1], l = Math.hypot(h[0], h[1], h[2]); return [h[0] / l, h[1] / l, h[2] / l]; })();
     (function () { var l = Math.hypot(LIGHT[0], LIGHT[1], LIGHT[2]); LIGHT = LIGHT.map(function (v) { return v / l; }); })();
     function lightDev(d, ay, ax, k) {
+      d.dev._lit = k;                                      // (pass 5: the real iPhone, phone3d.js, takes the same light from here)
       var L = d.lit; if (!L || !L.front) return;
       var a = ay * Math.PI / 180, b = ax * Math.PI / 180, nx = Math.sin(a) * Math.cos(b), ny = -Math.sin(b), nz = Math.cos(a) * Math.cos(b);
       [['front', 1], ['back', -1]].forEach(function (q) {
@@ -2214,10 +2264,10 @@
         if (on) wake(d);                                   // pass 105: it loads on its way in, so it can show itself the moment it is in place (it only loaded then, or under the pointer)
         d.item.classList.toggle('is-landed', state === 'down');
         if (state === 'off') { d.dev.style.transform = ''; d.stage.style.opacity = ''; d.stage.style.filter = ''; lightDev(d, 0, 0, 0); }
-        if (state === 'down') {                          // flat: nothing left of the third dimension
-          d.dev.style.transform = 'scale(' + d.k.toFixed(4) + ')';
+        if (state === 'down') {                          // at rest: in three-quarters, softly lit (pass 5; it used to be flat)
+          d.dev.style.transform = restT(d);
           d.stage.style.opacity = ''; d.stage.style.filter = '';
-          d.dev.style.setProperty('--sheen-o', '0'); lightDev(d, 0, 0, 0);      // flat once down: no light of its own
+          d.dev.style.setProperty('--sheen-o', '0'); restLit(d);
           demoSoon(d);                                   // …and it shows itself at work
         } else { demoStop(d); tipOff(); }
       }
@@ -2240,23 +2290,23 @@
         var ang = -back * 440;                           // edge-on first, its face, its back, its face again
         d.dev.style.transform =
           'translate3d(' + (mid + d.mir * back * vw * .12).toFixed(1) + 'px,' + (back * vh * .05).toFixed(1) + 'px,' + (-back * 1500).toFixed(1) + 'px)' +
-          ' rotateY(' + (d.mir * ang).toFixed(2) + 'deg) rotateX(' + (back * 16).toFixed(2) + 'deg) rotateZ(' + (-back * 6).toFixed(2) + 'deg)' +
-          ' scale(' + d.k.toFixed(4) + ')';
+          ' rotateY(' + (d.mir * ang + d.ry).toFixed(2) + 'deg) rotateX(' + (back * 16 + d.rx).toFixed(2) + 'deg) rotateZ(' + (-back * 6 + d.rz).toFixed(2) + 'deg)' +
+          ' scale(' + d.k.toFixed(4) + ')';      // (pass 5: its turns end on its resting pose, not flat)
         d.stage.style.opacity = ramp(e, 0, .2).toFixed(3);
         var lum = .1 + .9 * ramp(e, .03, .4);
         d.stage.style.filter = lum < .995 ? 'brightness(' + lum.toFixed(3) + ')' : '';
         var face = ((ang % 360) + 360) % 360;            // 0 = facing us
         d.dev.style.setProperty('--sheen-o', '0');                 // (scene-rebuild pass 2: the turning light below replaces the old line of light)
-        lightDev(d, d.mir * ang, back * 16, 1 - ramp(e, .5, .62));
+        lightDev(d, d.mir * ang + d.ry, back * 16 + d.rx, 1 - (1 - d.rl) * ramp(e, .5, .62));
       } else if (state === 'out') {
         var q = inn(x);
         d.dev.style.transform =
           'translate3d(' + (-d.mir * q * vw * .18).toFixed(1) + 'px,' + (q * vh * .03).toFixed(1) + 'px,' + (-q * 1100).toFixed(1) + 'px)' +
-          ' rotateY(' + (d.mir * q * 115).toFixed(2) + 'deg) rotateX(' + (-q * 8).toFixed(2) + 'deg)' +
+          ' rotateY(' + (d.mir * q * 115 + d.ry).toFixed(2) + 'deg) rotateX(' + (-q * 8 + d.rx).toFixed(2) + 'deg) rotateZ(' + d.rz + 'deg)' +
           ' scale(' + d.k.toFixed(4) + ')';
         d.stage.style.opacity = (1 - ramp(x, .35, 1)).toFixed(3);
         d.stage.style.filter = 'brightness(' + (1 - .85 * ramp(x, .1, .9)).toFixed(3) + ')';
-        lightDev(d, d.mir * q * 115, -q * 8, ramp(x, 0, .12));
+        lightDev(d, d.mir * q * 115 + d.ry, -q * 8 + d.rx, d.rl + (1 - d.rl) * ramp(x, 0, .12));
       }
     }
 
@@ -2356,6 +2406,7 @@
       fliesSync(s);
       // 4 · the devices, one at a time
       for (var i = 0; i < n; i++) fly(devs[i], i, s);
+      if (window.__uljoPhone3d) window.__uljoPhone3d();     // pass 5: the real iPhone under each phone's glass follows it in this same frame (phone3d.js)
     }
     function update() { if (!pending) { pending = true; requestAnimationFrame(paint); } }
     size(); paint();
@@ -2510,7 +2561,7 @@
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', function () {
       size(); fitDevs(); alignLab(); placeGate();
-      devs.forEach(function (d) { if (d.state === 'down') d.dev.style.transform = 'scale(' + d.k.toFixed(4) + ')'; });
+      devs.forEach(function (d) { if (d.state === 'down' && staged !== d && !cased) d.dev.style.transform = restT(d); });
       update();
     });
     /* window.__go(3.2) — jump to a point of the scene, in screens (for checking it) */
@@ -2786,7 +2837,7 @@
 
   /* ---------- the intro: the mark drawn in outline, then filled ------- */
   /* pass 3: pass3.css plays all of it (transform and opacity only, so the browser runs it by itself whatever the page
-     is doing): the overlay has gone 2.9 s after its first frame (pass 4: a second longer; it was 1.9 s). This only
+     is doing): the overlay has gone 3.9 s after its first frame (pass 4 and pass 5: a second longer each time; it was 1.9 s). This only
      tidies up once it has, and is not what times it. A click, a key, the wheel or a touch plays the rest of it five
      times quicker. The overlay stays in the page, unseen, for 1.6 s more (world.js looks for it while it builds). The
      inline script after the markup already skipped it when coming back from another page of the site. Pass 4: its mark
@@ -2812,7 +2863,7 @@
     evs.forEach(function (ev) { window.addEventListener(ev, hurry, { capture: true, passive: true }); });
     el.addEventListener('animationend', function (e) { if (e.target === el) done(); });
     var t0 = +el.getAttribute('data-t0') || 0;      // when its first frame came (the inline script)
-    setTimeout(done, Math.max(0, t0 + 2950 - performance.now()));      // (in case the end of its fade is never heard)
+    setTimeout(done, Math.max(0, t0 + 3950 - performance.now()));      // (in case the end of its fade is never heard; pass 5: 3.9 s)
     if (window.__introPlace) {
       var place = function () { if (!over) window.__introPlace(); else window.removeEventListener('resize', place); };
       window.addEventListener('resize', place);

@@ -17,8 +17,8 @@
 <a class="contact-fab" href="contact.html">Contact me</a>
 
 <!-- the intro (pass 3): the ULJO mark comes as a thin outline drawn across, left to right, then fills white, as the
-     Underground Lab's name does; "My personal, personal portfolio" and his name come in under it. All of it in 2.9 s
-     (pass 4: a second longer), played by pass3.css (transform and opacity only). Pass 4: the mark stands exactly where
+     Underground Lab's name does; "My personal, personal portfolio" and his name come in under it. All of it in 3.9 s
+     (pass 4 and pass 5: a second longer each time), played by pass3.css (transform and opacity only). Pass 4: the mark stands exactly where
      the title screen's mark stands (left, not centred: the script after the menu measures it), so it hands over to it
      without a jump. Skipped coming back from another page of the site. -->
 <div class="intro intro--draw" data-intro aria-hidden="true">
@@ -92,7 +92,8 @@
     <canvas class="hero__world" data-world aria-hidden="true"></canvas>
 
 
-    <!-- the menu, like a game's title screen: the mark, then Playground / Projects / My Universe / Blog / Contact (pass 4) -->
+    <!-- the menu, like a game's title screen: the mark, then Playground / Projects / My Universe / Contact (pass 4; pass 5:
+         Blog taken out of this menu for now: the bar at the top keeps it) -->
     <nav class="hero-menu" data-hero-menu aria-label="Primary">
       <div class="hero-menu__mark">
         <div class="hero-menu__smoke" aria-hidden="true"></div>
@@ -102,7 +103,6 @@
         <li><a class="hero-menu__item" href="#playground" data-world-play>Playground</a></li>
         <li><a class="hero-menu__item" href="#work">Projects</a></li>
         <li><a class="hero-menu__item" href="about.html">My Universe</a></li>
-        <li><a class="hero-menu__item" href="blog.html">Blog</a></li>
         <li><a class="hero-menu__item" href="contact.html">Contact</a></li>
       </ul>
     </nav>
@@ -244,8 +244,8 @@
            picture closes into a tall frame and moves to the side, and then the words come beside it -->
       <div class="lab__why lab__why--split lab__why--photo" data-lab-why>
         <div class="lab__why-words">
-          <!-- pass 4: the whole sentence in the lab's blue, written as its name is (it was "the music" alone) -->
-          <p class="lab__why-text lab__why-text--blue" data-why-music><span class="lab__why-line">I tend to look for</span> <span class="lab__why-line">the music in everything.</span></p>
+          <!-- pass 5: "I tend to look for" plain white; only "the music in everything." in the lab's blue, written as its name is -->
+          <p class="lab__why-text"><span class="lab__why-line">I tend to look for</span> <span class="lab__why-line lab__why-line--blue" data-why-music>the music in everything.</span></p>
           <p class="lab__why-sign">All love, Jaime.</p>
         </div>
         <figure class="lab__why-pic"><img src="assets/img/me-forest-wide.webp" width="1920" height="1080" alt="Jaime crouching in an autumn forest, hood up, playing a ten-string guitar among fallen yellow leaves" decoding="async"><figcaption><b>Jaime Olivares</b><span>Human, UX Designer, Musician</span></figcaption></figure>
@@ -273,11 +273,11 @@
             </div>
           </div>
           <div class="show__stage">
-            <div class="dev dev--phone" data-dev data-w="440" data-h="956" data-top="52" data-bottom="22" data-bar="#0e0f0d" data-ink="light">
+            <div class="dev dev--phone" data-dev data-w="440" data-h="956">
               <div class="dev__front">
                 <div class="dev__glass">
                   <img class="dev__poster" src="assets/img/blocks/recyco-poster.webp?v=2" width="440" height="956" alt="Recyco: its first screen" decoding="async">
-                  <iframe data-src="assets/proto/recyco.html" width="440" height="956" title="Recyco, the app, try it" tabindex="-1"></iframe>
+                  <iframe data-src="assets/proto/recyco.html?inphone" width="440" height="956" title="Recyco, the app, try it" tabindex="-1"></iframe>
                 </div>
               </div>
               <div class="dev__back" aria-hidden="true"></div>
@@ -297,11 +297,11 @@
             </div>
           </div>
           <div class="show__stage">
-            <div class="dev dev--phone" data-dev data-w="402" data-h="874" data-top="52" data-bottom="22" data-bar="#D9D9D4">
+            <div class="dev dev--phone" data-dev data-w="402" data-h="874">
               <div class="dev__front">
                 <div class="dev__glass">
                   <img class="dev__poster" src="assets/img/blocks/track-on-poster.webp" width="402" height="874" alt="Track On: its first screen" decoding="async">
-                  <iframe data-src="assets/proto/track-on/index.html" width="402" height="874" title="Track On, the app, try it" tabindex="-1"></iframe>
+                  <iframe data-src="assets/proto/track-on/index.html?inphone" width="402" height="874" title="Track On, the app, try it" tabindex="-1"></iframe>
                 </div>
               </div>
               <div class="dev__back" aria-hidden="true"></div>
@@ -366,16 +366,16 @@
     <div class="carousel__stage">
       <div class="carousel__track">
         <button class="slide" type="button" data-caption="Groove Yard" data-year="2026" data-note="Pop-up at Café Cantinova: a curated vinyl and book sale with a live DJ. Saturday 23 May, 12 to 6 PM, 4035 Saint-Ambroise, Montreal. Made with Audiophonie and Reverb.">
-          <img src="assets/img/poster-01-groove-yard.jpg" alt="Groove Yard pop-up poster">
+          <img src="assets/img/poster-01-groove-yard.jpg" width="1600" height="2471" alt="Groove Yard pop-up poster">
         </button>
         <button class="slide" type="button" data-caption="Piranhas ÉTS" data-year="2026" data-note="Season launch for the Piranhas ÉTS flag-football team, 2026. Collège St-Jean-Vianney, Sunday 13 September.">
-          <img src="assets/img/poster-02-piranhas.jpg" alt="Piranhas ÉTS flag-football season poster">
+          <img src="assets/img/poster-02-piranhas.jpg" width="1600" height="2000" alt="Piranhas ÉTS flag-football season poster">
         </button>
         <button class="slide" type="button" data-caption="Krispy Kreme" data-year="2025" data-note="Doughnut fundraiser for the industrial design students. Thursday 14 November in the main hall: 1 for $2, 6 for $8, 12 for $15.">
-          <img src="assets/img/poster-03-krispy-kreme.jpg" alt="Krispy Kreme fundraiser poster">
+          <img src="assets/img/poster-03-krispy-kreme.jpg" width="1600" height="2472" alt="Krispy Kreme fundraiser poster">
         </button>
         <button class="slide" type="button" data-caption="Soirée jeux de société" data-year="2025" data-note="Board-game night at l’Exode. Friday 8 November from 18:45: drinks, snacks and games, room A3.84.">
-          <img src="assets/img/poster-04-jeux-de-societe.jpg" alt="Board-game night poster">
+          <img src="assets/img/poster-04-jeux-de-societe.jpg" width="1600" height="2472" alt="Board-game night poster">
         </button>
       </div>
     </div>
@@ -433,5 +433,6 @@
 <script src="assets/js/feel.js?v=71"></script>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
 <script type="module" src="assets/js/world.js?v=192"></script>
+<script type="module" src="assets/js/phone3d.js?v=1"></script>
 </body>
 </html>

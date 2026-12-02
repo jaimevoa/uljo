@@ -303,8 +303,8 @@ async function start() {
     const N = 900, p = [], c = [], s = [], ph = [], col = new THREE.Color();
     for (let i = 0; i < N; i++) {
       const d = anyDir(); p.push(d.x * 280, d.y * 280, d.z * 280);
-      col.set([0x6fe6ff, 0xbff4ff, 0xffffff, 0xff9fb8, 0xffe38a, 0xc9a2ff][Math.floor(rnd() * 6)]);
-      const big = rnd() < .12, k = big ? rr(3.2, 6) : rr(.8, 2.4);
+      col.set([0xffffff, 0xeaf3ff, 0xdcefff, 0xfff4e0, 0xffffff, 0xe6ecff][Math.floor(rnd() * 6)]);      // pass 4: only stars — no big coloured ones (they read as blue and yellow planets)
+      rnd(); const big = false, k = rr(.8, 2.4);
       c.push(col.r * k, col.g * k, col.b * k); s.push(big ? rr(9, 14) : rr(2.2, 4.6)); ph.push(rnd());
     }
     { let sd = 99; const r2 = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };      // pass 105: a thousand more, small and white-blue (its own dice: nothing else moves)
@@ -718,102 +718,97 @@ async function start() {
     return mat;
   };
   const grassChunks = [];
+  /* pass 5: real grass. He hated the bright painted blades on the dark ground: now photographed grass — five clumps and
+     two sprigs cut out of Poly Haven's scanned grass (grass_medium_01, grass_bermuda_01, CC0; scripts/pack_detail.py packs
+     them into public/textures/detail/grass_cards.jpg + grass_cards_a.png) — on three crossed cards each, standing where
+     the tufts and the blades stood (the same dice, so everything planted after them stays where it was), a dark natural
+     green over the real lawn (kit.js LAWN), lit like the ground, in the same wind. GRASS: tint = their colour (linear
+     multipliers of the photos), size = height in metres per unit of the old tuft size, blades = one card for this many
+     of the old single blades. */
+  const GRASS = { tint: [.2, .25, .28], size: .95, blades: 3, cut: .32 };
+  const GRASS_CELLS = [[0, .0244, .5, .25, 2.216], [.5, .0371, 1, .25, 2.349], [.0439, .25, .4551, .5, 1.645], [.5, .3154, 1, .5, 2.709], [.0566, .5, .4424, .75, 1.543], [.5137, .5, .7363, 1, .445], [.75, .6064, 1, 1, .635]];      // u0 v0 u1 v1 (v down the image), width/height
   {
-    /* tufts (a model from the web), planted by the thousand — only where the planet is a lawn, and in the open */
-    const src = prop('grass2')[0], g = src.geometry;
-    const N = lite ? 4200 : 9000, near = Math.round(N * .45);
-    const mat = windy(src.material.clone(), calm ? 0 : .011);
-    mat.emissiveMap = mat.map; mat.emissive = new THREE.Color(.02, .05, .016); mat.roughness = 1; mat.envMapIntensity = .15;      // painted more than lit: it stays green in any light
-    /* in patches, so the far side of the planet is not drawn (it is below the horizon) */
-    const K = 28, centres = [];
-    for (let i = 0; i < K; i++) { const y = 1 - 2 * (i + .5) / K, q = Math.sqrt(1 - y * y), a = i * 2.39996; centres.push({ c: V(q * Math.cos(a), y, q * Math.sin(a)), m: [], col: [], a: 0 }); }
-    const d = new THREE.Object3D(), c = new THREE.Color();
-    for (let i = 0, tries = 0; i < N && tries < N * 40; tries++) {
-      let dir;
-      if (i < near) { const r = Math.sqrt(rnd()) * 10, t = rnd() * 6.2832; dir = at(Math.cos(t) * r, Math.sin(t) * r); } else dir = anyDir();
-      if (!(land.kind(dir) & 1) || land.free(dir) < .1 || dir.y > .9982 || (dir.y < .97 && onTrail(dir, .95)) || inStation(dir)) continue;      // not on the lantern path      // a lawn, in the open, and not in the fire
-      const top = i < near; i++;
-      plant(d, dir, rnd() * 6.2832, R - ground(dir) + .02);
-      d.rotateX(rr(-.12, .12)); d.rotateZ(rr(-.12, .12));
-      const s = rr(.2, .34) * (top ? 1 : 1.3); d.scale.set(s * 1.45, s * rr(.75, 1.2), s * 1.45);
-      d.updateMatrix();
-      const k = rnd(), dry = rnd() < .12 ? .5 : 0;
-      c.setRGB(.11 + .07 * k + .14 * dry, .43 + .15 * k + .03 * dry, .15 + .07 * k);      // scene-rebuild pass 2: a deeper, more natural green (it was a bright lime)
-      let best = centres[0], bd = -2;
-      centres.forEach((ch) => { const q = ch.c.dot(dir); if (q > bd) { bd = q; best = ch; } });
-      best.m.push(d.matrix.clone()); best.col.push(c.clone()); best.a = Math.max(best.a, Math.acos(Math.min(1, bd)));
+    const tex = (f, srgb) => { const t = new THREE.TextureLoader().load(new URL('../../public/textures/detail/' + f, import.meta.url).href); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = lite ? 2 : 8; return t; };
+    /* one clump: three cards, 60 degrees apart, one unit tall and one wide (the instance makes them as wide as their photo) */
+    const pos = [], uv = [], col = [], nor = [], idx = [];
+    for (let q = 0; q < 3; q++) {
+      const a = q * Math.PI / 3, cx = Math.cos(a) * .5, cz = Math.sin(a) * .5, b = pos.length / 3;
+      [[0, -.06], [1, -.06], [0, 1], [1, 1]].forEach(([u, y]) => { pos.push((u * 2 - 1) * cx, y, (u * 2 - 1) * cz); uv.push(u, Math.max(0, y)); nor.push(0, 1, 0); const k = .28 + .72 * Math.pow(Math.max(0, y), .7); col.push(k, k, k * .96); });      // lit as the ground is; dark at the roots
+      idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
     }
-    centres.forEach((ch) => {
-      if (!ch.m.length) return;
-      const im = new THREE.InstancedMesh(g, mat, ch.m.length);
-      ch.m.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, ch.col[i]); });
-      im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im);
-      grassChunks.push({ mesh: im, c: ch.c, a: ch.a, full: ch.m.length });
-    });
-  }
-
-  /* pass 100: among the tufts, fine single blades by the thousand, leaning together in one wind that rolls across the
-     lawn (from the look test he liked: the grass that moves smoothly). Lit and shadowed like everything else here. */
-  {
-    const pos = [], col = [], nor = [], idx = [];
-    [[0, 0, 1], [2.1, .5, .82], [4.3, -.4, .9]].forEach(([yaw, lean, hk], b) => {      // three blades to a plant, each its own way
-      const cx = Math.cos(yaw), sx = Math.sin(yaw), base = pos.length / 3, W = .06, ox = (b - 1) * .09;      // (scene-rebuild pass 2: slimmer blades; it was .075)
-      [0, .34, .68, 1].forEach((h, r) => {
-        const w = W * (1 - h * .92), y = h * hk, bow = h * h * .22 * lean;
-        [-1, 1].forEach((sd) => {
-          if (r === 3 && sd === 1) return;
-          const lx = (r === 3 ? 0 : sd * w), lz = bow;
-          pos.push(ox + lx * cx - lz * sx, y, lx * sx + lz * cx); nor.push(0, 1, 0);      // lit as the ground is: soft, never black on one side
-          const k = .18 + .82 * Math.pow(h, .8); col.push(k * .96, k, k * .9);      // dark at the root, light toward the tip
-        });
-      });
-      for (let r = 0; r < 2; r++) { const a = base + r * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }      // scene-rebuild: each face once (they were stored twice, front and back): half the triangles, the material draws both sides
-      const a = base + 4; idx.push(a, a + 1, a + 2);
-    });
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
-    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, vertexColors: true, emissive: new THREE.Color(.012, .03, .01), envMapIntensity: .15, side: THREE.DoubleSide });
+    const base = { position: new THREE.Float32BufferAttribute(pos, 3), uv: new THREE.Float32BufferAttribute(uv, 2), normal: new THREE.Float32BufferAttribute(nor, 3), color: new THREE.Float32BufferAttribute(col, 3) };
+    const mat = new THREE.MeshStandardMaterial({ map: tex('grass_cards.jpg', true), alphaMap: tex('grass_cards_a.png', false), alphaTest: GRASS.cut, alphaToCoverage: true, side: THREE.DoubleSide,
+      vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: .1 });
     mat.onBeforeCompile = (sh) => {
-      sh.uniforms.uTime = uTime; sh.uniforms.uCursor = life.U.cursor; sh.uniforms.uFireP = life.U.fireP;
-      sh.fragmentShader = 'varying float vWarm;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(.95, .36, .07) * vWarm * .05;')
-        .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\n  normal *= faceDirection;\n#endif');      // (both sides lit alike, as before)
-      sh.vertexShader = 'uniform float uTime; uniform vec4 uCursor; uniform vec3 uFireP; varying float vWarm;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      sh.uniforms.uTime = uTime; sh.uniforms.uCursor = life.U.cursor; sh.uniforms.uFireP = life.U.fireP; sh.uniforms.uLift = kit.U.lift;
+      sh.fragmentShader = 'uniform float uLift; varying float vWarm;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uLift + vec3(.95, .36, .07) * vWarm * .05;')
+        .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\n  normal *= faceDirection;\n#endif');      // (both sides lit alike)
+      sh.vertexShader = 'uniform float uTime; uniform vec4 uCursor; uniform vec3 uFireP; attribute vec4 aCell; varying float vWarm;\n' + sh.vertexShader
+        .replace('#include <uv_vertex>', '#include <uv_vertex>\n  { vec2 cuv = vec2(mix(aCell.x, aCell.z, uv.x), mix(aCell.w, aCell.y, uv.y)); vMapUv = cuv; vAlphaMapUv = cuv; }')      // its cell of the atlas
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
         vWarm = 0.;
         #ifdef USE_INSTANCING
           vec3 ip = instanceMatrix[3].xyz, up = normalize(ip);
+          float asp = max(.2, (aCell.z - aCell.x) / max(1e-3, aCell.w - aCell.y));         // (the card is this much wider than tall)
           vec3 wd = normalize(cross(vec3(.35, 1., .2), up));                             // the wind goes round the planet
-          vec3 wl = normalize(transpose(mat3(instanceMatrix)) * wd);                     // …seen from this plant
+          vec3 wl = normalize(transpose(mat3(instanceMatrix)) * wd);                     // …seen from this clump
           float gust = sin(dot(ip, vec3(.5, .15, .38)) - uTime * 1.05) * .5 + .5;        // a slow wave across the lawn
           float sway = sin(uTime * 2.2 + ip.x * 3.1 + ip.z * 2.7 + ip.y) * .5;
-          float y2 = position.y * position.y * ${calm ? '0.' : '1.'};
-          transformed.xz += wl.xz * (.1 + gust * .3 + sway * .1) * y2;
-          transformed.y -= (.1 + gust * .3) * (.1 + gust * .3) * y2 * .35;                // bending, it comes down a little
+          float y2 = max(0., position.y) * max(0., position.y) * ${calm ? '0.' : '1.'};
+          transformed.xz += wl.xz * (.06 + gust * .2 + sway * .07) * y2 / asp;
+          transformed.y -= (.06 + gust * .2) * (.06 + gust * .2) * y2 * .3;
           { vec3 toC = ip - uCursor.xyz; float cd = length(toC), push = uCursor.w * (1. - smoothstep(.0, 1.15, cd)); vec3 pl = normalize(transpose(mat3(instanceMatrix)) * (toC / max(cd, 1e-3)));
-            transformed.xz += pl.xz * push * .62 * y2; transformed.y -= push * push * .2 * y2; }      // scene-rebuild: the blades lean away from the pointer
-          vWarm = (1. - smoothstep(.5, 3.6, distance(ip, uFireP))) * color.r;                     // …and their tips take the fire's light
+            transformed.xz += pl.xz * push * .45 * y2 / asp; transformed.y -= push * push * .15 * y2; }      // the grass leans away from the pointer
+          vWarm = (1. - smoothstep(.5, 3.6, distance(ip, uFireP))) * color.r;            // …and its tips take the fire's light
         #endif`);
     };
-    const N = lite ? 5200 : 16000, near = Math.round(N * .72);
+    mat.customProgramCacheKey = () => 'grass-cards';
+    /* in patches, so the far side of the planet is not drawn (it is below the horizon) */
     const K = 28, centres = [];
-    for (let i = 0; i < K; i++) { const y = 1 - 2 * (i + .5) / K, q = Math.sqrt(1 - y * y), a = i * 2.39996; centres.push({ c: V(q * Math.cos(a), y, q * Math.sin(a)), m: [], col: [], a: 0 }); }
-    const d = new THREE.Object3D(), c = new THREE.Color();
-    for (let i = 0, tries = 0; i < N && tries < N * 40; tries++) {
-      let dir;
-      if (i < near) { const r = Math.sqrt(rnd()) * 9, t = rnd() * 6.2832; dir = at(Math.cos(t) * r, Math.sin(t) * r); } else dir = anyDir();
-      if (!(land.kind(dir) & 1) || land.free(dir) < .1 || dir.y > .9982 || (dir.y < .97 && onTrail(dir, .95)) || inStation(dir)) continue;
-      i++;
-      plant(d, dir, rnd() * 6.2832, R - ground(dir) + .015);
-      const s = rr(.2, .36); d.scale.set(s, s * rr(.8, 1.25), s);
-      d.updateMatrix();
-      const k = rnd(), dry = rnd() < .1 ? 1 : 0;
-      const hue = rnd(); c.setRGB(.05 + .05 * k + .07 * dry + .025 * hue, .21 + .12 * k + .03 * dry, .07 + .05 * k + .035 * (1 - hue));      // scene-rebuild pass 2: deeper greens, some olive, some blue-green
+    for (let i = 0; i < K; i++) { const y = 1 - 2 * (i + .5) / K, q = Math.sqrt(1 - y * y), a = i * 2.39996; centres.push({ c: V(q * Math.cos(a), y, q * Math.sin(a)), m: [], col: [], cell: [], a: 0 }); }
+    const d = new THREE.Object3D(), c = new THREE.Color(), T = GRASS.tint;
+    const put = (dir, cell, h) => {
+      d.scale.set(h * cell[4], h, h * cell[4]); d.updateMatrix();
       let best = centres[0], bd = -2;
       centres.forEach((ch) => { const q = ch.c.dot(dir); if (q > bd) { bd = q; best = ch; } });
-      best.m.push(d.matrix.clone()); best.col.push(c.clone()); best.a = Math.max(best.a, Math.acos(Math.min(1, bd)));
+      best.m.push(d.matrix.clone()); best.col.push(c.clone()); best.cell.push(cell); best.a = Math.max(best.a, Math.acos(Math.min(1, bd)));
+    };
+    { /* the clumps, where the tufts stood (the tufts' dice, call for call) */
+      const N = lite ? 4200 : 9000, near = Math.round(N * .45);
+      for (let i = 0, tries = 0; i < N && tries < N * 40; tries++) {
+        let dir;
+        if (i < near) { const r = Math.sqrt(rnd()) * 10, t = rnd() * 6.2832; dir = at(Math.cos(t) * r, Math.sin(t) * r); } else dir = anyDir();
+        if (!(land.kind(dir) & 1) || land.free(dir) < .1 || dir.y > .9982 || (dir.y < .97 && onTrail(dir, .95)) || inStation(dir)) continue;      // a lawn, in the open, not on the lantern path, not in the fire
+        const top = i < near; i++;
+        plant(d, dir, rnd() * 6.2832, R - ground(dir) + .025);
+        d.rotateX(rr(-.12, .12)); d.rotateZ(rr(-.12, .12));
+        const s = rr(.2, .34) * (top ? 1 : 1.3), sy = rr(.75, 1.2);
+        const k = rnd(), dry = rnd() < .12 ? .5 : 0;
+        c.setRGB(T[0] * (.9 + .25 * k + .5 * dry), T[1] * (.92 + .2 * k + .12 * dry), T[2] * (.9 + .2 * k - .3 * dry));
+        put(dir, GRASS_CELLS[(i * 7 + Math.floor(k * 97)) % 5], s * GRASS.size * (.8 + .4 * (sy - .75) / .45));
+      }
+    }
+    { /* sprigs and small clumps, where the single blades stood (their dice, call for call; one card for GRASS.blades of them) */
+      const N = lite ? 5200 : 16000, near = Math.round(N * .72);
+      for (let i = 0, tries = 0; i < N && tries < N * 40; tries++) {
+        let dir;
+        if (i < near) { const r = Math.sqrt(rnd()) * 9, t = rnd() * 6.2832; dir = at(Math.cos(t) * r, Math.sin(t) * r); } else dir = anyDir();
+        if (!(land.kind(dir) & 1) || land.free(dir) < .1 || dir.y > .9982 || (dir.y < .97 && onTrail(dir, .95)) || inStation(dir)) continue;
+        i++;
+        plant(d, dir, rnd() * 6.2832, R - ground(dir) + .02);
+        const s = rr(.2, .36), sy = rr(.8, 1.25);
+        const k = rnd(), dry = rnd() < .1 ? 1 : 0, hue = rnd();
+        if (i % GRASS.blades) continue;
+        c.setRGB(T[0] * (.85 + .3 * k + .4 * dry + .15 * hue), T[1] * (.9 + .25 * k + .1 * dry), T[2] * (.85 + .25 * k + .15 * (1 - hue) - .3 * dry));
+        const sprig = (i / GRASS.blades) % 3 === 0, cell = GRASS_CELLS[sprig ? 5 + (Math.floor(k * 13) % 2) : (Math.floor(k * 13) % 2 ? 2 : 4)];
+        put(dir, cell, s * sy * (sprig ? 1.45 : .75));
+      }
     }
     centres.forEach((ch) => {
       if (!ch.m.length) return;
+      const g = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(base)) g.setAttribute(n, a); g.setIndex(idx);
+      const cells = new Float32Array(ch.m.length * 4); ch.cell.forEach((cl, i) => cells.set(cl.slice(0, 4), i * 4));
+      g.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 4));
       const im = new THREE.InstancedMesh(g, mat, ch.m.length);
       ch.m.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, ch.col[i]); });
       im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im);
@@ -971,6 +966,19 @@ async function start() {
   const sparkSeed = Array.from({ length: 34 }, () => ({ o: rnd(), a: rnd() * 6.2832, r: rr(.03, .16), s: rr(.5, 1.1), w: rr(.6, 1.6) }));
   const smoke = points(22, softMats[1]); smoke.renderOrder = 3;
   const flies = points(50, softMats[0]); flies.renderOrder = 6;      // pass 106: fewer (84), and blue
+  /* pass 5: droplets his feet throw up in the pond */
+  const splash = points(60, softMats[0]); splash.renderOrder = 6;
+  const drops = Array.from({ length: 60 }, () => ({ t: 9, life: 1, p: new THREE.Vector3(), v: new THREE.Vector3(), up: new THREE.Vector3() }));
+  let dropN = 0;
+  function splashAt(pos, n, k = 1) {
+    const up = v4s.copy(pos).normalize(), e1 = v5s.set(up.y, -up.x, 0); if (e1.lengthSq() < .01) e1.set(0, up.z, -up.y); e1.normalize(); const e2 = v6s.crossVectors(up, e1);
+    for (let i = 0; i < n; i++) {
+      const d = drops[dropN++ % drops.length], a = rnd() * 6.2832, sp = rr(.35, 1.0) * k;
+      d.t = 0; d.life = rr(.32, .62); d.p.copy(pos).addScaledVector(e1, Math.cos(a) * .06).addScaledVector(e2, Math.sin(a) * .06); d.up.copy(up);
+      d.v.copy(e1).multiplyScalar(Math.cos(a) * sp).addScaledVector(e2, Math.sin(a) * sp).addScaledVector(up, rr(1.1, 2.1) * k);
+    }
+  }
+  const v4s = new THREE.Vector3(), v5s = new THREE.Vector3(), v6s = new THREE.Vector3();
   const flySeed = Array.from({ length: 50 }, (_, i) => { const dir = i < 34 ? at(rr(-9, 9), rr(-9, 9)) : anyDir(); return { dir, g: land.hull(dir), h: rr(.35, 2.2), a: rnd() * 6.2832, s: rr(.2, .6), ax: V(rr(-1, 1), rr(-1, 1), rr(-1, 1)).normalize() }; });     // more of them over the lawn and its water
 
   /* ---------- Jaime: the Meshy character, moved by the animations made there ---------- */
@@ -2564,7 +2572,7 @@ async function start() {
       player.h += player.vy * dt; player.vy -= 11 * dt;
       if (player.h <= sup && player.vy <= 0) {
         player.h = sup; player.vy = 0;
-        if (player.wet) { sfx('water1', .22, .9); life.ripple(v1.copy(player.n).multiplyScalar(player.wet + .01), uTime.value); } else sfx('land', .26, .95);      // pass 4: he lands
+        if (player.wet) { sfx('water1', .22, .9); life.ripple(v1.copy(player.n).multiplyScalar(player.wet + .07), uTime.value); splashAt(v1, 16, 1.4); } else sfx('land', .26, .95);      // pass 4: he lands
       }
     } else { player.h = sup; player.vy = 0; }
     if (player.h < 1.0) for (let i = 0; i < obstacles.length; i++) {            // trunks, rocks and the fire are solid (not for someone up in the air)
@@ -2647,7 +2655,7 @@ async function start() {
     const st = player.stand * player.stand * (3 - 2 * player.stand);
     if (walking && inside.on) insideStep(dt); else if (walking && !Q.busy) walk(dt, t); else if (walking) { player.speed = 0; if (!Q.driving) keys.Space = false; }
     { const d0 = player.dip, lk = lakeAt(player.n), gr = ground(player.n);      // pass 4: he walks on the water: inside the rim its surface holds him (the land grid there is not the bed)
-      player.wet = lk > 0 ? lakeAt.lake.level + .012 : 0;
+      player.wet = lk > 0 ? lakeAt.lake.level - .06 : 0;      // pass 5: his feet go a little into the water (6 cm)
       player.dip += ((player.wet || gr) - R - player.dip) * (1 - Math.pow(.002, dt)); if (player.h > 0) player.h = Math.max(0, player.h - (player.dip - d0)); }      // up in the air (or on a stone) he keeps his true height when the ground under him dips
     /* pass 77: looking into the water was stiff — one short move, everything at once. Now it takes its time and is eased at
        both ends; the knees give first, then the back, then the head, and the eye only follows once he is leaning */
@@ -2739,6 +2747,12 @@ async function start() {
       life.shove(v1);                                        // scene-rebuild: they scatter from the pointer
       const k = (.35 + .65 * (.5 + .5 * Math.sin(d.a * 3.1))) * 8.5; setPt(flies, i, v1, .075, .3 * k, .62 * k, 1 * k, 1);      // pass 101: easier to see, a warmer green-white
     });
+    for (let i = 0; i < drops.length; i++) {               // pass 5: the splashes fly and fall
+      const d = drops[i];
+      if (d.t < d.life) { d.t += dt; d.v.addScaledVector(d.up, -9.8 * dt); d.p.addScaledVector(d.v, dt); const f = 1 - d.t / d.life; setPt(splash, i, d.p, .028 + .02 * f, .55 * f * 3, .8 * f * 3, 1 * f * 3, f); }
+      else setPt(splash, i, d.p, 0, 0, 0, 0, 0);
+    }
+    splash.geometry.attributes.position.needsUpdate = true; splash.geometry.attributes.aColor.needsUpdate = true; splash.geometry.attributes.aSize.needsUpdate = true;
     [sparks, smoke, flies].forEach((p) => { p.geometry.attributes.position.needsUpdate = true; p.geometry.attributes.aColor.needsUpdate = true; p.geometry.attributes.aSize.needsUpdate = true; });
 
     if (mode !== 'walk' && ptr.mouse && !calm && (mouse.x !== life.mx || mouse.y !== life.my)) {      // scene-rebuild: where the pointer touches the ground or the water
@@ -2958,10 +2972,10 @@ async function start() {
         lastStep = stepN;
         if (player.speed > .5 && player.h <= 0 && player.stand >= 1) {
           footstep(player.wet ? 'water' : 'grass');
-          if (player.wet) life.ripple(v1.copy(player.n).multiplyScalar(player.wet + .01).addScaledVector(player.fwd, .12), uTime.value);      // pass 4: the water rings round each step
+          if (player.wet) { life.ripple(v1.copy(player.n).multiplyScalar(player.wet + .07).addScaledVector(player.fwd, .12), uTime.value); splashAt(v1, player.speed > 3 ? 9 : 6, player.speed > 3 ? 1.15 : .8); }      // pass 4: the water rings round each step; pass 5: and splashes
         }
       }
-      if (player.wet && player.speed < .3 && t - (player.wetRing || 0) > 1.3) { player.wetRing = t; life.ripple(v1.copy(player.n).multiplyScalar(player.wet + .01), uTime.value); }      // and slowly round him standing
+      if (player.wet && player.speed < .3 && t - (player.wetRing || 0) > 1.3) { player.wetRing = t; life.ripple(v1.copy(player.n).multiplyScalar(player.wet + .07), uTime.value); }      // and slowly round him standing
     }
     for (let i = 0; i < PLACES.length; i++) { const g = PLACES[i].glow; g.material.uniforms.k.value = 0; }      // pass 104: no coloured auras over the places (it was ((nearP ? 1.5 : .8) + .25 sin) * blend)      // the little lights are for the walk: the picture at rest has none
     if (sayEl && !sayEl.hidden && sayUntil && t > sayUntil) sayDone();
