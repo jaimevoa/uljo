@@ -227,3 +227,21 @@ What was asked, and what changed:
   - "Let's connect" is bigger, and "Nice to meet you" is closer to the posters.
   - The top bar is a few pixels taller, and button hovers are snappy.
   - The wheel is handled from the very top of the page, so the first scroll doesn't stall.
+
+## Pass 5 (2026-12-02, late)
+
+- **Lab:**
+  - The real iPhone 17 Pro model is in place (CC BY 4.0, Ibrahim.Bhl; `assets/js/phone3d.js`, `public/models/phone/`; 8.4 MB down to 595 KB).
+  - The devices rest tilted (24° yaw), with the "Try prototype" buttons beside them.
+  - Recyco and Track On fill the iPhone screen exactly (`?inphone` mode).
+- **Page:**
+  - Blog is out of the title menu, and the intro ends at 3.9 s.
+  - There are 8 lab fireflies, and only "the music in everything." is blue.
+  - The posters keep their true shape in a real coverflow perspective, and every gesture moves one poster.
+- **World:**
+  - Only small white stars are left in the sky.
+  - His feet sink 6 cm into the pond, and droplets splash at each step and when he lands.
+  - There are 56 glowing mushrooms and 156 glowing flowers through the whole forest.
+  - The lawn is a real photo of forest ground (Poly Haven, CC0), and the neon blades are replaced by scanned grass clumps.
+  - The rocks have real stone colour.
+  - Everything stands on the lowest point of the visible terrain under it, so nothing floats.

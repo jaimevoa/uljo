@@ -443,7 +443,7 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
       const ti = (oldInfo && (oldInfo.camp || oldInfo.trees) || []).find((t) => t.id === o.name);
       if (ti && ti.dir && ti.ground_radius) {
         const d = firDir[o.name].clone().normalize(), rt = Math.max(.25, (ti.trunk_radius_m || .25) * 1.6), t1 = (Math.abs(d.y) < .9 ? V(0, 1, 0) : V(1, 0, 0)).cross(d).normalize(), t2 = d.clone().cross(t1);
-        let lo = kit.surface(d); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.2832; lo = Math.min(lo, kit.surface(d.clone().multiplyScalar(R).addScaledVector(t1, Math.cos(a) * rt).addScaledVector(t2, Math.sin(a) * rt).normalize())); }
+        let lo = kit.surface(d); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.2832, q = d.clone().multiplyScalar(R).addScaledVector(t1, Math.cos(a) * rt).addScaledVector(t2, Math.sin(a) * rt).normalize(); if (lakeAt(q) <= -.05) lo = Math.min(lo, kit.surface(q)); }
         const drop = ti.ground_radius - .18 - lo; if (drop > 0) { o.position.addScaledVector(d, -drop); o.updateMatrix(); o.updateMatrixWorld(true); }
       }
       kit.parts.push(o);
@@ -487,10 +487,16 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
       if (lakeAt(dir) > -.05) r = ground(dir) - sink;
       else {
         const rf = Math.max(.04, Math.min(baseR, Math.min(A.size[0], A.size[2]) * .45) * s);      // (the narrow way: a log lies across the slope)
-        const t1 = (Math.abs(dir.y) < .9 ? V(0, 1, 0) : V(1, 0, 0)).cross(dir).normalize(), t2 = dir.clone().cross(t1);
+        let t1 = (Math.abs(dir.y) < .9 ? V(0, 1, 0) : V(1, 0, 0)).cross(dir).normalize(), t2 = dir.clone().cross(t1);
+        for (let it = 0, wet = 1; it < 4 && wet; it++) {   // a foot that reaches over the water steps back onto the bank (it hung over the lake bed)
+          const push = V(0, 0, 0); wet = 0;
+          for (let k = 0; k < 12; k++) { const a = k / 12 * 6.2832; tq.copy(t1).multiplyScalar(Math.cos(a)).addScaledVector(t2, Math.sin(a)); const q = dir.clone().multiplyScalar(R).addScaledVector(tq, rf).normalize(); if (lakeAt(q) > -.05) { push.add(tq); wet++; } }
+          if (wet) { dir.addScaledVector(push.normalize(), -rf * .45 / R).normalize(); t1 = (Math.abs(dir.y) < .9 ? V(0, 1, 0) : V(1, 0, 0)).cross(dir).normalize(); t2 = dir.clone().cross(t1); }
+        }
         const g0 = kit.surface(dir); let lo = g0, hi = lo;
         for (let k = 0; k < 8; k++) for (const f of [1, .5]) {
           const a = (k + f) / 8 * 6.2832; tq.copy(dir).multiplyScalar(R).addScaledVector(t1, Math.cos(a) * rf * f).addScaledVector(t2, Math.sin(a) * rf * f).normalize();
+          if (lakeAt(tq) > -.05) continue;                    // (not the lake bed: a tree on the bank stands on the bank)
           const h = kit.surface(tq); lo = Math.min(lo, h); hi = Math.max(hi, h);
         }
         r = Math.max(lo, g0 - .4 * A.size[1] * s) - sink - Math.min(.2, (hi - lo) * slopeK, .15 * A.size[1] * s);      // never sunk by more than a share of its height

@@ -26,8 +26,8 @@ import { DRACOLoader } from '../vendor/DRACOLoader.js';
 import { makeQuests } from './quests.js?v=20';
 import { MeshoptSimplifier } from '../vendor/meshopt_simplifier.js';      // pass 104: a light copy of the fir
 import { swapTrees, liteFir, YARD } from './planet-trees.js?v=1';
-import { buildKit, KIT, crispen } from './scene/kit.js?v=4';
-import { makeWater, makeLife, LIFE } from './scene/life.js?v=4';      // scene-rebuild: the water, the moon, pollen, smoke, window light, and the scene's answers to the pointer and the menu       // scene-rebuild: the planet from separate pieces (terrain, cabin, instanced models)
+import { buildKit, KIT, crispen } from './scene/kit.js?v=5';
+import { makeWater, makeLife, LIFE } from './scene/life.js?v=5';      // scene-rebuild: the water, the moon, pollen, smoke, window light, and the scene's answers to the pointer and the menu       // scene-rebuild: the planet from separate pieces (terrain, cabin, instanced models)
 
 const hero = document.querySelector('[data-hero]');
 const canvas = document.querySelector('[data-world]');
