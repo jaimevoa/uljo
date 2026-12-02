@@ -139,15 +139,16 @@ const DETAIL_MASK = {
      tile      multiplies every tile size; strength multiplies relief and shade; oct overrides the larger layer's weight
      scale     metres per model unit (a scaled model)
      frame     a Matrix3 that turns the model's coordinates so that its "up" is +Y (the grain runs along it)
+     grain     'level': the grain runs level instead of up (walls of horizontal logs or boards)
    Works on any MeshStandardMaterial with or without its own onBeforeCompile (it is kept, and runs first); instanced
    models get each instance's scale and a different patch of the photo. Returns the material. */
-const MAT3 = new THREE.Matrix3(), crispU = new WeakMap(), key0 = (o) => [o.a, o.b, o.mask].join(',');
+const MAT3 = new THREE.Matrix3(), LEVEL = new THREE.Matrix3().makeRotation(Math.PI / 2), crispU = new WeakMap(), key0 = (o) => [o.a, o.b, o.mask].join(',');
 export function crispen(mat, o = {}) {
   if (!mat || crispU.has(mat)) return mat;
   const A = o.a && DETAIL[o.a], B = o.b && DETAIL[o.b]; if (!A && !B) return mat;
   const k = o.strength ?? 1, tile = o.tile ?? 1;
   const v4 = (D) => new THREE.Vector4(1 / (D.tile * tile), D.nrm * k, D.shade * k, detailLite ? 0 : o.oct ?? D.oct ?? 0);
-  const un = { uDM: { value: new THREE.Vector4(o.lo ?? 1, o.hi ?? 1.5, 0, DETAIL.far) }, uDF: { value: (o.frame || MAT3).clone() }, uDS: { value: o.scale ?? 1 } };
+  const un = { uDM: { value: new THREE.Vector4(o.lo ?? 1, o.hi ?? 1.5, 0, DETAIL.far) }, uDF: { value: (o.frame || MAT3).clone().premultiply(o.grain === 'level' ? LEVEL : MAT3) }, uDS: { value: o.scale ?? 1 } };
   if (A) Object.assign(un, { tDA: detailUniform(o.a), uDA: { value: v4(A) } });
   if (B) Object.assign(un, { tDB: detailUniform(o.b), uDB: { value: v4(B) } });
   mat.userData.crisp = key0(o); crispU.set(mat, un);            // (a plain string in userData: a cloned material copies it as JSON)

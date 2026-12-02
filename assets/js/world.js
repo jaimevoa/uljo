@@ -26,7 +26,7 @@ import { DRACOLoader } from '../vendor/DRACOLoader.js';
 import { makeQuests } from './quests.js?v=20';
 import { MeshoptSimplifier } from '../vendor/meshopt_simplifier.js';      // pass 104: a light copy of the fir
 import { swapTrees, liteFir, YARD } from './planet-trees.js?v=1';
-import { buildKit, KIT } from './scene/kit.js?v=4';
+import { buildKit, KIT, crispen } from './scene/kit.js?v=4';
 import { makeWater, makeLife, LIFE } from './scene/life.js?v=4';      // scene-rebuild: the water, the moon, pollen, smoke, window light, and the scene's answers to the pointer and the menu       // scene-rebuild: the planet from separate pieces (terrain, cabin, instanced models)
 
 const hero = document.querySelector('[data-hero]');
@@ -427,7 +427,7 @@ async function start() {
     planetParts.forEach((m) => { if (m.geometry.boundingSphere.center.distanceTo(o) < m.geometry.boundingSphere.radius + 1.2) m.material = cutMat; });
     /* the door: hinge at its left edge, swinging out onto the step */
     const W_ = S + q.grow[0], H_ = H + q.grow[1];
-    doorWood = doorWood || new THREE.MeshStandardMaterial({ map: planks(5, '#7a4a28', 'rgba(30,14,4,.75)'), roughness: .82 }); const wood = doorWood, edge = new THREE.MeshStandardMaterial({ color: 0x4b2a14, roughness: .9 });
+    doorWood = doorWood || crispen(new THREE.MeshStandardMaterial({ map: planks(5, '#7a4a28', 'rgba(30,14,4,.75)'), roughness: .82 }), { a: 'wood', tile: .8 }) || doorWood; const wood = doorWood, edge = new THREE.MeshStandardMaterial({ color: 0x4b2a14, roughness: .9 });
     if (doorFrame) scene.remove(doorFrame);
     const frame = doorFrame = framed(ex, ey, ez, o.clone().addScaledVector(ex, -W_ / 2).addScaledVector(ey, -H_ / 2).addScaledVector(ez, q.td - (q.t0 + q.t1) / 2)), pivot = new THREE.Group(); frame.add(pivot);
     const leaf = new THREE.Mesh(new THREE.BoxGeometry(W_, H_, .06), [edge, edge, edge, edge, wood, wood]); leaf.position.set(W_ / 2, H_ / 2, 0); leaf.castShadow = true; leaf.receiveShadow = true; pivot.add(leaf);
@@ -462,7 +462,7 @@ async function start() {
     landU.uCutB.value.makeBasis(ex.clone().multiplyScalar(Lx / 2 + .3), ey.clone().multiplyScalar(.32), ez.clone().multiplyScalar(Lz / 2 + .3)).setPosition(mid.clone().multiplyScalar(top - .2)).invert();      // the painted planks are not drawn
     if (hatchFrame) scene.remove(hatchFrame);
     const frame = hatchFrame = framed(ex, ey, ez, mid.clone().multiplyScalar(top - T / 2).addScaledVector(ex, -Wx / 2)), pivot = new THREE.Group(); frame.add(pivot);
-    hatchWood = hatchWood || new THREE.MeshStandardMaterial({ map: planks(4, '#6e4426', 'rgba(25,12,4,.8)'), roughness: .85 }); const wood = hatchWood, edge = new THREE.MeshStandardMaterial({ color: 0x3f2410, roughness: .9 });
+    hatchWood = hatchWood || crispen(new THREE.MeshStandardMaterial({ map: planks(4, '#6e4426', 'rgba(25,12,4,.8)'), roughness: .85 }), { a: 'wood', tile: .8 }) || hatchWood; const wood = hatchWood, edge = new THREE.MeshStandardMaterial({ color: 0x3f2410, roughness: .9 });
     const lid = new THREE.Mesh(new THREE.BoxGeometry(Wx, T, Wz), [edge, edge, wood, wood, edge, edge]); lid.position.set(Wx / 2, 0, 0); lid.castShadow = true; lid.receiveShadow = true; pivot.add(lid);
     [-.3, .3].forEach((f) => { const st = new THREE.Mesh(new THREE.BoxGeometry(Wx * .9, .02, .08), iron); st.position.set(Wx / 2, T / 2 + .006, Wz * f); pivot.add(st); });
     const ring = new THREE.Mesh(new THREE.TorusGeometry(.085, .016, 8, 24), iron); ring.rotation.x = Math.PI / 2; ring.position.set(Wx * .78, T / 2 + .016, 0); pivot.add(ring);
@@ -1319,7 +1319,12 @@ async function start() {
   /* the records he loves, in the cabinet (the first stands on top, face out). A record is { title, artist, color }. */
   const HOME_ALBUMS = [{ title: 'Desiderium', artist: 'Jaime', color: '#d8572a' }];
   /* pass 4: a letter on the record cabinet: the story of how he got her, in his words (to be filled in with his story) */
-  const HOME_LETTER = { title: 'How I got her', lines: ['Dear visitor,', 'This is where I\u2019ll tell you how I got her.', 'I\u2019m still writing it. Come back soon.'], sign: 'Jaime' };
+  const HOME_LETTER = { title: 'How I got her', lines: [
+    'Dear visitor,',
+    'It was a late night by the river, the kind where the fire is almost out and you keep playing anyway. A small blue light came out of the dark and circled my guitar, round and round the sound hole, as if it was listening.',
+    'When I stopped, it dimmed. When I played again, it glowed. So I kept playing until the sky turned pale, and by morning it was still there, sitting on the neck of the guitar.',
+    'I called her Evi. She has followed me ever since: through the portal, all the way to this little planet. She knows every corner of it now, and she likes showing it to people like you.',
+    'Be kind to her. She\u2019s the best thing the music ever brought me.'], sign: 'Jaime' };
   {
     const flatM = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .85 }, o));
     const add = (geo, mat, x, y, z, parent) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
@@ -1439,7 +1444,7 @@ async function start() {
       new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = new URL('../img/about/desiderium-640.webp', import.meta.url).href; }),
       loadGLB('../models/tv.glb?v=1').catch(() => null)]).then(([g, map, tt, cover, tv]) => {
       const m = g.scene; m.scale.setScalar(HS); m.position.y = -HFLOOR * HS;
-      m.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; const mt = o.material; mt.metalness = 0; mt.roughness = .9; mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.46, .41, .36); mt.envMapIntensity = .2; if (mt.map) mt.map.anisotropy = 8; } });
+      m.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; const mt = o.material; mt.metalness = 0; mt.roughness = .9; mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.46, .41, .36); mt.envMapIntensity = .2; if (mt.map) mt.map.anisotropy = 8; crispen(mt, { b: 'wood', mask: 'brown', lo: 1.4, hi: 2.2, scale: HS, tile: 2, strength: 1.6, grain: 'level' }); } });      // pass 4: real wood grain on the logs
       elev.group.add(m); home.map = map;
       if (cover && home.sleeve) { const ct = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 512; c.getContext('2d').drawImage(cover, 0, 0, 512, 512); return c; })()); ct.colorSpace = THREE.SRGBColorSpace; ct.anisotropy = 8; const sm = home.sleeve.material; sm.map = ct; sm.emissiveMap = ct; sm.color.set(0xffffff); sm.needsUpdate = true; }
       if (tv) {                                              // scene-rebuild pass 3: his old television, on its own little desk, playing the Dolomites
@@ -1809,7 +1814,7 @@ async function start() {
   const gov = { level: 0, acc: 0, n: 0, last: 0, scale: 1 };
   function ease() {                                        // every level sets everything, so it can go both ways
     const L = gov.level, sm = L >= 1 ? 1024 : (lite ? 1024 : 2048);
-    gov.scale = [1, .9, .8, .7, .6][L];                      // pass 101: it never goes as soft as before (he looked blurred from afar); it was down to .46
+    gov.scale = [1, 1, .92, .84, .75][L];      // pass 4: sharper (the first step only lowers the shadow map)                      // pass 101: it never goes as soft as before (he looked blurred from afar); it was down to .46
     if (key.shadow.mapSize.x !== sm) { key.shadow.mapSize.set(sm, sm); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } }
     grassChunks.forEach((ch) => {
       const rs = L < 1; if (ch.mesh.receiveShadow !== rs) { ch.mesh.receiveShadow = rs; ch.mesh.material.needsUpdate = true; }   // the ground under it still takes them
@@ -1848,8 +1853,8 @@ async function start() {
     if (!r.width || !r.height) return;
     if (Math.abs(r.width - cssW) < 1 && Math.abs(r.height - cssH) < 1) return;
     cssW = r.width; cssH = r.height;
-    const cap = lite ? 1.4e6 : 3.6e6;                    // pass 71: a Retina screen gets most of its pixels (it was 1.7 M, soft)
-    const s = dbg.scale || Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2, Math.sqrt(cap / (cssW * cssH))) * gov.scale;
+    const cap = lite ? 2.4e6 : 6.2e6;      // pass 4: crisper (it was 1.4 M / 3.6 M)                    // pass 71: a Retina screen gets most of its pixels (it was 1.7 M, soft)
+    const s = dbg.scale || Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(cap / (cssW * cssH))) * gov.scale;
     const w = Math.max(8, Math.round(cssW * s)), h = Math.max(8, Math.round(cssH * s));
     renderer.setSize(w, h, false); rtScene.setSize(w, h); bufH = h; life.U.bufH.value = h;
     rtB.forEach((rt, i) => rt.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1))));
