@@ -6,12 +6,12 @@
 import * as THREE from 'three';
 
 export const LIFE = {
-  water: { deep: [.02, .15, .30], shallow: [.07, .62, .68], shoreGlow: 1.0, foam: .8, clear: .5, swell: .011, mirror: .42 },      // mirror: how much of the sky it shows when seen from low (1 = a real mirror, which hides its own colour)
+  water: { deep: [.012, .05, .062], shallow: [.07, .2, .19], shoreGlow: .12, foam: .28, clear: .14, swell: .011, mirror: .5 },      // pass 6: a real pond's colour — dark teal-green, clear at the edge so the bed and stones show (it was glowing cyan)      // mirror: how much of the sky it shows when seen from low (1 = a real mirror, which hides its own colour)
   ripple: { speed: 1.25, life: 3.4, gap: .42 },             // rings from the pointer: metres/second, seconds, metres moved between two rings
   cursor: { radius: 1.15, hold: 1.4 },                      // grass leans away within this many metres; seconds the push lasts after the pointer stops
   pollen: 44, chimney: 14, dippers: 2,                      // counts: glowing motes, smoke puffs, fireflies that touch the pond
   moon: { dir: [.061, .026, -.998], size: 4.0, glow: .5 },     // where it stands in the title picture (a thin crescent by the last of the sunset)
-  intro: { seconds: 3.6, back: 5.2, up: .9 },                // the camera glides in from this far behind and above while the picture comes out of the dark
+  intro: { seconds: 3.6, back: 0, up: 0 },                  // pass 6: no glide in at the opening (it read as a zoom bug)                // the camera glides in from this far behind and above while the picture comes out of the dark
   breathe: { pos: .03, rot: .0014, period: 11 },             // the idle drift of the camera
   tilt: { yaw: .016, pitch: .010 },
   orbit: { yaw: .045, pitch: .02, drift: .022, period: 19 },   // pass 3: the eye swings round the camp (radians): with the pointer, and slowly by itself                          // how much the camera turns toward the pointer (radians at the edge of the screen)
@@ -61,7 +61,7 @@ export function makeWater({ time, noise, reflTexture, texMat, FIRE }) {
         float fr = pow(1. - clamp(dot(nw, v), 0., 1.), 3.);
         vec3 rd = reflect(-v, nw), sun = normalize(uSun);
         /* what it mirrors: the dusk, a few stars, the moon; the fire's long glint; the cabin's windows */
-        vec3 sky = mix(vec3(.03, .09, .24), vec3(.42, .17, .24), pow(clamp(.5 + .5 * dot(rd, sun), 0., 1.), 3.));
+        vec3 sky = mix(vec3(.012, .016, .03), vec3(.16, .08, .14), pow(clamp(.5 + .5 * dot(rd, sun), 0., 1.), 3.));      // pass 6: a night sky's reflection, not blue
         float st = step(.9965, hash(floor(rd * 70.))) * (.6 + .4 * sin(time * 2.3 + rd.x * 40.)); sky += vec3(.7, .8, 1.) * st * .55 * calm;
         float mo = max(dot(rd, uMoon), 0.); sky += vec3(.75, .85, 1.) * (pow(mo, 900.) * 3.5 + pow(mo, 60.) * .22);
         vec3 col = mix(sky, texture2DProj(tRefl, vP + vec4(gr * .9, 0., 0.) * vP.w).rgb, refl);
@@ -75,12 +75,12 @@ export function makeWater({ time, noise, reflTexture, texMat, FIRE }) {
         /* its body: glowing cyan where it is shallow, deep blue in the middle; clear enough at the shore to show the bed */
         float sh = 1. - smoothstep(0., 1.5, vIn);
         vec3 body = mix(uDeep, uShallow, pow(sh, 1.6)) + uShallow * pow(sh, 5.) * uK.x;
-        float bodyA = mix(.9, uK.z, pow(sh, 2.)) * (1. - .6 * look);
+        float bodyA = mix(.7, uK.z, pow(sh, 1.4)) * (1. - .6 * look);      // pass 6: see-through, more so toward the edge
         float a = clamp(.06 + .75 * fr * mix(uMirror, 1., look) + .76 * look * refl + (sF + sS + sC) * .4, 0., .97);
         col = mix(body, col, clamp(a / max(a + bodyA * (1. - a), 1e-3), 0., 1.)); a = a + bodyA * (1. - a);
         /* a soft bright line where the water meets the land, the crests of the rings */
         float foam = smoothstep(.2, .015, vIn) * (.6 + .4 * sin(time * 1.3 + p.x * 3. + n1.r * 7.)) * (1. - look);
-        col += vec3(.32, .82, .9) * foam * uK.y + vec3(.4, .85, 1.) * (ring * .1 + lap * .16) * (1. - look);
+        col += vec3(.45, .6, .6) * foam * uK.y + vec3(.5, .7, .75) * (ring * .1 + lap * .16) * (1. - look);
         a = clamp(a + foam * .35, 0., .97) * smoothstep(-.07, .02, vIn);
         gl_FragColor = vec4(col, a);
       }`

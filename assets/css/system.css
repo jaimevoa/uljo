@@ -3189,9 +3189,10 @@ html .lab__halo,html .lab__halo *{font-family:var(--hf,inherit)!important;letter
 .world-letter__close{height:2.6rem;padding:0 1.2rem;border:0;border-radius:99rem;background:#e8dbc3;color:#17130d;font:600 .95rem/1 var(--font);cursor:pointer}
 .world-letter__close:hover{background:#f2e7d3}
 /* ============================================================
-   SCENE REBUILD — PASS 5: the lab's phones are a real iPhone. phone3d.js draws the model in a canvas (.dev3d) just under each phone,
-   posed from the phone's own transform; the live screen (.dev__glass) stays the page, laid exactly on the model's display. Once the
-   model is there (.dev.is-3d) the CSS body is put away; without WebGL or the model, none of this applies and the CSS phone stays.
+   SCENE REBUILD — PASS 5: the lab's phones are a real iPhone, its two screens a real aluminium tablet. phone3d.js draws the model in
+   a canvas (.dev3d) just under each device, posed from the device's own transform; the live screen (.dev__glass) stays the page, laid
+   exactly on the model's display. Once the model is there (.dev.is-3d) the CSS body is put away; without WebGL or the model, none of
+   this applies and the CSS device stays.
    ============================================================ */
 .dev3d{position:absolute;left:0;top:0;z-index:0;display:block;pointer-events:none;transform-origin:0 0}
 .dev.is-3d > .dev__slice,.dev.is-3d > .dev__wall,.dev.is-3d > .dev__back{display:none}
@@ -3201,8 +3202,12 @@ html .lab__halo,html .lab__halo *{font-family:var(--hf,inherit)!important;letter
 .dev.is-3d .dev__front > .dev__shade,.dev.is-3d .dev__front > .dev__spec{inset:var(--bz);border-radius:var(--gr3d,var(--gr))}
 /* landed: its soft shadow and glow start at the model's outline, not inside it */
 .dev.is-3d .dev__front::before{inset:var(--out3d-y,-1px) var(--out3d-x,-1px);border-radius:var(--r3d,var(--r))}
-/* Try prototype beside its device (Jaime): on wide screens the words move up so their buttons are level with the device's middle
-   (main.js alignActs sets --act-y); narrower, the buttons stand beside the device, stacked; on a phone, just under it */
+/* the glare on the glass reads on every app: a white sweep shows on a dark screen (Recyco), but on a light one (Track On, Easy-Checkout)
+   it vanished; a faint dark trailing edge makes the same sweep visible there too, without dimming the app */
+.dev.is-3d .dev__spec{mix-blend-mode:normal}
+.dev.is-3d .dev__spec b{background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.22) 26%,rgba(255,255,255,.85) 46%,rgba(255,255,255,.3) 57%,rgba(16,20,28,.55) 67%,rgba(16,20,28,0) 84%)}
+/* Try prototype beside its device (Jaime): on wide screens the words and their buttons, beside the device, are centred on the screen's
+   height (main.js alignActs sets --act-y); narrower, the buttons stand beside the device, stacked; on a phone, just under it */
 @media (min-width:52.01em){.show__text{translate:0 var(--act-y,0px)}}
 @media (max-width:52em){
   .show__item{grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"name" "line" "stage" "act";row-gap:0}
@@ -3218,3 +3223,5 @@ html .lab__halo,html .lab__halo *{font-family:var(--hf,inherit)!important;letter
   .show__item{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"name name" "line line" "stage act";column-gap:1rem}
   .show__actions{flex-direction:column;align-items:stretch;align-self:center;margin-top:0}
 }
+/* pass 6: no Evi — her box speaks without her face or name */
+.world-talk__who,.world-talk__name{display:none!important}

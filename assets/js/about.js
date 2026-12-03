@@ -64,7 +64,7 @@
         g.addColorStop(0, h[3]); g.addColorStop(1, 'rgba(0,0,0,0)');
         f.fillStyle = g; f.fillRect(0, 0, W, WORLD);
       });
-      var n = Math.round(W * WORLD / 480);
+      var n = Math.round(W * WORLD / 240);      // pass 6: twice the dust (he asked for more stars)
       for (var i = 0; i < n; i++) {
         var c = tint(), a = rnd(.08, .38), sz = rnd(.3, .7);
         f.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a.toFixed(3) + ')';
@@ -88,7 +88,7 @@
         { k: .16, lean: 12, stars: [] },
         { k: .36, lean: 26, stars: [] }
       ];
-      var counts = [Math.round(W * WORLD / 3600), Math.round(W * WORLD / 15000), Math.round(W * WORLD / 90000)];
+      var counts = [Math.round(W * WORLD / 1800), Math.round(W * WORLD / 7500), Math.round(W * WORLD / 60000)];      // pass 6: "more stars behind me": about twice as many in each layer (the large soft ones half as many again)
       layers.forEach(function (L, li) {
         for (var j = 0; j < counts[li]; j++) {
           L.stars.push({
@@ -581,5 +581,34 @@
         });
       } catch (e) {}
     }
+  })();
+
+  /* ---------- "Let's get personal." (pass 6) ---------------------- */
+  /* His words: "I want 'Let's get personal' in one phrase, not two lines, and 'personal' in blue-ish with the same animation
+     as Underground Lab." So "personal." is written as the lab's name is on the home page (main.js popPaint): a thin outline
+     drawn across, left to right, and then its blue fills it, in 1.7 s, once the heading is well in view; it is written
+     again each time the heading comes back after leaving the screen. (pass3.css: .journal__blue) */
+  (function personal() {
+    var el = document.querySelector('[data-journal-blue]');
+    if (!el) return;
+    var k = 0, t0 = 0, raf = 0, on = false;
+    function sm(t) { return t * t * (3 - 2 * t); }
+    function paint() {
+      var draw = sm(Math.min(1, k / .55)), fill = sm(Math.max(0, Math.min(1, (k - .45) / .55)));
+      el.style.setProperty('--draw', (draw * 120 - 10).toFixed(2) + '%');
+      el.style.setProperty('--fill', fill.toFixed(3));
+    }
+    function run(now) {
+      k = reduce ? 1 : Math.min(1, (now - t0) / 1700);
+      paint();
+      raf = k < 1 && on ? requestAnimationFrame(run) : 0;
+    }
+    if (!('IntersectionObserver' in window)) return;      // (without it, it simply stands there in its blue)
+    paint();
+    new IntersectionObserver(function (es) {
+      var e = es[0];
+      if (!on && e.intersectionRatio >= .6) { on = true; t0 = performance.now(); if (!raf) raf = requestAnimationFrame(run); }
+      else if (on && !e.isIntersecting) { on = false; k = 0; paint(); }
+    }, { threshold: [0, .6] }).observe(el);
   })();
 })();

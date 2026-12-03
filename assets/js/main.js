@@ -941,14 +941,17 @@
     /* pass 105: the title screen's choices answer the pointer with a very soft tick (he asked for it; it is the one
        sound made here and not recorded: a short falling sine, 60 ms). Like every sound, only once the visitor has
        clicked or pressed a key, and never with the sound switched off. */
-    var lastTick = 0;
+    /* pass 6: a real recorded tick now, not a made one (Kenney's UI SFX set, CC0: credits.txt) */
+    var lastTick = 0, tickBuf = null, tickLoading = false;
     function tick() {
       if (!ctx || ctx.state !== 'running' || window.__uljoSoundOff) return;
+      if (!tickBuf) {
+        if (!tickLoading) { tickLoading = true; fetch('assets/audio/ui-tick.mp3?v=1').then(function (r) { return r.arrayBuffer(); }).then(function (ab) { return new Promise(function (ok, no) { var p = ctx.decodeAudioData(ab, ok, no); if (p && p.then) p.then(ok, no); }); }).then(function (b) { tickBuf = b; }).catch(function () { tickLoading = false; }); }
+        return;
+      }
       var now = performance.now(); if (now - lastTick < 70) return; lastTick = now;
-      var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(720, t); o.frequency.exponentialRampToValueAtTime(540, t + .06);
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.045, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + .075);
-      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .09);
+      var src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = tickBuf; src.playbackRate.value = .96 + Math.random() * .08; g.gain.value = .22;
+      src.connect(g); g.connect(ctx.destination); src.start();
     }
     document.querySelectorAll('.hero-menu__item').forEach(function (a) { a.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') tick(); }); a.addEventListener('focus', tick); });
     function noiseBuffer(sec) {
@@ -1202,6 +1205,136 @@
       requestAnimationFrame(frame);
     }
     gate();
+  })();
+
+  /* ---------- the lab's water under the cursor (pass 6) ---------- */
+  /* His words: "I want the cursor to feel like water and to flow like water. I like what you did for the water hovering on
+     the menu, achieve the same feeling but inside the Underground Lab." The lab's dark is a still water: where the pointer
+     goes, a soft pool of it wakes (two layers of slow swell drifting across each other, lit from the upper left), and as the pointer moves
+     it leaves rings behind it (one every 26 px it flows) that spread and fade, as the planet's pond does under the title screen's menu (world.js /
+     scene/life.js: rings at 1.25 m/s for 3.4 s, a ring every .42 m moved). A click drops a stone: a stronger ring. One
+     small WebGL canvas at half the screen's sharpness, behind everything in the lab (its words, his picture, the devices
+     and the fireflies are above it; it never takes a click); only with a mouse (not a finger), only while the lab is on
+     the screen and the hand has moved in the last few seconds; none of it with less motion. */
+  (function labWater() {
+    var sec = document.querySelector('[data-lab]'), pin = sec && sec.querySelector('.lab__pin');
+    if (!pin || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var cv = document.createElement('canvas'); cv.className = 'lab__water'; cv.setAttribute('aria-hidden', 'true');
+    var gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+    if (!gl) return;
+    var N = 24;                                              // rings alive at once (the oldest gives way)
+    var FS = [
+      '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
+      'uniform vec2 uRes; uniform float uScale, uTime, uPool; uniform vec3 uPtr; uniform vec4 uRing[' + N + '];',
+      'const float SPEED = 140., LIFE = 2.4, K = 6.2832 / 30., W = 19.;',
+      'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+      'float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);',
+      '  return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y); }',
+      /* the water's own slow swell: two layers of soft noise drifting across each other (in px) */
+      'float wav(vec2 p, float t){ return vnoise(p * .016 + vec2(t * .16, t * .11)) + .55 * vnoise(p * .037 + vec2(-t * .13, t * .21)); }',
+      'void main(){',
+      '  vec2 p = vec2(gl_FragCoord.x, uRes.y * uScale - gl_FragCoord.y) / uScale;',
+      '  vec2 g = vec2(0.); float h = 0.;',
+      /* the rings: a crest and a trough or two, spreading out from where the pointer passed, fading as they go */
+      '  for (int i = 0; i < ' + N + '; i++) {',
+      '    vec4 r = uRing[i]; float age = uTime - r.z;',
+      '    if (r.w <= 0. || age < 0. || age > LIFE) continue;',
+      '    vec2 dv = p - r.xy; float d = length(dv), x = d - (4. + SPEED * age);',
+      '    if (abs(x) > 3. * W) continue;',
+      '    float f = 1. - age / LIFE, env = exp(-x * x / (W * W)) * r.w * f * f / (1. + d / 160.);',
+      '    float c = cos(x * K), s = sin(x * K);',
+      '    h += c * env; g += dv / max(d, 1.) * (-K * s - 2. * x / (W * W) * c) * env;',
+      '  }',
+      /* the pool round the pointer: the water itself, its slow swell, seen only near it */
+      '  vec2 q = p - uPtr.xy; float m = uPtr.z * exp(-dot(q, q) / (uPool * uPool));',
+      '  float t = uTime;',
+      '  if (m > .004) {',
+      '    float e = 2.;',
+      '    vec2 gw = vec2(wav(p + vec2(e, 0.), t) - wav(p - vec2(e, 0.), t), wav(p + vec2(0., e), t) - wav(p - vec2(0., e), t)) / (2. * e);',
+      '    g += gw * 4.2 * m;',
+      '  }',
+      '  vec3 n = normalize(vec3(-g * 1.6, 1.));',
+      /* lit from the upper left, low: a still water shows nothing; every slope that faces the light shines */
+      '  vec3 L = normalize(vec3(-.5, .5, .71)), H = normalize(L + vec3(0., 0., 1.));',
+      '  float flat_ = pow(H.z, 28.), spec = max(pow(max(dot(n, H), 0.), 28.) - flat_, 0.) / (1. - flat_);',
+      '  float rim = (1. - n.z) * 7. * (.35 + .65 * m);',
+      '  vec3 col = vec3(.8, .93, 1.) * spec * .5 + vec3(.25, .62, .95) * rim * .4 + vec3(.4, .85, 1.) * max(h, 0.) * .1;',
+      '  col += vec3(.012, .035, .075) * m;',                 // the water's own body, deep blue, very faint, round the pointer
+      '  col = min(col, vec3(.8));',
+      '  gl_FragColor = vec4(col, max(col.r, max(col.g, col.b)));',
+      '}'
+    ].join('\n');
+    var VS = 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }';
+    function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
+    var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
+    if (!vs || !fs) return;
+    var prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var aLoc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(aLoc); gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+    var U = {}; ['uRes', 'uScale', 'uTime', 'uPool', 'uPtr', 'uRing'].forEach(function (k) { U[k] = gl.getUniformLocation(prog, k); });
+    pin.appendChild(cv);
+
+    var rings = new Float32Array(N * 4), ri = 0, T0 = performance.now();
+    var W = 0, H = 0, scale = .5;
+    function size() {
+      var w = pin.clientWidth, h = pin.clientHeight; if (!w || !h) return;
+      scale = Math.max(.5, Math.min(.75, .5 * (window.devicePixelRatio || 1)));
+      W = w; H = h; cv.width = Math.round(w * scale); cv.height = Math.round(h * scale);
+      gl.viewport(0, 0, cv.width, cv.height);
+    }
+    size(); window.addEventListener('resize', size);
+
+    var now = function () { return (performance.now() - T0) / 1000; };
+    var px = -999, py = -999, sx = -999, sy = -999, moved = -99, pres = 0, lastDrop = { x: 0, y: 0 }, inView = false, raf = 0, last = 0;
+    function drop(x, y, amp) {
+      rings[ri * 4] = x; rings[ri * 4 + 1] = y; rings[ri * 4 + 2] = now(); rings[ri * 4 + 3] = amp;
+      ri = (ri + 1) % N; lastDrop.x = x; lastDrop.y = y;
+    }
+    function alive(t) { for (var i = 0; i < N; i++) if (rings[i * 4 + 3] > 0 && t - rings[i * 4 + 2] < 2.4) return true; return false; }
+    function local(e) { var r = pin.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, r]; }
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      if (!inView) return;
+      var l = local(e);
+      if (l[0] < 0 || l[1] < 0 || l[0] > l[2].width || l[1] > l[2].height) return;
+      px = l[0]; py = l[1];
+      var t = now();
+      if (t - moved > 1.5 || sx < -900) { sx = px; sy = py; lastDrop.x = px; lastDrop.y = py; }      // (back after a rest: the pool starts where the pointer is)
+      moved = t; wake();
+    }, { passive: true });
+    window.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || !inView) return;
+      var l = local(e); if (l[1] < 0 || l[1] > l[2].height) return;
+      drop(l[0], l[1], 1.6); moved = now(); wake();
+    }, { passive: true });
+
+    function frame(ms) {
+      raf = 0;
+      var t = now(), dt = Math.min(.05, last ? t - last : .016); last = t;
+      var active = t - moved < 2.2;
+      pres += ((active ? 1 : 0) - pres) * (1 - Math.exp(-dt * (active ? 5 : 1.6)));
+      /* the pool flows after the pointer (it does not stick to it); every 22 px it has moved, a ring */
+      var k = 1 - Math.exp(-dt * 9); sx += (px - sx) * k; sy += (py - sy) * k;
+      var dx = sx - lastDrop.x, dy = sy - lastDrop.y, dd = Math.sqrt(dx * dx + dy * dy);
+      if (active && dd > 26) drop(sx, sy, Math.min(.85, .35 + dd / 70));
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uScale, scale); gl.uniform1f(U.uTime, t);
+      gl.uniform1f(U.uPool, Math.max(180, Math.min(320, W * .17))); gl.uniform3f(U.uPtr, sx, sy, pres);
+      gl.uniform4fv(U.uRing, rings);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (inView && !document.hidden && (pres > .01 || alive(t))) raf = requestAnimationFrame(frame);
+      else { gl.clear(gl.COLOR_BUFFER_BIT); last = 0; }
+    }
+    function wake() { if (!raf && inView && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { inView = es[0].isIntersecting; cv.classList.toggle('is-on', inView); if (inView) wake(); }).observe(sec);
+    } else { inView = true; cv.classList.add('is-on'); }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); inView = false; cv.remove(); });
+    window.__labWater = { drop: drop, get pres() { return pres; }, get raf() { return raf; }, cv: cv };      // (for checking)
   })();
 
   /* ---------- scroll-in motion ---------------------------- */
@@ -1647,15 +1780,16 @@
       });
       alignActs();
     }
-    /* pass 5 (Jaime): Try prototype stands beside its device, level with the middle of it: the words move up so that their
-       buttons are at the height of the device's centre (wide screens; system.css puts them beside or under it on narrow ones) */
+    /* pass 5 (Jaime): the words and their two buttons stand beside the device, the block centred on the screen's height (it felt
+       too high when its buttons were level with the device's middle). Wide screens; system.css puts them beside or under the
+       device on narrow ones */
     var wideActs = window.matchMedia('(min-width:52.01em)');
     function alignActs() {
       devs.forEach(function (d) {
-        var tx = d.item.querySelector('.show__text'), ac = tx && tx.querySelector('.show__actions');
-        if (!ac || !wideActs.matches) { d.item.style.removeProperty('--act-y'); return; }
-        var cy = d.stage.offsetTop + d.stage.offsetHeight / 2, ay = tx.offsetTop + ac.offsetTop + ac.offsetHeight / 2;
-        d.item.style.setProperty('--act-y', (cy - ay).toFixed(1) + 'px');
+        var tx = d.item.querySelector('.show__text');
+        if (!tx || !wideActs.matches) { d.item.style.removeProperty('--act-y'); return; }
+        var H = d.item.offsetHeight || window.innerHeight, cy = tx.offsetTop + tx.offsetHeight / 2;
+        d.item.style.setProperty('--act-y', (H / 2 - cy).toFixed(1) + 'px');
       });
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignActs);
@@ -2052,8 +2186,12 @@
     var SEG = { title: .2, descent: .42, doors: .45, why: 1.7, enter: .78, hold: .3, exit: .22, tail: .35, carIn: .34, stand: .06, dive: .85 };   // the gate comes quick; behind it, a word before the work (pass 75) · pass 96: once the lab is open, about a quarter shorter (two screens less); the wheel's weight unchanged
     var T1 = SEG.title, T2 = T1 + SEG.descent, T3 = T2 + SEG.doors, T4 = T3 + (why ? SEG.why : 0);
     /* pass 97: behind the gate, the wide picture of him fills the window; with the scroll it closes into the tall one,
-       moving to its place beside the words, and then the words come. (screens after T3: the morph, then the words) */
-    var whyFrame = why && why.querySelector('[data-why-frame]'), WHY = { morph0: .28, morph1: .86, words0: .78, words: 1.02 };
+       moving to its place beside the words, and then the words come. (screens after T3: the morph, then the words)
+       pass 6 (his words: "I want to see 'I tend to look for the music in everything' as the photo transitions, in between,
+       not when the photo finally transitions"): the words come from the middle of the picture's move (.55) and are whole
+       just as it lands (.82); his name under the picture still comes as the picture gets there (cap0 → cap1); the scroll's stop
+       on his words is where all of it is whole. */
+    var whyFrame = why && why.querySelector('[data-why-frame]'), WHY = { morph0: .28, morph1: .86, words0: .55, words: .82, cap0: .72, cap1: .9 };
         var whyPicImg = whyFrame && why.querySelector('.lab__why-pic img'), whyWords = whyFrame && why.querySelector('.lab__why-words'), whyCap = whyFrame && why.querySelector('.lab__why-pic figcaption');
     if (whyFrame) why.classList.add('is-anim');
     /* pass 107: "the music" is written as the lab's name is: a thin outline drawn across, then its blue fills it (a run of
@@ -2072,7 +2210,7 @@
     }
     if (whyMusic) musPaint();
     function whyPhoto(s, wi) {
-      var m = ease(ramp(s, T3 + WHY.morph0, T3 + WHY.morph1)), t = ease(ramp(s, T3 + WHY.words0, T3 + WHY.words));
+      var m = ease(ramp(s, T3 + WHY.morph0, T3 + WHY.morph1)), t = ease(ramp(s, T3 + WHY.words0, T3 + WHY.words)), tc = ease(ramp(s, T3 + WHY.cap0, T3 + WHY.cap1));
       var k = .94 + .06 * wi, wr = why.getBoundingClientRect(), ir = whyPicImg.getBoundingClientRect();
       var W = why.offsetWidth, H = why.offsetHeight;
       var x = (ir.left - wr.left) / k, y = (ir.top - wr.top) / k, w = ir.width / k, h = ir.height / k;      // where the tall picture rests, in the section's own space
@@ -2086,7 +2224,7 @@
       whyFrame.style.width = (w0 + (w - w0) * m).toFixed(1) + 'px'; whyFrame.style.height = (h0 + (h - h0) * m).toFixed(1) + 'px';
       whyFrame.style.setProperty('--m', m.toFixed(3));
       whyWords.style.opacity = t.toFixed(3); whyWords.style.transform = 'translate3d(0,' + ((1 - t) * 1.6).toFixed(2) + 'rem,0)';
-      whyCap.style.opacity = t.toFixed(3);
+      whyCap.style.opacity = tc.toFixed(3);
       if (whyMusic) {
         if (!mus.on && t > .02) { mus.on = true; mus.t0 = performance.now(); if (!mus.raf) mus.raf = requestAnimationFrame(musRun); }
         else if (mus.on && t < .02) { mus.on = false; mus.k = 0; musPaint(); }
@@ -2215,7 +2353,7 @@
         if (i === 0) m.id = 'projects';
         sec.appendChild(m);
       }
-      if (why) { var mw = document.createElement('i'); mw.className = 'lab__stop'; mw.setAttribute('aria-hidden', 'true'); mw.style.top = ((T3 + (whyFrame ? WHY.words + .03 : SEG.why * .42)) * vh * SPAN + pad) + 'px'; sec.appendChild(mw); }      // (pass 97: where the words have come)      // and on his words
+      if (why) { var mw = document.createElement('i'); mw.className = 'lab__stop'; mw.setAttribute('aria-hidden', 'true'); mw.style.top = ((T3 + (whyFrame ? Math.max(WHY.words, WHY.cap1) + .03 : SEG.why * .42)) * vh * SPAN + pad) + 'px'; sec.appendChild(mw); }      // (pass 97: where the words have come)      // and on his words
     }
 
     var lastW = 0, lastH = 0;
@@ -2237,11 +2375,12 @@
       d.dev._lit = k;                                      // (pass 5: the real iPhone, phone3d.js, takes the same light from here)
       var L = d.lit; if (!L || !L.front) return;
       var a = ay * Math.PI / 180, b = ax * Math.PI / 180, nx = Math.sin(a) * Math.cos(b), ny = -Math.sin(b), nz = Math.cos(a) * Math.cos(b);
+      var mi = d.mir < 0 ? -1 : 1; nx *= mi;              // (pass 5: mirrored for a device on the left, so every one catches the light alike; phone3d.js mirrors its studio too)
       [['front', 1], ['back', -1]].forEach(function (q) {
         var f = L[q[0]]; if (!f) return;
         var x = nx * q[1], y = ny * q[1], z = nz * q[1];
         var lam = Math.max(0, x * LIGHT[0] + y * LIGHT[1] + z * LIGHT[2]), spec = Math.pow(Math.max(0, x * LH[0] + y * LH[1] + z * LH[2]), 18);
-        var o = k * (1 - lam) * .62, so = k * spec * (q[1] > 0 ? .72 : .5), bx = (x - LH[0]) * -170;     // the highlight slides as the face turns
+        var o = k * (1 - lam) * .62, so = k * spec * (q[1] > 0 ? .72 : .5), bx = (x - LH[0]) * -170 * mi;     // the highlight slides as the face turns
         if (Math.abs(o - f.o) > .004) { f.o = o; f.sh.style.opacity = o.toFixed(3); }
         if (Math.abs(so - f.so) > .004) { f.so = so; f.sp.style.opacity = so.toFixed(3); }
         if (so > .004 && Math.abs(bx - f.x) > .3) { f.x = bx; f.band.style.transform = 'translate3d(' + bx.toFixed(1) + '%,0,0) skewX(-14deg)'; }

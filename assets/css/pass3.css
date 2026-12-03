@@ -4,6 +4,7 @@
    2 · the contact page
    3 · pass 4: the home page's polish (menu, fireflies, the blue sentence, his picture, Let's connect, the bar, hovers)
    4 · pass 5: the posters, a real cover flow
+   5 · pass 6: the lab's water, the title screen's list, his words in the lab, Let's get personal
    ============================================================ */
 
 /* ============================================================
@@ -216,8 +217,7 @@ html .hello__h{grid-column:1/-1;margin:0 0 .15rem;font-size:max(22px,1.6rem);fon
 
 /* ---------- hovers: quick and crisp (they were 0.35–0.5 s with a slow start) ---------- */
 :root{--snap:cubic-bezier(.2,.9,.3,1)}
-.hero-menu__item{transition:color .12s var(--snap),font-weight .12s var(--snap)}
-.hero-menu__item::before,.hero-menu__item::after{transition:opacity .13s var(--snap),transform .16s var(--snap)}
+/* (pass 6, "when hovering on the list I want it to feel snappy": the title screen's list is in section 5) */
 html .btn{transition:box-shadow .18s var(--snap),filter .12s var(--snap),transform .16s var(--snap),background .16s var(--snap),border-color .16s var(--snap),color .16s var(--snap)}
 .reel__col{transition:transform .2s var(--snap)}
 .btn__arrow{transition:width .16s var(--snap),margin .16s var(--snap),opacity .12s var(--snap)}
@@ -259,3 +259,31 @@ html .btn{transition:box-shadow .18s var(--snap),filter .12s var(--snap),transfo
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
   .carousel .slide[data-pos="0"]:hover{--cf-hz:var(--cf-lift,40px)}
 }
+
+/* ============================================================
+   5 · PASS 6 — his notes on the page
+   ============================================================ */
+/* ---------- the lab's water under the cursor (main.js labWater): above the lab's black, under everything in it ---------- */
+.lab__water{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;opacity:0;transition:opacity .8s ease}
+.lab__water.is-on{opacity:1}
+/* ---------- "All love, Jaime.": white (it was grey) ---------- */
+.lab__why--photo .lab__why-sign{color:#fff}
+/* ---------- the title screen's list, snappy (his words: "I want when hovering on the list it feels snappy"): the beige pill
+   is there within 70 ms, with no slow start, from barely smaller (it grew from 88 %); the words turn dark and a touch
+   bolder in the same 70 ms; leaving, the same. (Each layer was 120-160 ms on an easing that starts slow.) ---------- */
+.hero-menu__item{transition:color 70ms cubic-bezier(0,0,.2,1),font-weight 70ms cubic-bezier(0,0,.2,1)!important}
+.hero-menu__item::before,.hero-menu__item::after{transform:scaleX(.97);transition:opacity 70ms cubic-bezier(0,0,.2,1),transform 90ms cubic-bezier(0,0,.2,1)!important}
+/* ---------- about.html, "Let's get personal.": one line at every width (it could break in two: it was held to 12
+   characters' width), and "personal." in the lab's blue, written as the lab's name is: a thin outline drawn across, then
+   the blue fills it (about.js sets --draw and --fill; without the script it simply stands in its blue). ---------- */
+html .journal__h{max-width:none;white-space:nowrap;text-wrap:nowrap}
+@media (max-width:22em){.journal__h{font-size:min(2.2rem,8.6vw)}}      /* (a very narrow phone: a little smaller, still one line) */
+.journal__blue{display:inline-block;padding:.1em .08em .16em;margin:-.1em -.08em -.16em;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(var(--draw,110%) - 8%),transparent calc(var(--draw,110%) + 2%));mask-image:linear-gradient(90deg,#000 calc(var(--draw,110%) - 8%),transparent calc(var(--draw,110%) + 2%));
+  background:
+    radial-gradient(closest-side,color-mix(in srgb,rgba(255,255,255,.85) calc(var(--fill,1) * 100%),transparent),transparent) 0 0/55% 120% no-repeat,
+    radial-gradient(closest-side,color-mix(in srgb,rgba(214,242,255,.6) calc(var(--fill,1) * 100%),transparent),transparent) 100% 100%/45% 110% no-repeat,
+    linear-gradient(to bottom,color-mix(in srgb,#e6f6ff calc(var(--fill,1) * 100%),transparent) 6%,color-mix(in srgb,#9bdcff calc(var(--fill,1) * 100%),transparent) 40%,color-mix(in srgb,#2f8fff calc(var(--fill,1) * 100%),transparent) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:clamp(1px,.1vw,1.8px) rgba(214,240,255,calc(1 - var(--fill,1) * .9));
+  text-shadow:0 0 .45em rgba(110,180,255,calc(.22 * var(--fill,1)))}

@@ -6,6 +6,7 @@ Grass tufts: Quaternius — CC0 — https://poly.pizza/u/Quaternius
 3D engine: three.js r160 (MIT). Mesh decoder: Draco (Google, Apache 2.0).
 Rotary phone: CC BY — https://poly.pizza/m/esa-gfuZgup
 iPhone in the Underground Lab: "Iphone 17 pro" by Ibrahim.Bhl — CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — https://sketchfab.com/3d-models/iphone-17-pro-4aeeeb41f9d14f96bb3f2589edc3edac (materials simplified, compressed: public/models/phone/iphone-17-pro.glb). Mesh decoder: meshoptimizer (MIT).
+Tablet in the Underground Lab (Easy-Checkout, Manic GT): "Ipad Pro 12.9 (2020)" by Konstantin Koretskyi — CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — https://sketchfab.com/3d-models/ipad-pro-129-2020-f0f7674522124f3bbc2d0f898963457e (silver aluminium and black glass in place of its textures, widened to the apps' shape, compressed: public/models/tablet/ipad-pro.glb).
 Page turn (journal pages, and slower for its cover): "Turning a page" by planish — public domain — https://commons.wikimedia.org/wiki/File:Turning_a_page.ogg (cut to 1.6 s).
 Television zap: "Static B" by Oreocooke — CC0 — https://commons.wikimedia.org/wiki/File:Static_B.wav (a third of a second of it).
 
@@ -27,3 +28,5 @@ Sound effects (assets/audio/sfx.mp3: cut, levelled and packed into one file), al
   steps on water   "Water Splash and sand footsteps" — https://opengameart.org/content/water-splash-and-sand-footsteps
   door             "Door open, door close" — https://opengameart.org/content/door-open-door-close
   door creak, hatch   "100 CC0 metal and wood SFX" — https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+Sofa in the house: "Sofa 03" — Poly Haven — CC0 — https://polyhaven.com/a/sofa_03 (packed with Draco, textures as WebP).
+Menu hover tick (assets/audio/ui-tick.mp3): "UI SFX Set" (rollover2) by Kenney — CC0 — https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks

@@ -256,12 +256,20 @@ async function start() {
         float g = degrees(atan(length(vec2(dot(d, sr), dot(d, su) * 1.3)), dot(d, sun)));     // how far from the sunset; the glow lies wide
         /* pass 104: one plain dark blue, a shade lighter toward the ground's edge: no sunset, no green band, no coloured
            clouds (they read as made by a machine). The stars are all there is in it. */
-        vec3 col = mix(vec3(.0052, .0095, .03), vec3(.003, .005, .018), smoothstep(-.2, .7, d.y));
+        vec3 col = mix(vec3(.0042, .0036, .0085), vec3(.0016, .0016, .0034), smoothstep(-.2, .7, d.y));      // pass 6: space is black, only a breath of violet (it was blue)
         /* pass 105: a little of the sunset back: a low, soft ember where the sun went, a faint violet round it; the rest
            stays the dark of space */
         float low = smoothstep(.2, -.05, d.y - sun.y);
         col = mix(col, vec3(.04, .018, .048), (1. - smoothstep(6., 30., g)) * .3);
         col = mix(col, vec3(.085, .03, .1), (1. - smoothstep(3., 16., g)) * .32 * (.4 + .6 * low));      // pass 4: no orange — a soft violet where the sun went
+        /* pass 6: the planet's own air — a thin light sunset band just outside its edge, warmer toward where the sun went,
+           violet and pink round the rest of it */
+        { vec3 cn = normalize(-cameraPosition); float dc = length(cameraPosition);
+          float lim = asin(clamp(9.62 / dc, 0., 1.)), ang = acos(clamp(dot(d, cn), -1., 1.)), o = ang - lim;
+          float band = o > 0. ? exp(-o / .04) + .12 * exp(-o / .12) : 0.;      // a thin rim, not a haze
+          float warm = pow(clamp(.5 + .5 * dot(d, sun), 0., 1.), 3.);
+          vec3 air = mix(mix(vec3(.30, .16, .42), vec3(.55, .26, .42), smoothstep(.0, .6, warm)), vec3(.95, .55, .36), smoothstep(.55, 1., warm));
+          col += air * band * .14; }
         gl_FragColor = vec4(col, 1.);
       }`
   });
@@ -1320,10 +1328,11 @@ async function start() {
   const elev = { doors: [], group: new THREE.Group() };      // (the room's group: the name is the elevator's, which it held)
   const home = { loaded: false, loading: null, map: null, near: '', disc: null, spin: 0, playing: false, led: null, fire: null, t: 0, video: null, screen: null };
   const JT = V(2.62, 0, 1.2);                                // pass 105: the little table his journal lies on
-  const TRAP = { at: V(-1.65, 0, -.4), w: .9, d: .9, open: 0, lid: null, light: null, hole: null };      // the hatch, in metres from the middle of the room
-  const TVP = V(-.8, 0, -2.1), TVK = 1.9;                  // the television (its model is one unit tall, desk and all)
-  const VD = V(1.85, 0, -1.32), VDL = 1.7, VDD = .42, VDH = .62;      // the record cabinet: where, how long, deep and tall
-  const TT = V(VD.x + .4, 0, VD.z);                         // the record player, on top of it
+  const TRAP = { at: V(-1.95, 0, .15), w: .9, d: .9, open: 0, lid: null, light: null, hole: null };      // the hatch, in metres from the middle of the room
+  const TVP = V(-1.3, 0, -2.1), TVK = 1.9;                 // pass 6: the hatch is in front of the fire now, the TV left on the back wall, a sofa before it                  // the television (its model is one unit tall, desk and all)
+  const VD = V(.08, 0, -2.33), VDL = 1.25, VDD = .42, VDH = .62;      // the record cabinet: on the back wall right of the TV (pass 6: it stood before the bed)
+  const SOFA = { at: V(-1.3, 0, -.85), k: .62, w: 2.73 * .62, d: .93 * .62 };      // pass 6: a sofa facing the TV (Poly Haven "Sofa 03", CC0)
+  const TT = V(VD.x + .36, 0, VD.z);                        // the record player, on top of it
   /* the records he loves, in the cabinet (the first stands on top, face out). A record is { title, artist, color }. */
   const HOME_ALBUMS = [{ title: 'Desiderium', artist: 'Jaime', color: '#d8572a' }];
   /* pass 4: a letter on the record cabinet: the story of how he got her, in his words (to be filled in with his story) */
@@ -1398,7 +1407,7 @@ async function start() {
        Desiderium */
     const cab = new THREE.Group(); cab.position.copy(VD); elev.group.add(cab); home.table = cab;
     const walnut = woodM(0x5b3a22), legM = flatM(0x2b1d12, { roughness: .6 });
-    const L = VDL, D = VDD, H = VDH, LEG = .12, T = .025, NC = 4, cw = (L - T * (NC + 1)) / NC;
+    const L = VDL, D = VDD, H = VDH, LEG = .12, T = .025, NC = 3, cw = (L - T * (NC + 1)) / NC;
     add(new THREE.BoxGeometry(L, T, D), walnut, 0, H - T / 2, 0, cab);
     add(new THREE.BoxGeometry(L - .02, T, D - .02), walnut, 0, LEG + T / 2, 0, cab);
     [-1, 1].forEach((sg) => add(new THREE.BoxGeometry(T, H - LEG, D), walnut, sg * (L - T) / 2, LEG + (H - LEG) / 2, 0, cab));
@@ -1421,20 +1430,20 @@ async function start() {
       });
       cab.add(sl);
       /* three lying on top, as if just looked through */
-      [0, 1, 2].forEach((k) => { const r = add(new THREE.BoxGeometry(S, TH, S), flatM(PAL[[2, 4, 7][k]], { roughness: .6 }), -.12 + k * .012, H + TH * (k + .5), .005 + k * .01, cab); r.rotation.y = (k - 1) * .09; });
+      if (0) [0, 1, 2].forEach((k) => { const r = add(new THREE.BoxGeometry(S, TH, S), flatM(PAL[[2, 4, 7][k]], { roughness: .6 }), -.12 + k * .012, H + TH * (k + .5), .005 + k * .01, cab); r.rotation.y = (k - 1) * .09; });
     }
     /* Desiderium, face out on a little stand (its cover is put on in homeLoad) */
-    home.sleeve = add(new THREE.PlaneGeometry(.315, .315), new THREE.MeshStandardMaterial({ color: HOME_ALBUMS[0].color, roughness: .55, emissive: 0xffffff, emissiveIntensity: .18 }), -.56, H + .17, -.07, cab);
+    home.sleeve = add(new THREE.PlaneGeometry(.315, .315), new THREE.MeshStandardMaterial({ color: HOME_ALBUMS[0].color, roughness: .55, emissive: 0xffffff, emissiveIntensity: .18 }), -.42, H + .17, -.07, cab);
     home.sleeve.rotation.x = -.16;
-    add(new THREE.BoxGeometry(.315, .3, .006), flatM(0x161210), -.56, H + .155, -.095, cab).rotation.x = -.16;
-    add(new THREE.BoxGeometry(.24, .012, .06), walnut, -.56, H + .006, .0, cab);
+    add(new THREE.BoxGeometry(.315, .3, .006), flatM(0x161210), -.42, H + .155, -.095, cab).rotation.x = -.16;
+    add(new THREE.BoxGeometry(.24, .012, .06), walnut, -.42, H + .006, .0, cab);
     home.ttMount = new THREE.Group(); home.ttMount.position.set(TT.x - VD.x, H, 0); cab.add(home.ttMount);
     { /* the letter: a cream envelope lying on the cabinet, sealed with red wax, the letter half out of it */
-      const lt = new THREE.Group(); lt.position.set(-.33, H + .004, .07); lt.rotation.y = .32; cab.add(lt); home.letter = lt;
+      const lt = new THREE.Group(); lt.position.set(-.06, H + .004, .08); lt.rotation.y = .28; cab.add(lt); home.letter = lt;
       add(new THREE.BoxGeometry(.22, .006, .13), flatM(0xe9dcc0, { roughness: .9, emissive: 0x2a2418 }), 0, 0, 0, lt);
       const pg = add(new THREE.BoxGeometry(.19, .003, .15), flatM(0xf6efe0, { roughness: .95, emissive: 0x302b22 }), .03, .006, -.04, lt); pg.rotation.y = -.18;
       add(new THREE.CylinderGeometry(.018, .018, .006, 16), flatM(0x9c1f1a, { roughness: .5, emissive: 0x2a0806 }), -.02, .006, .02, lt); }
-    const recLamp = new THREE.PointLight(0xffd09a, 2.4, 2.6, 1.6); recLamp.position.set(-.2, 1.25, .55); cab.add(recLamp);
+    const recLamp = new THREE.PointLight(0xffd09a, 2.4, 2.6, 1.6); recLamp.position.set(0, 1.25, .55); cab.add(recLamp);
 
     /* pass 105: his journal lies on a small table by the open side. E there opens it: the same journal as on My Universe,
        its pages and his pictures, laid over the room (openJournal) */
@@ -1450,11 +1459,15 @@ async function start() {
     if (home.loading) return home.loading;
     home.loading = Promise.all([loadGLB('../models/home.glb?v=1'), fetch(new URL('../models/home-map.json?v=1', import.meta.url)).then((r) => r.json()), loadGLB('../models/turntable.glb?v=1').catch(() => null),
       new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = new URL('../img/about/desiderium-640.webp', import.meta.url).href; }),
-      loadGLB('../models/tv.glb?v=1').catch(() => null)]).then(([g, map, tt, cover, tv]) => {
+      loadGLB('../models/tv.glb?v=1').catch(() => null), loadGLB('../../public/models/home/sofa_03.glb?v=1').catch(() => null)]).then(([g, map, tt, cover, tv, sofa]) => {
       const m = g.scene; m.scale.setScalar(HS); m.position.y = -HFLOOR * HS;
       m.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; const mt = o.material; mt.metalness = 0; mt.roughness = .9; mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.46, .41, .36); mt.envMapIntensity = .2; if (mt.map) mt.map.anisotropy = 8; crispen(mt, { b: 'wood', mask: 'brown', lo: 1.4, hi: 2.2, scale: HS, tile: 2, strength: 1.6, grain: 'level' }); } });      // pass 4: real wood grain on the logs
       elev.group.add(m); home.map = map;
       if (cover && home.sleeve) { const ct = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 512; c.getContext('2d').drawImage(cover, 0, 0, 512, 512); return c; })()); ct.colorSpace = THREE.SRGBColorSpace; ct.anisotropy = 8; const sm = home.sleeve.material; sm.map = ct; sm.emissiveMap = ct; sm.color.set(0xffffff); sm.needsUpdate = true; }
+      if (sofa) {                                            // pass 6: a sofa facing the television (Poly Haven "Sofa 03", CC0)
+        sofa.scene.traverse((o) => { if (o.isMesh) { const mt = o.material; mt.envMapIntensity = .25; if (mt.map) { mt.map.anisotropy = 8; mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.16, .14, .13); } } });
+        sofa.scene.scale.setScalar(SOFA.k); sofa.scene.position.copy(SOFA.at); sofa.scene.rotation.y = Math.PI; elev.group.add(sofa.scene); home.sofa = sofa.scene;
+      }
       if (tv) {                                              // scene-rebuild pass 3: his old television, on its own little desk, playing the Dolomites
         tv.scene.traverse((o) => { if (o.isMesh) { const mt = o.material; mt.metalness = 0; mt.roughness = .62; mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.3, .28, .26); mt.envMapIntensity = .2; if (mt.map) mt.map.anisotropy = 8; } });
         tv.scene.scale.setScalar(TVK); home.tvG.add(tv.scene);
@@ -1500,6 +1513,7 @@ async function start() {
     if (Math.abs(x - TRAP.at.x) < TRAP.w / 2 + .14 && Math.abs(z - TRAP.at.z) < TRAP.d / 2 + .14) return null;      // the hatch (he goes round it)
     if (Math.abs(x - TVP.x) < .34 * TVK + .16 && z < TVP.z + .22 * TVK + .24) return null;                  // the television's desk
     if (Math.abs(x - VD.x) < VDL / 2 + .18 && Math.abs(z - VD.z) < VDD / 2 + .22) return null;      // the record cabinet
+    if (Math.abs(x - SOFA.at.x) < SOFA.w / 2 + .14 && Math.abs(z - SOFA.at.z) < SOFA.d / 2 + .16) return null;      // the sofa
     if (Math.hypot(x - JT.x, z - JT.z) < .5) return null;                         // the journal's table
     const h = homeH(x, z); if (h == null) return null;
     return (h - y < .2 && y - h < .4) ? h : null;
@@ -1648,8 +1662,8 @@ async function start() {
     if (inside.state === 1) { if (homeGo(1.25, 1.75, dt, 1.5)) inside.state = 2; }
     else if (inside.state === 2) {
       homeRoam(dt);
-      const near = Math.hypot(p.x - TVP.x, p.z - TVP.z - 1.15) < .72 ? 'tv' : Math.hypot(p.x - TRAP.at.x, p.z - TRAP.at.z) < 1.0 ? 'hatch'
-        : (Math.abs(p.x - VD.x) < VDL / 2 + .1 && p.z - VD.z > .2 && p.z - VD.z < 1.15) ? (p.x < VD.x - .15 ? 'letter' : 'tt') : Math.hypot(p.x - JT.x + .5, p.z - JT.z) < .78 ? 'journal' : (p.z > 2.25 || p.x > 2.7) ? 'out' : '';
+      const near = (Math.abs(p.x - VD.x) < VDL / 2 + .1 && p.z - VD.z > .2 && p.z - VD.z < .85) ? (p.x < VD.x - .02 ? 'letter' : 'tt')
+        : Math.hypot(p.x - TRAP.at.x, p.z - TRAP.at.z) < 1.0 ? 'hatch' : Math.hypot(p.x - TVP.x, p.z - TVP.z - .8) < 1.15 ? 'tv' : Math.hypot(p.x - JT.x + .5, p.z - JT.z) < .78 ? 'journal' : (p.z > 2.25 || p.x > 2.7) ? 'out' : '';
       homeNear(near);
       TRAP.open += ((near === 'hatch' ? .1 : 0) - TRAP.open) * (1 - Math.pow(.05, dt));      // it lifts a crack as he comes near: light under it
     }
@@ -1683,7 +1697,7 @@ async function start() {
   const eviLight = new THREE.PointLight(0x6cc6ff, 8, 8, 1.6);          // she is his lamp on the night side
   evi.add(eviLight);
   const eviPos = V(0, 0, 0);
-  evi.visible = true;                                      // pass 3: Evi is back (the owner asked). (pass 104: no Evi any more (he asked): her model, her glow and her light are off; her words' box is hidden in the CSS
+  evi.visible = false; eviLight.intensity = 0;      // pass 6: no Evi (he asked again)                                      // pass 3: Evi is back (the owner asked). (pass 104: no Evi any more (he asked): her model, her glow and her light are off; her words' box is hidden in the CSS
   /* pass 76: in the box where her words are written she is there herself — her own model, drawn small in its frame
      (it was a drawing). A second, tiny picture of her alone: night behind, her light, her wings beating. */
   const face = { cvs: [...document.querySelectorAll('[data-evi-face]')], n: 192, at: 0, rt: null, scene: null, cam: null, wings: [], g: null, buf: null, img: null, lut: null, body: null };
@@ -1905,6 +1919,18 @@ async function start() {
     const solid = ray.intersectObjects(planetParts, false)[0];       // not through a trunk or a bank
     return !solid || solid.distance > hit.distance - .35 ? hit.point : null;
   }
+  /* pass 6: looking into the water, from wherever he stands — no walk to a set spot. A click on the water and the eye
+     glides down to its surface there; it stills, so it mirrors; two seconds pass; then it stirs, rings spread, and his
+     face comes up through it as My Universe opens (toUniverse) */
+  const gaze = { on: false, t: 0, p: new THREE.Vector3(), n: new THREE.Vector3(), rip: 0 };
+  function lookIntoWater(point) {
+    if (gaze.on || leavingTo || mode !== 'walk' || inside.on) return;
+    lakeAt(gaze.n.copy(point).normalize()); gaze.p.copy(gaze.n).multiplyScalar(lakeAt.lake.level + .004);
+    gaze.on = true; gaze.t = 0; gaze.rip = 0; travel = null; player.speed = 0; mirror.go = true;
+    v1.copy(gaze.n).addScaledVector(player.n, -player.n.dot(gaze.n)); if (v1.lengthSq() > 1e-6) { player.fwd.copy(v1); tangent(player.fwd, player.n); }
+    visit('about'); prefetchAbout(); musicTo(BG * .5, 1.2); if (placeEl) placeEl.classList.remove('is-on');
+    if (hint) hint.classList.add('is-gone');
+  }
   function toRiver(point) {
     lakeAt(v1.copy(point).normalize());
     const L = lakeAt.lake, N = L.rim.length, a0 = Math.round(((Math.atan2(player.n.dot(L.e2), player.n.dot(L.e1)) / 6.283185 + 1) % 1) * N);
@@ -1994,7 +2020,7 @@ async function start() {
   let travel = null, nearP = null, leavingTo = null;
   function travelTo(p) {
     if (mode !== 'walk') return;
-    if (p.id === 'about') { travel = null; if (!mirror.state) toRiver(v1.copy(p.dir).multiplyScalar(R)); return; }
+    if (p.id === 'about') { travel = null; lookIntoWater(v1.copy(p.dir).multiplyScalar(R)); return; }
     exitMirror();
     if (p.spot.angleTo(player.n) * R < .35) return;
     go(p.spot, () => { player.fwd.copy(p.dir).addScaledVector(player.n, -player.n.dot(p.dir)); tangent(player.fwd, player.n); });      // he arrives facing it
@@ -2025,8 +2051,13 @@ async function start() {
     travel = null;
     visit(p.id);
     if (p.id === 'portal') { leavingTo = p; jump = { t: 0, p }; return; }
-    if (p.id === 'about') { mirror.go = true; prefetchAbout(); if (!mirror.state) toRiver(v1.copy(p.dir).multiplyScalar(R)); return; }
+    if (p.id === 'about') { lookIntoWater(v1.copy(p.dir).multiplyScalar(R)); return; }
     leavingTo = p;
+    if (p.id === 'lab') {                                  // pass 6: into the house: no zoom on the door — the picture just fades out, and in again inside
+      sfx('door', .3); musicTo(BG * .6, .5); document.body.classList.add('is-landing');
+      setTimeout(() => { leavingTo = null; if (mode === 'walk') goInside(); else document.body.classList.remove('is-landing'); }, 520);
+      return;
+    }
     /* where the picture ends up: at arm's length from the thing, round to one side of him — never through him — and clear of whatever stands there */
     const end = new THREE.Vector3(); let best = -1e9;
     (p.id === 'lab' ? [.6, -.6] : [.75, -.75, 1.3, -1.3]).forEach((turn) => {
@@ -2035,13 +2066,12 @@ async function start() {
       const rl = v2.length(), air = rl - land.hull(v3.copy(v2).divideScalar(rl)) - Math.abs(turn) * .12;
       if (air > best) { best = air; end.copy(v2); if (air < .35) end.multiplyScalar((rl + .35 - air) / rl); }
     });
-    if (p.id === 'lab') setTimeout(() => sfx('door', .3), 650);      // pass 4: the cabin's door, as the picture closes on it
     zoomSeq = { t: 0, at: p.look, end, open: null, go:      /* pass 102: the house's door stays shut: the picture comes close, fades out, and he is inside (it was `p.id === 'lab' ? DOOR : null`) */
       p.id === 'lab' ? goInside : () => { window.location.href = p.href; } };
   }
   if (placeEl) placeEl.addEventListener('click', () => { if (inside.on && inside.kind !== 'house') Q.act(); else if (inside.on) homeAct(); else enterPlace(nearP); });       // (the button is the whole of it: name and verb)
   window.addEventListener('contextmenu', (e) => { if (mode !== 'walk') return; e.preventDefault(); if (Q.busy) return; if (inside.on) homeAct(); else if (nearP) enterPlace(nearP); });
-  window.addEventListener('pageshow', () => { leavingTo = null; jump = null; player.shrink = 1; DOOR.k = HATCH.k = 0; HATCH.want = 0; HATCH.going = false; if (flashEl) flashEl.classList.remove('is-on'); document.body.classList.remove('is-landing'); });
+  window.addEventListener('pageshow', () => { gaze.on = false; leavingTo = null; jump = null; player.shrink = 1; DOOR.k = HATCH.k = 0; HATCH.want = 0; HATCH.going = false; if (flashEl) flashEl.classList.remove('is-on'); document.body.classList.remove('is-landing'); });
 
   /* the map: the top of the planet from above, the campfire in the middle (the picture is made by build_planet.py) */
   { const m0 = document.querySelector('[data-world-map]'); if (m0) m0.remove(); }      // pass 105: no map any more (he asked)
@@ -2190,7 +2220,7 @@ async function start() {
   function footstep(surface) {                              // subtle: under the music, never over it
     const pick = surface === 'water' ? ['water1', 'water2'] : surface === 'wood' ? ['wood1', 'wood2', 'wood3'] : ['grass1', 'grass2', 'grass3', 'grass4'];
     stepAlt = (stepAlt + 1 + Math.floor(Math.random() * (pick.length - 1))) % pick.length;
-    sfx(pick[stepAlt], surface === 'water' ? .17 : surface === 'wood' ? .2 : .1, .92 + Math.random() * .16);
+    sfx(pick[stepAlt], surface === 'water' ? .1 : surface === 'wood' ? .11 : .055, .92 + Math.random() * .16);      // pass 6: more subtle
   }
 
   function chirp(ch) {                                     // Evi's voice: a small soft note now and then, low and round (pass 75: it was high and sharp)
@@ -2375,10 +2405,10 @@ async function start() {
     }, 450);
     const end = 450 + QT.length * PER + 3300;
     later(() => quoteEl.classList.remove('is-on'), end); later(() => { quoteEl.hidden = true; }, end + 1700); unhush(Math.max(5000, end + 600));
-    later(sayHello, end + 1900);
-    later(() => { chatAt = time + 60; }, end + 1900);
+    /* pass 6: no Evi: no hello from her and no chatter (her box still carries the studio's Done and the few words that are needed) */
   }
   function leaveWalk() {
+    gaze.on = false;
     if (mode !== 'walk') return;
     introT.forEach(clearTimeout); introT = []; standUp(); ringStop(); jump = null; Q.cancel(); cam.h = 0;
     clearTimeout(call.timer); call.on = false;
@@ -2473,7 +2503,7 @@ async function start() {
         else if (onThing(e.clientX, e.clientY) === 'phone') { if (placeDist(CONTACT, player.n) < CONTACT.near + .9) enterPlace(CONTACT); else { travelTo(CONTACT); if (travel) travel.then = CONTACT; } }
         else {
           const pt = onRiver(e.clientX, e.clientY);
-          if (pt) { mirror.go = true; prefetchAbout(); toRiver(pt); }
+          if (pt) lookIntoWater(pt);
           else {
             const hit = ray.intersectObjects(planetParts, false)[0]; let pl = null;
             if (hit) { v1.copy(hit.point).normalize(); PLACES.forEach((q) => { if (q.pick && q.dir.angleTo(v1) * R < q.pick) pl = q; }); }
@@ -2509,7 +2539,7 @@ async function start() {
     }
     if (mirror.state && len > .08) exitMirror();
     if (travel && len > .08) travel = null;
-    if (mirror.state === 2) len = 0;
+    if (mirror.state === 2 || gaze.on) len = 0;
     else if (travel && upNow) {                              // on his way, from one turn of the path to the next
       travel.t += dt;
       const lastLeg = travel.i >= travel.pts.length - 1;
@@ -2603,7 +2633,7 @@ async function start() {
       tangent(cam.f, player.n); tangent(player.fwd, player.n);
     }
   }
-  const BODY = .2, prevN = new THREE.Vector3(), v4m = new THREE.Matrix4();
+  const BODY = .2, prevN = new THREE.Vector3(), v4m = new THREE.Matrix4(), fv2 = new THREE.Vector3();
   /* pass 4: the land's "free" map was measured on the old island — its trees, rocks and walls, most of them no longer
      there: invisible walls he bumped into. It only counts round the cabin now (its walls and porch); everything else that
      stands is in obstacles (trunks, boulders, the fire), and the water can be walked on. */
@@ -2728,7 +2758,7 @@ async function start() {
       WIND.g.value += (Math.min(1, mv * .5) * near - WIND.g.value) * (1 - Math.pow(.03, dt));
       v3.set(1, 0, 0).applyQuaternion(camera.quaternion); v3.addScaledVector(UP, -v3.dot(UP)).normalize();
       const side = sxp / (Math.abs(sxp) + 35);
-      WIND.target.copy(v3).multiplyScalar(side * near * (.17 + .2 * WIND.g.value)).addScaledVector(UP, -near * .03);
+      WIND.target.copy(v3).multiplyScalar(side * near * (.3 + .34 * WIND.g.value)).addScaledVector(UP, -near * .06);      // pass 6: a strong wind
       if (Number.isFinite(WIND.target.x + WIND.target.y + WIND.target.z)) WIND.u.value.lerp(WIND.target, 1 - Math.pow(.015, dt));      // (the very first frame, before the camera is set, gives no number)
       if (!Number.isFinite(WIND.u.value.x + WIND.u.value.y + WIND.u.value.z)) WIND.u.value.set(0, 0, 0); if (!Number.isFinite(WIND.g.value)) WIND.g.value = 0; }
     sparkSeed.forEach((s, i) => {
@@ -2869,6 +2899,17 @@ async function start() {
       if (zoomSeq.t > 1.05 + more && !zoomSeq.dark) { zoomSeq.dark = true; musicTo(0, .5); document.body.classList.add('is-landing'); }
       if (zoomSeq.t > 1.5 + more && !zoomSeq.done) { zoomSeq.done = true; const go = zoomSeq.go; zoomSeq = null; go(); }
     }
+    if (gaze.on) {                                          // pass 6: the eye glides down to the water, stills, then the rings and My Universe
+      gaze.t += dt; const k = sst(0, 1.5, gaze.t);
+      v2.copy(camera.position).sub(gaze.p); v2.addScaledVector(gaze.n, -v2.dot(gaze.n)); if (v2.lengthSq() < 1e-6) v2.copy(player.fwd).negate(); v2.normalize();
+      v3.copy(gaze.p).addScaledVector(gaze.n, 1.05).addScaledVector(v2, .42);
+      camera.position.lerp(v3, k); mirrorCam.position.copy(camera.position); mirrorCam.up.copy(gaze.n); mirrorCam.lookAt(gaze.p);
+      camera.quaternion.slerp(mirrorCam.quaternion, k); camera.fov = mix(camera.fov, 36, k);
+      if (gaze.t > 2.0 && gaze.rip < 1) { gaze.rip = 1; life.ripple(gaze.p, uTime.value); }
+      if (gaze.t > 2.3 && gaze.rip < 2) { gaze.rip = 2; life.ripple(v1.copy(gaze.p).addScaledVector(v2, .18), uTime.value); }
+      if (gaze.t > 2.6 && gaze.rip < 3) { gaze.rip = 3; life.ripple(v1.copy(gaze.p).addScaledVector(v2, -.15), uTime.value); }
+      if (gaze.t > 2.45 && !leavingTo) toUniverse();
+    }
     if (inside.on && inside.kind === 'house') {             // at home the eye stands at the open corner of the room, and turns a little with him
       const tall = camera.aspect < 1 ? 1.35 : 1, p = inside.pos;
       camera.position.copy(ROOM).add(v1.set(4.7 * tall, 4.1 * tall - inside.drop * .1, 6.5 * tall)); camera.up.set(0, 1, 0);
@@ -2958,7 +2999,7 @@ async function start() {
         else if (!NO_TOWER && player.n.angleTo(FIELD.c) * R < 3.6 && player.h < .5) np = TOWER_P;
       }
       if (np === CONTACT && (NO_PHONE || !call.on)) np = null;      // pass 96: no button by the phone until it has rung · pass 101: no phone
-      if (sitting) np = SIT; else if (mirror.state === 2 || player.stand < 1 || inside.on || zoomSeq || jump || Q.busy) np = null;
+      if (sitting) np = SIT; else if (gaze.on || mirror.state === 2 || player.stand < 1 || inside.on || zoomSeq || jump || Q.busy) np = null;
       if (np !== nearP && !inside.on) {
         nearP = np;
         if (placeEl) {
@@ -3052,11 +3093,11 @@ async function start() {
     softMats.forEach((m) => { m.uniforms.px.value = sc; });
 
     // the water's picture of the world: drawn only when he is near it
-    const rd = -lakeAt(player.n), nearRiver = blend > 0 && (mkb > 0 || rd < 2.6);
+    const rd = -lakeAt(player.n), nearRiver = blend > 0 && (mkb > 0 || rd < 2.6 || gaze.on);
     waterMat.uniforms.refl.value += ((nearRiver ? 1 : 0) - waterMat.uniforms.refl.value) * (1 - Math.pow(.02, dt));
-    waterMat.uniforms.look.value = mk;
+    waterMat.uniforms.look.value = gaze.on ? (gaze.t < 2 ? sst(.3, 1.4, gaze.t) : Math.max(.25, 1 - (gaze.t - 2) * 1.6)) : mk;      // pass 6: it stills while he looks, then stirs
     if (nearRiver) {
-      const pn = v3.copy(mk > 0 ? mirror.c : lakeAt.lake.c), pp = v2.copy(pn).multiplyScalar(ground(pn) + .03);     // the mirror: the water's own plane, where he looks into it
+      const pn = v3.copy(gaze.on ? gaze.n : mk > 0 ? mirror.c : lakeAt.lake.c); lakeAt(fv2.copy(pn)); const pp = v2.copy(pn).multiplyScalar(lakeAt.lake.level + .004);     // the mirror: the water's own plane, where he looks into it (pass 6: at its true level)
       if (v1.copy(pp).sub(camera.position).dot(pn) < 0) {
         const view = v1.copy(pp).sub(camera.position).reflect(pn).negate().add(pp);
         reflCam.position.copy(view);
@@ -3134,6 +3175,18 @@ async function start() {
   resize();
   if (lite || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4) { gov.level = gov.base = 1; ease(); }     // a modest machine starts a step down
   pose(0, {}); placeMe(); holdGuitar(0);
+  /* pass 6: the opening took a while and stuttered — every shader was compiled, one after another, on the first frames,
+     and every texture was sent to the graphics card the first time it was drawn. Now both happen before the first
+     picture, the programs in parallel where the browser can (KHR_parallel_shader_compile), while the intro covers it. */
+  try {
+    const t0 = performance.now(); camera.updateMatrixWorld(true);
+    const seen = new Set();
+    scene.traverse((o) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+      ms.forEach((m) => { for (const k in m) { const t = m[k]; if (t && t.isTexture && !seen.has(t) && !t.isVideoTexture && !t.isRenderTargetTexture) { seen.add(t); try { renderer.initTexture(t); } catch (e) {} } } }); });
+    if (renderer.compileAsync) await Promise.race([renderer.compileAsync(scene, camera), new Promise((ok) => setTimeout(ok, 3000))]);
+    else renderer.compile(scene, camera);
+    dbg.warm = Math.round(performance.now() - t0);
+  } catch (e) { console.warn('[world] warm-up', e); }
   loop();
   musicTo(menuVol(), 3); onScroll(); menuTalk(document.querySelector('[data-intro]') ? 5200 : 2200);
   if (location.hash === '#playground') {
@@ -3143,7 +3196,7 @@ async function start() {
 
   window.__world = { dbg, player, me, bones, THREE, grassChunks, SITQ, GQ, guitar, CHORDS, PLACES, inside, openJournal, toMenu: () => { if (mode === 'walk') leaveWalk(); },      // pass 96: the logo in the bar brings him back to the title screen
     react: reactTo, life, kit, LIFE, KIT, mouse,      // scene-rebuild: the menu's hover reactions (main.js), and the knobs
-    setSound, get muted() { return MUTE; }, home, homeAct, homeLoad, TRAP, openTV, closeTV, WIND, openLetter, openHatch, meteor, sitByFire, enterPlace, keys, ROOM, Q, STATIONQ, station, buildStation, GQ, CHORDS, DOORQ, HATCHQ, CHAIRQ, buildDoor, buildHatch, buildChair, gems, say, sayDone, dive, setDive, menuTalk, indoors, outside, reachArm, inside, goInside, takeLift, elev, acts, mixer, TUNE, PLACES, travelTo, enterPlace, music, DOOR, HATCH, phone, phoneSeat, ring, sitToPlay, standUp, SONGS, get sitting() { return sitting; }, get jump() { return jump; }, land, LAKES, lakeAt, route, go, planetParts, landU, waterMat, FIRE, at, mirror, toRiver, exitMirror, water, ground, POSE, guitar, bones, info, dbg, perf, gov, ease, me, bones, THREE, scene, camera, restCam, renderer, film, lights: { key, rim, hemi, fireLight, fireFill }, mats: M, player, cam, POSE, REST, enter, leave: leaveWalk, obstacles,
+    setSound, get muted() { return MUTE; }, home, homeAct, homeLoad, TRAP, openTV, closeTV, WIND, openLetter, lookIntoWater, gaze, SOFA, openHatch, meteor, sitByFire, enterPlace, keys, ROOM, Q, STATIONQ, station, buildStation, GQ, CHORDS, DOORQ, HATCHQ, CHAIRQ, buildDoor, buildHatch, buildChair, gems, say, sayDone, dive, setDive, menuTalk, indoors, outside, reachArm, inside, goInside, takeLift, elev, acts, mixer, TUNE, PLACES, travelTo, enterPlace, music, DOOR, HATCH, phone, phoneSeat, ring, sitToPlay, standUp, SONGS, get sitting() { return sitting; }, get jump() { return jump; }, land, LAKES, lakeAt, route, go, planetParts, landU, waterMat, FIRE, at, mirror, toRiver, exitMirror, water, ground, POSE, guitar, bones, info, dbg, perf, gov, ease, me, bones, THREE, scene, camera, restCam, renderer, film, lights: { key, rim, hemi, fireLight, fireFill }, mats: M, player, cam, POSE, REST, enter, leave: leaveWalk, obstacles,
     get mode() { return mode; }, resize: () => { cssW = 0; resize(); },
     /* run frames by hand (a hidden tab gets no animation frames): n frames of dt seconds */
     step: (n = 1, dt = 1 / 60) => { dbg.dt = dt; for (let i = 0; i < n; i++) frame(); dbg.dt = 0; clock.getDelta(); } };

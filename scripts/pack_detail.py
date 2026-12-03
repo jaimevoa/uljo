@@ -27,6 +27,7 @@ TABLE = [
     ('grass',   'forrest_ground_01', 'diff', 1 / 10, 1.0, .30),
     ('soil',    'forest_ground_04',  'diff', 1 / 8,  1.0, .30),
     ('leaves',  'leafy_grass',       'diff', 1 / 10, 1.0, .28),
+    ('planks',  'old_planks_02',     'diff', 1 / 8,  1.0, .22),      # pass 6: the cabin's boards (with planks_col below)
 ]
 
 def blur(a, sigma):                                    # gaussian on a torus: the texture still tiles
@@ -57,6 +58,8 @@ for name, pid, dsuf, hp, ngain, lstd in TABLE:
 ALBEDO = [
     ('lawn',     'forrest_ground_01', 'diff', 1 / 4, 1.0),
     ('rock_col', 'mossy_rock',        'diff', 1 / 4, .7),
+    ('soil_col', 'forest_ground_04',  'diff', 1 / 4, .85),     # pass 6: paths and bare earth
+    ('planks_col', 'old_planks_02',   'diff', 1 / 3, 1.0),     # pass 6: the cabin's boards
 ]
 for name, pid, dsuf, fl, sat in ALBEDO:
     d = lin(np.asarray(Image.open(os.path.join(SRC, f'{pid}_{dsuf}_2k.jpg')).convert('RGB').resize((SIZE, SIZE), Image.LANCZOS)).astype(np.float64) / 255)
@@ -104,3 +107,41 @@ f = os.path.join(OUT, 'grass_cards.jpg'); Image.fromarray(np.clip(np.round(col *
 g = os.path.join(OUT, 'grass_cards_a.png'); Image.fromarray(np.clip(np.round(alp * 255), 0, 255).astype(np.uint8), 'L').save(g, optimize=True)
 print(f'{f}: {os.path.getsize(f) / 1024:.0f} KB, {g}: {os.path.getsize(g) / 1024:.0f} KB')
 print('GRASS_CELLS (u0, v0, u1, v1, width/height):', rects)
+
+# ---------- pass 6: real firs (kit.js FIRS, scripts/build_firs.mjs) ----------
+# Four photographed fir twig sprays cut out of Poly Haven's fir_tree_01 twig atlas (4K, CC0) into one 2048 atlas, one
+# spray per 1024 cell, stem at the bottom middle: fir_twigs.jpg (colour, spread into the empty parts so mipmaps keep the
+# edges green) + fir_twigs_a.png (coverage). And its bark (fir_tree_01 bark, tileable): fir_bark.jpg. The cells (u0 v0 u1
+# v1 in the image, v down; width/height; where the stem leaves the cell, as a share of the width) go to
+# assets-src/fir_twig_cells.json for build_firs.mjs.
+import json
+TW = os.path.join(SRC, 'fir_tree_01_twig_diff_4k.png'); TA = os.path.join(SRC, 'fir_tree_01_twig_alpha_4k.png')
+if os.path.exists(TW):
+    Image.MAX_IMAGE_PIXELS = None
+    col4 = Image.open(TW).convert('RGB'); a4 = np.asarray(Image.open(TA))
+    a4 = (a4[..., 0] if a4.ndim == 3 else a4).astype(np.float64); a4 /= a4.max()
+    SPRAYS = [(617, 810, 1328, 1700), (1290, 918, 1969, 1700), (1328, 74, 1929, 790), (379, 87, 886, 670)]      # in the 2K atlas: x0 y0 x1 y1
+    out = np.zeros((2048, 2048, 3)); oa = np.zeros((2048, 2048)); cells = []
+    for k, (x0, y0, x1, y1) in enumerate(SPRAYS):
+        X0, Y0, X1, Y1 = 2 * x0, 2 * y0, 2 * x1, 2 * y1
+        A = a4[Y0:Y1, X0:X1].copy()
+        lab, n = ndimage.label(ndimage.binary_dilation(A > .2, iterations=4))
+        if n > 1: sizes = ndimage.sum(np.ones_like(A), lab, range(1, n + 1)); A *= (lab == 1 + int(np.argmax(sizes)))
+        ys, xs = np.nonzero(A > .2); A = A[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        C = np.asarray(col4.crop((X0 + xs.min(), Y0 + ys.min(), X0 + xs.max() + 1, Y0 + ys.max() + 1))).astype(np.float64) / 255
+        h, w = A.shape; s = min(1000 / w, 1000 / h); W, Hh = max(1, round(w * s)), max(1, round(h * s))
+        Cr = np.asarray(Image.fromarray((C * 255).astype(np.uint8)).resize((W, Hh), Image.LANCZOS)) / 255
+        Ar = np.asarray(Image.fromarray((A * 255).astype(np.uint8), 'L').resize((W, Hh), Image.LANCZOS)) / 255
+        cx, cy = (k % 2) * 1024, (k // 2) * 1024; ox, oy = cx + (1024 - W) // 2, cy + 1024 - Hh - 4
+        out[oy:oy + Hh, ox:ox + W] = Cr; oa[oy:oy + Hh, ox:ox + W] = Ar
+        bot = Ar[-12:].sum(0); stem = float((np.argmax(bot) if bot.max() > 0 else W / 2) / W)      # where the stem leaves the bottom
+        cells.append([round(ox / 2048, 4), round(oy / 2048, 4), round((ox + W) / 2048, 4), round((oy + Hh) / 2048, 4), round(W / Hh, 3), round(stem, 3)])
+    solid = oa > .3
+    idx = ndimage.distance_transform_edt(~solid, return_distances=False, return_indices=True)
+    out = out[idx[0], idx[1]]; out = np.where(solid[..., None], out, ndimage.gaussian_filter(out, (4, 4, 0)))
+    f = os.path.join(OUT, 'fir_twigs.jpg'); Image.fromarray(np.clip(np.round(out * 255), 0, 255).astype(np.uint8)).save(f, quality=87, optimize=True)
+    g = os.path.join(OUT, 'fir_twigs_a.png'); Image.fromarray(np.clip(np.round(oa * 255), 0, 255).astype(np.uint8), 'L').save(g, optimize=True)
+    b = Image.open(os.path.join(SRC, 'fir_tree_01_bark_diff_2k.jpg')).convert('RGB').resize((1024, 1024), Image.LANCZOS)
+    hb = os.path.join(OUT, 'fir_bark.jpg'); b.save(hb, quality=86, optimize=True)
+    cj = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets-src/fir_twig_cells.json'); json.dump(cells, open(cj, 'w'))
+    print(f'{f}: {os.path.getsize(f) / 1024:.0f} KB, {g}: {os.path.getsize(g) / 1024:.0f} KB, {hb}: {os.path.getsize(hb) / 1024:.0f} KB; cells {cells}')
