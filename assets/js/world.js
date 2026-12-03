@@ -435,7 +435,7 @@ async function start() {
     planetParts.forEach((m) => { if (m.geometry.boundingSphere.center.distanceTo(o) < m.geometry.boundingSphere.radius + 1.2) m.material = cutMat; });
     /* the door: hinge at its left edge, swinging out onto the step */
     const W_ = S + q.grow[0], H_ = H + q.grow[1];
-    doorWood = doorWood || crispen(new THREE.MeshStandardMaterial({ map: planks(5, '#7a4a28', 'rgba(30,14,4,.75)'), roughness: .82 }), { a: 'wood', tile: .8 }) || doorWood; const wood = doorWood, edge = new THREE.MeshStandardMaterial({ color: 0x4b2a14, roughness: .9 });
+    doorWood = doorWood || crispen(new THREE.MeshStandardMaterial({ map: planks(5, '#7a4a28', 'rgba(30,14,4,.75)'), roughness: .72 }), { a: 'oak', col: 'oak_col', colBias: 1, tile: .8 }) || doorWood;      /* pass 6 (textures): real oak, the planks' seams kept */ const wood = doorWood, edge = new THREE.MeshStandardMaterial({ color: 0x4b2a14, roughness: .9 });
     if (doorFrame) scene.remove(doorFrame);
     const frame = doorFrame = framed(ex, ey, ez, o.clone().addScaledVector(ex, -W_ / 2).addScaledVector(ey, -H_ / 2).addScaledVector(ez, q.td - (q.t0 + q.t1) / 2)), pivot = new THREE.Group(); frame.add(pivot);
     const leaf = new THREE.Mesh(new THREE.BoxGeometry(W_, H_, .06), [edge, edge, edge, edge, wood, wood]); leaf.position.set(W_ / 2, H_ / 2, 0); leaf.castShadow = true; leaf.receiveShadow = true; pivot.add(leaf);
@@ -470,7 +470,7 @@ async function start() {
     landU.uCutB.value.makeBasis(ex.clone().multiplyScalar(Lx / 2 + .3), ey.clone().multiplyScalar(.32), ez.clone().multiplyScalar(Lz / 2 + .3)).setPosition(mid.clone().multiplyScalar(top - .2)).invert();      // the painted planks are not drawn
     if (hatchFrame) scene.remove(hatchFrame);
     const frame = hatchFrame = framed(ex, ey, ez, mid.clone().multiplyScalar(top - T / 2).addScaledVector(ex, -Wx / 2)), pivot = new THREE.Group(); frame.add(pivot);
-    hatchWood = hatchWood || crispen(new THREE.MeshStandardMaterial({ map: planks(4, '#6e4426', 'rgba(25,12,4,.8)'), roughness: .85 }), { a: 'wood', tile: .8 }) || hatchWood; const wood = hatchWood, edge = new THREE.MeshStandardMaterial({ color: 0x3f2410, roughness: .9 });
+    hatchWood = hatchWood || crispen(new THREE.MeshStandardMaterial({ map: planks(4, '#6e4426', 'rgba(25,12,4,.8)'), roughness: .75 }), { a: 'oak', col: 'oak_col', colBias: 1, tile: .8 }) || hatchWood;      /* pass 6 (textures): real oak */ const wood = hatchWood, edge = new THREE.MeshStandardMaterial({ color: 0x3f2410, roughness: .9 });
     const lid = new THREE.Mesh(new THREE.BoxGeometry(Wx, T, Wz), [edge, edge, wood, wood, edge, edge]); lid.position.set(Wx / 2, 0, 0); lid.castShadow = true; lid.receiveShadow = true; pivot.add(lid);
     [-.3, .3].forEach((f) => { const st = new THREE.Mesh(new THREE.BoxGeometry(Wx * .9, .02, .08), iron); st.position.set(Wx / 2, T / 2 + .006, Wz * f); pivot.add(st); });
     const ring = new THREE.Mesh(new THREE.TorusGeometry(.085, .016, 8, 24), iron); ring.rotation.x = Math.PI / 2; ring.position.set(Wx * .78, T / 2 + .016, 0); pivot.add(ring);
@@ -1047,15 +1047,51 @@ async function start() {
   /* Jaime's clothes, skin and hair: which photo where, read from his picture's colour and from where on him it is (his bind
      pose: metres, 0 at his soles, 1.7 at the top of his hair). x = repeats per metre (hair: across the strands), y = relief,
      z = light and shade, w = the larger copy (hair: repeats per metre along the strands). Roughness per zone. */
+  /* the house (home.glb: walls, floor and furniture are one Meshy model with one painted picture) and the television's
+     desk: where the paint is wood (its orange-brown, by the ratio of red to green: lo..hi, not the reds beyond top), a real
+     oak photo's colour at the paint's own light and shade (keep: how much of it is read blurred, so its drawn grain fades
+     and its boards' seams stay), the oak's relief and fine light and shade, the grain level along the wall boards and
+     along the floor boards (yaw turns the floor's). Lit by its self-light (emissive) as the paint was. */
+  const HOUSE = { tile: 1.2, relief: .9, shade: .45, keep: .5, lo: 1.6, hi: 2.3, top: 5.5, rough: .62 };
+  function woodHouse(mt, scale, yaw = 0, rug = [0, 0, 0, 0, 0]) {      // rug: its middle x, z, radius, the height of its top from .. to (model units): not wood
+    const fr = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationZ(Math.PI / 2).multiply(new THREE.Matrix4().makeRotationY(yaw)));
+    const un = { tHC: photoTex('oak_col', true), tHD: photoTex('oak'), uHF: { value: fr }, uHS: { value: scale },
+      uHW: { value: new THREE.Vector4(1 / HOUSE.tile, HOUSE.relief, HOUSE.shade, HOUSE.keep) }, uHM: { value: new THREE.Vector4(HOUSE.lo, HOUSE.hi, HOUSE.top, HOUSE.rough) }, uHX: { value: new THREE.Vector4(lite ? 0 : .5, 0, rug[4], 0) }, uHR: { value: new THREE.Vector4(rug[0], rug[1], rug[2], rug[3]) } };
+    mt.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, un);
+      sh.vertexShader = 'uniform mat3 uHF; uniform float uHS;\nvarying vec3 vHp, vHn, vHl;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHp = uHF * (position * uHS); vHn = uHF * normal; vHl = position;');
+      sh.fragmentShader = 'uniform sampler2D tHC, tHD;\nuniform vec4 uHW, uHM, uHX, uHR;\nvarying vec3 vHp, vHn, vHl;\nvec3 hWood = vec3(0.); float hW = 0., hShade = 0.;\n' + PHOTO_GLSL + '\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        #ifdef USE_MAP
+        { vec3 hc = sampledDiffuseColor.rgb; float rg = hc.r / (hc.g + .004), hl = dot(hc, vec3(.2126, .7152, .0722));
+          hW = smoothstep(uHM.x, uHM.y, rg) * (1. - smoothstep(uHM.z, uHM.z * 1.4, rg) * smoothstep(.04, .1, hl)) * (1. - smoothstep(.45, .7, hl));      // (bright reds are cloth; dark ones are the boards' seams)
+          hW *= 1. - step(length(vHl.xz - uHR.xy), uHR.z) * step(uHR.w, vHl.y) * step(vHl.y, uHX.z);      // the braided rug by the armchair is not wood
+          if (hW > .005) {
+            jBegin(vHp, normalize(vHn), normal, -vViewPosition);
+            float lb = dot(texture2D(map, vMapUv, 2.5).rgb, vec3(.2126, .7152, .0722));
+            hWood = jCol(tHC, uHW.xx) / .18 * mix(hl, lb, uHW.w);
+            diffuseColor.rgb = mix(diffuseColor.rgb, hWood, hW);
+            vec4 hd = jLayer(tHD, uHW.xx, uHX.x) * vec4(uHW.yyy, uHW.z) * hW;
+            normal = normalize(normal + hd.xyz); hShade = hd.w; diffuseColor.rgb *= max(0., 1. + hShade);
+            roughnessFactor = mix(roughnessFactor, uHM.w, hW);
+          }
+          if (uHX.y > 0.) diffuseColor.rgb = vec3(hW, .1, 1. - hW);      // (a test view: which parts are wood)
+        }
+        #endif`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance = mix(totalEmissiveRadiance, emissive * hWood, hW) * max(0., 1. + hShade);`);
+    };
+    mt.customProgramCacheKey = () => 'woodHouse';
+    mt.needsUpdate = true;
+    return un;
+  }
   DETAIL.oak = DETAIL.oak || { tile: 1.2, nrm: 1, shade: .5, oct: .5 };            // "Oak Wood Planks": the house, its doors and furniture (crispen)
   DETAIL.mahogany = DETAIL.mahogany || { tile: 1.0, nrm: 1, shade: .5, oct: .4 };   // "Dark Wood" (mahogany): the record cabinet, the guitar's neck
   const WEAR = {
     knit: [1.9, .9, .5, .5],        // the hoodie: cotton sweatshirt jersey ("Jogging Melange"), twice its real size so it reads
     denim: [2.6, .95, .55, .45],    // the jeans ("Denim Fabric 06")
-    shoe: [3.2, 1.0, .4, .35],      // the white trainers: fine-grained leather ("Leather Red 02")
+    shoe: [4.5, .9, .3, .3],        // the white trainers: fine-grained leather ("Leather Red 02")
     strap: [2.2, 1.1, .45, .4],     // the brown leather strap
-    skin: [11, .16, .04, 0],        // skin: the same leather's grain, small and faint (pores and fine lines, nothing more)
-    hair: [3.4, .3, .3, .3],        // the hair: straight fibres ("Ash Veneer"), long along the strands
+    skin: [7, .2, .05, 0],          // skin: the same leather's grain, small and faint (pores and fine lines, nothing more)
+    hair: [3.6, .22, .25, .3],      // the hair: straight fibres ("Ash Veneer"), long along the strands
     rough: [.95, .86, .5, .45],     // roughness: hoodie, jeans, trainers, strap
     rough2: [.56, .5, 1, 1],        // skin, hair; skin's warmth; its warm edge
   };
@@ -1445,15 +1481,11 @@ async function start() {
     /* the dark the room floats in */
     add(new THREE.SphereGeometry(40, 24, 16), new THREE.MeshBasicMaterial({ color: 0x0b0806, side: THREE.BackSide, fog: false }), 0, 0, 0, elev.group);
     add(new THREE.CircleGeometry(16, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x100b08, fog: false }), 0, -.6, 0, elev.group);
-    /* wood with a grain (a grey picture of it, coloured by each material) */
-    const grain = (() => {
-      const c = document.createElement('canvas'); c.width = 128; c.height = 512; const x = c.getContext('2d');
-      x.fillStyle = '#dcdcdc'; x.fillRect(0, 0, 128, 512);
-      for (let i = 0; i < 140; i++) { x.fillStyle = 'rgba(' + (rnd() < .6 ? '60,60,60' : '255,255,255') + ',' + (.04 + rnd() * .1).toFixed(3) + ')'; x.fillRect(rnd() * 128, 0, .6 + rnd() * 2.4, 512); }
-      for (let i = 0; i < 22; i++) { x.strokeStyle = 'rgba(40,40,40,.13)'; x.lineWidth = 1 + rnd(); x.beginPath(); const gx = rnd() * 128; x.moveTo(gx, 0); for (let y = 0; y <= 512; y += 12) x.lineTo(gx + Math.sin(y * .018 + i * 1.7) * 3.5, y); x.stroke(); }
-      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
-    })();
-    const woodM = (c) => new THREE.MeshStandardMaterial({ color: c, map: grain, roughness: .72, emissive: c, emissiveMap: grain, emissiveIntensity: .28 });
+    /* pass 6 (textures): real wood photos (Poly Haven, CC0) instead of a drawn grain: kind 'mahogany' ("Dark Wood") or 'oak'
+       ("Oak Wood Planks"), the photo's colour at the material's brightness, its relief; level: the grain runs level (along
+       a board's length on a box), else up and, on a top, front to back (kit.js crispen) */
+    for (let i = 0; i < 604; i++) rnd();                   // (the drawn grain took these: the records keep their colours)
+    const woodM = (c, kind = 'mahogany', level = true) => crispen(new THREE.MeshStandardMaterial({ color: c, roughness: .55, emissive: c, emissiveIntensity: .16 }), { a: kind, col: kind + '_col', grain: level ? 'level' : '', strength: .8 });
     const iron = flatM(0x2a2622, { roughness: .45, metalness: .65 });
     /* the room's own light: the fire, the lamp by the bed, the window, and a little of the night from the open side */
     home.fire = new THREE.PointLight(0xff8a3c, 16, 9, 1.5); home.fire.position.set(-2.55, .6, .95); elev.group.add(home.fire);
@@ -1485,7 +1517,7 @@ async function start() {
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }` }), 0, .033, 0, trapG);
-    const frameW = woodM(0x5a3a20), lidW = woodM(0x8a5a34), FW = .07, FH = .035;
+    const frameW = woodM(0x5a3a20, 'oak'), lidW = woodM(0x8a5a34, 'oak', false), FW = .07, FH = .035;
     [[0, -(TRAP.d + FW) / 2, TRAP.w + 2 * FW, FW], [0, (TRAP.d + FW) / 2, TRAP.w + 2 * FW, FW], [-(TRAP.w + FW) / 2, 0, FW, TRAP.d], [(TRAP.w + FW) / 2, 0, FW, TRAP.d]].forEach(([x, z, a, b]) => add(new THREE.BoxGeometry(a, FH, b), frameW, x, FH / 2, z, trapG));
     const hinge = new THREE.Group(); hinge.position.set(0, FH, -TRAP.d / 2); trapG.add(hinge); TRAP.lid = hinge;
     for (let i = 0, n = 5, pw = TRAP.w / n; i < n; i++) { const pl = add(new THREE.BoxGeometry(pw - .008, .04, TRAP.d), lidW, -TRAP.w / 2 + pw * (i + .5), .02, TRAP.d / 2, hinge); pl.rotation.y = (rnd() - .5) * .006; }
@@ -1544,7 +1576,7 @@ async function start() {
     /* pass 105: his journal lies on a small table by the open side. E there opens it: the same journal as on My Universe,
        its pages and his pictures, laid over the room (openJournal) */
     { const jt = new THREE.Group(); jt.position.copy(JT); elev.group.add(jt); home.jtable = jt;
-      const wd = flatM(0x6b4526, { emissive: 0x1c1008 });
+      const wd = crispen(flatM(0x6b4526, { emissive: 0x1c1008, roughness: .55 }), { a: 'oak', col: 'oak_col', strength: .8 });      // pass 6 (textures): real oak
       const top = new THREE.Mesh(new THREE.CylinderGeometry(.36, .36, .045, 28), wd); top.position.y = .56; jt.add(top);
       const leg = new THREE.Mesh(new THREE.CylinderGeometry(.045, .06, .54, 12), wd); leg.position.y = .27; jt.add(leg);
       const foot = new THREE.Mesh(new THREE.CylinderGeometry(.2, .22, .03, 20), wd); foot.position.y = .015; jt.add(foot);
@@ -1557,7 +1589,7 @@ async function start() {
       new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = new URL('../img/about/desiderium-640.webp', import.meta.url).href; }),
       loadGLB('../models/tv.glb?v=1').catch(() => null), loadGLB('../../public/models/home/sofa_03.glb?v=1').catch(() => null)]).then(([g, map, tt, cover, tv, sofa]) => {
       const m = g.scene; m.scale.setScalar(HS); m.position.y = -HFLOOR * HS;
-      m.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; const mt = o.material; mt.metalness = 0; mt.roughness = .9; mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.46, .41, .36); mt.envMapIntensity = .2; if (mt.map) mt.map.anisotropy = 8; crispen(mt, { b: 'wood', mask: 'brown', lo: 1.4, hi: 2.2, scale: HS, tile: 2, strength: 1.6, grain: 'level' }); } });      // pass 4: real wood grain on the logs
+      m.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; const mt = o.material; mt.metalness = 0; mt.roughness = .9; mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.46, .41, .36); mt.envMapIntensity = .2; if (mt.map) mt.map.anisotropy = 8; home.woodU = woodHouse(mt, HS, 0, [-.016, .242, .162, .0545, .07]); } });      // pass 6 (textures): real oak on its boards, floor and furniture (woodHouse; it was pass 4's grain alone)
       elev.group.add(m); home.map = map;
       if (cover && home.sleeve) { const ct = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 512; c.getContext('2d').drawImage(cover, 0, 0, 512, 512); return c; })()); ct.colorSpace = THREE.SRGBColorSpace; ct.anisotropy = 8; const sm = home.sleeve.material; sm.map = ct; sm.emissiveMap = ct; sm.color.set(0xffffff); sm.needsUpdate = true; }
       if (sofa) {                                            // pass 6: a sofa facing the television (Poly Haven "Sofa 03", CC0)
@@ -1565,7 +1597,7 @@ async function start() {
         sofa.scene.scale.setScalar(SOFA.k); sofa.scene.position.copy(SOFA.at); sofa.scene.rotation.y = Math.PI; elev.group.add(sofa.scene); home.sofa = sofa.scene;
       }
       if (tv) {                                              // scene-rebuild pass 3: his old television, on its own little desk, playing the Dolomites
-        tv.scene.traverse((o) => { if (o.isMesh) { const mt = o.material; mt.metalness = 0; mt.roughness = .62; mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.3, .28, .26); mt.envMapIntensity = .2; if (mt.map) mt.map.anisotropy = 8; } });
+        tv.scene.traverse((o) => { if (o.isMesh) { const mt = o.material; mt.metalness = 0; mt.roughness = .62; mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(.3, .28, .26); mt.envMapIntensity = .2; if (mt.map) mt.map.anisotropy = 8; woodHouse(mt, TVK); } });      // (its case and desk: real oak too)
         tv.scene.scale.setScalar(TVK); home.tvG.add(tv.scene);
         const vid = home.video = document.createElement('video'); vid.muted = true; vid.loop = true; vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.preload = 'none';
         vid.src = new URL('../video/tv-dolomites.mp4', import.meta.url).href;

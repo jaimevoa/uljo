@@ -16,7 +16,7 @@ export const KIT = {
   plantFar: 21,                       // plants further than this from the focus are not drawn (they are behind the planet)
   sway: { tree: .014, plant: .02 },   // wind: how far a tip moves, as a share of the asset's height
   lift: .11,                          // everything keeps this much of its own colour in any light (the old model did the same)
-  sky: [.3, .4, .78, .5],             // pass 6: the moon's light from the sky on everything away from the fire: colour, strength (SKY_GLSL)
+  sky: [.3, .4, .78, .38],             // pass 6: the moon's light from the sky on everything away from the fire: colour, strength (SKY_GLSL)
   contact: .5,                        // darkness of the soft shadow under big things
   tint: {                             // per-asset colour correction, so that 22 separately generated models sit in one palette
     tree_pine_dark_A: [.9, .97, .76], tree_pine_dark_B: [.84, .95, .74], tree_pine_dark_C: [.86, .96, .76],      // deep blue-green, not cyan, under the blue night light
@@ -26,7 +26,7 @@ export const KIT = {
 };
 
 /* pass 6: the real firs (buildKit, scripts/build_firs.mjs): the needles' colour (multiplies the photo: a dark night green), the bark's, the sprays' cut-out edge */
-export const FIRS = { twig: [.36, .46, .37], bark: [.8, .74, .7], cut: .42 };
+export const FIRS = { twig: [.36, .46, .37], bark: [.64, .6, .58], cut: .42, width: .72, camp: { old_fir_05: .45 } };      // width: the camp firs' crowns against the old ones' widest reach (camp: per fir; 05 stands right in front of the title camera: slim, so the pond stays in view)
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 let rs = 1234567; const rnd = () => { rs = (rs * 16807) % 2147483647; return rs / 2147483647; };
 
@@ -71,7 +71,7 @@ export const DETAIL = {
   grass:   { tile: 1.0, nrm: 1.0, shade: .7, oct: .6 },      // Forest Ground 01     (grass, twigs) the lawn
   soil:    { tile: 1.4, nrm: 1.0, shade: .7, oct: .6 },      // Forest Ground 04     paths, banks, the lake bed
   leaves:  { tile: .7, nrm: .9, shade: .65, oct: .5 },       // Leafy Grass          bushes, ferns, flowers
-  planks:  { tile: 2.0, nrm: 1.1, shade: .35, oct: 0 },      // Old Planks 02        pass 6: the cabin's boards (and planks_col, the same photo)
+  planks:  { tile: 2.0, nrm: .8, shade: .3, oct: 0 },      // Old Planks 02        pass 6: the cabin's boards (and planks_col, the same photo)
   far: .6,
 };
 const DETAIL_URL = new URL('../../../public/textures/detail/', import.meta.url).href;
@@ -325,8 +325,8 @@ const GUST_GLSL = `
     if (gK > .001) {
       vec3 gA = transpose(mat3(instanceMatrix)) * (gC / max(gD, 1e-3)); gA.y = 0.; gA = normalize(gA + vec3(1e-4, 0., 0.));
       float gh = clamp(position.y / uH, 0., 1.), gT = sin(uTime * 6.3 + ph) * .5 + .5, gF = sin(uTime * 13.7 + position.x * 5. + position.z * 3. + ph);
-      transformed.xz += gA.xz * gK * uH * gh * gh * (.07 + .09 * gT) + vec2(gF, -gF) * gK * uH * gh * .008;
-      transformed.y -= gK * uH * gh * gh * gh * .03 * gT; } }
+      transformed.xz += gA.xz * gK * uH * gh * gh * (.1 + .13 * gT) + vec2(gF, -gF) * gK * uH * gh * .012;
+      transformed.y -= gK * uH * gh * gh * gh * .045 * gT; } }
   #endif`;
 function patchProp(mat, U, { kind, glow = 0, height = 1, sway = 0, foliage = false }) {
   const wind = kind === 'tree' || kind === 'plant';
@@ -537,8 +537,8 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
     const barkMat = new THREE.MeshStandardMaterial({ name: 'fir_bark', map: ftex('fir_bark.jpg', true, true), vertexColors: true, color: new THREE.Color(...FIRS.bark), roughness: .95, metalness: 0, envMapIntensity: .1 });
     const nodes = {}; firFile.scene.traverse((o) => { if (o.isMesh) nodes[o.name] = o.geometry; });
     const byVar = { A: [], B: [], C: [] }, pick = { old_fir_A: 'A', old_fir_B: 'B', old_fir_C: 'C', tree_conifer_warm_A: 'B', tree_conifer_warm_B: 'A', tree_conifer_warm_C: 'A' };
-    const place = (v, dir, axis, H, Rw, yaw, sink, collide) => {      // one fir: H tall, its crown Rw wide at the foot, growing along axis
-      const Vv = VAR[v], hs = H / Vv.h, rs = Math.min(1.5 * hs, Math.max(.7 * hs, Rw / Vv.r));
+    const place = (v, dir, axis, H, Rw, yaw, sink, collide, wk = .82) => {      // one fir: H tall, its crown Rw wide at the foot, growing along axis
+      const Vv = VAR[v], hs = H / Vv.h, rs = Math.min(1.15 * hs, Math.max(.6 * hs, wk * Rw / Vv.r));
       const r = standOn(dir, { size: [Vv.r * rs * .25, Vv.h * hs, Vv.r * rs * .25] }, 1, sink, .3 * rs, 'tree');
       q0.setFromUnitVectors(up, axis || dir); q1.setFromAxisAngle(up, yaw); o3.quaternion.copy(q0).multiply(q1); o3.position.copy(dir).multiplyScalar(r); o3.scale.set(rs, hs, rs); o3.updateMatrix();
       const b = .86 + rnd() * .22, w = (rnd() - .5) * .1;
@@ -546,7 +546,7 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
       if (collide) kit.obstacles.push({ dir, rad: Math.max(.16, .12 * rs + .1) });
       if (lakeAt(dir) < -.05) contact.push({ dir, r: Math.max(.35, Rw * .45) });
     };
-    for (const c of ex.camp || []) place(c.variant || 'A', V(...c.dir).normalize(), V(...c.axis).normalize(), c.h, c.r, rnd() * 6.2832, .05, false);
+    for (const c of ex.camp || []) place(c.variant || 'A', V(...c.dir).normalize(), V(...c.axis).normalize(), c.h, c.r, rnd() * 6.2832, .05, false, FIRS.camp[c.id] ?? FIRS.width);
     for (const [id, list] of Object.entries(plan.instances)) {
       const A = plan.assets[id]; if (A.kind !== 'tree') continue;
       for (const [dx, dy, dz, yaw, s, sink] of list) place(pick[id] || 'A', V(dx, dy, dz).normalize(), null, A.size[1] * s, Math.max(A.size[0], A.size[2]) * s * .5, yaw, Math.min(.12, sink), A.collide > 0);
@@ -557,7 +557,7 @@ export async function buildKit({ renderer, scene, ground, lakeAt, R, lite = fals
         const geos = [0, 1, 2].map((k) => nodes[`fir_${v}_LOD${k}_${part}`]).filter(Boolean); if (!geos.length) continue;
         const meshes = geos.map((g, k) => {
           const im = new THREE.InstancedMesh(g, mat, items.length); im.count = 0; im.frustumCulled = false; im.name = `fir_${v}_${part}:LOD${k}`;
-          im.castShadow = k < 1; im.userData.cast = im.castShadow; im.receiveShadow = true; im.matrixAutoUpdate = false; scene.add(im); return im;
+          im.castShadow = k < 1; im.userData.cast = im.castShadow; im.receiveShadow = part === 'bark' || k < 1; im.matrixAutoUpdate = false; scene.add(im); return im;      // (far needles take no shadows: cheaper)
         });
         kit.sets.push({ id: `fir_${v}_${part}`, kind: 'tree', meshes, items, lodCount: meshes.length });
       }

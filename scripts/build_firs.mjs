@@ -27,7 +27,7 @@ const VARIANTS = {
   B: { h: 4.6, r: 1.75, y0: .05, gap: .24, n: 8, card: .7, shape: .85, tr: .16, pitch: [-18, 16], seed: 23 },       // broad
   C: { h: 3.2, r: 1.05, y0: .06, gap: .2, n: 6, card: .52, shape: 1.1, tr: .09, pitch: [-12, 24], seed: 37 },       // young
 };
-const LODS = [{ keep: 1, grow: 1, seg: 10, stems: true }, { keep: .5, grow: 1.28, seg: 7, stems: false }, { keep: .2, grow: 1.85, seg: 5, stems: false }];
+const LODS = [{ keep: .78, grow: 1.1, seg: 10, stems: true }, { keep: .42, grow: 1.38, seg: 7, stems: false }, { keep: .18, grow: 1.95, seg: 5, stems: false }];      // (fewer, larger cards: less overdraw)
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
