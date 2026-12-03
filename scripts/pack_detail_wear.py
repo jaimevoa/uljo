@@ -38,6 +38,8 @@ COLOUR = [
     ('spruce_col',   'ash_veneer',       1, 1 / 3, 0, (1.0, .6, .26)),   # ash's straight grain, the colour of a spruce top
 ]
 
+CONTRAST = {'spruce_col': 1.9}
+
 def blur(a, sigma):                                    # gaussian on a torus: the texture still tiles
     fy = np.fft.fftfreq(a.shape[0])[:, None]; fx = np.fft.fftfreq(a.shape[1])[None, :]
     return np.real(np.fft.ifft2(np.fft.fft2(a) * np.exp(-2 * np.pi ** 2 * sigma ** 2 * (fx ** 2 + fy ** 2))))
@@ -77,6 +79,8 @@ for name, pid, turn, fl, sat, tint in COLOUR:
     low = np.exp(blur(np.log(np.maximum(L, 1e-4)), SIZE * fl))
     d *= (np.exp(np.log(np.maximum(L, 1e-4)).mean()) / low)[..., None]
     L = d @ LUM; d = L[..., None] + (d - L[..., None]) * sat
+    if name in CONTRAST:                                # a spruce top's grain shows more than ash's: the light and shade deepened
+        L = np.maximum(d @ LUM, 1e-5); d *= (np.exp(np.log(L).mean()) * (L / np.exp(np.log(L).mean())) ** CONTRAST[name] / L)[..., None]
     if tint: d *= np.array(tint)
     d *= .18 / max((d @ LUM).mean(), 1e-6)
     s = np.where(d <= .0031308, d * 12.92, 1.055 * np.power(np.maximum(d, 0), 1 / 2.4) - .055)

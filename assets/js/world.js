@@ -1089,19 +1089,20 @@ async function start() {
   DETAIL.oak = DETAIL.oak || { tile: 1.2, nrm: 1, shade: .5, oct: .5 };            // "Oak Wood Planks": the house, its doors and furniture (crispen)
   DETAIL.mahogany = DETAIL.mahogany || { tile: 1.0, nrm: 1, shade: .5, oct: .4 };   // "Dark Wood" (mahogany): the record cabinet, the guitar's neck
   const WEAR = {
-    knit: [1.9, .9, .5, .5],        // the hoodie: cotton sweatshirt jersey ("Jogging Melange"), twice its real size so it reads
-    denim: [2.6, .95, .55, .45],    // the jeans ("Denim Fabric 06")
+    knit: [1.3, 2.0, .6, .6],       // the hoodie: cotton sweatshirt jersey ("Jogging Melange"), three times its real size so it reads
+    denim: [2.0, 2.0, .6, .5],      // the jeans ("Denim Fabric 06"), twice its real size
     shoe: [4.5, .9, .3, .3],        // the white trainers: fine-grained leather ("Leather Red 02")
     strap: [2.2, 1.1, .45, .4],     // the brown leather strap
     skin: [7, .2, .05, 0],          // skin: the same leather's grain, small and faint (pores and fine lines, nothing more)
     hair: [3.6, .22, .25, .3],      // the hair: straight fibres ("Ash Veneer"), long along the strands
     rough: [.95, .86, .5, .45],     // roughness: hoodie, jeans, trainers, strap
     rough2: [.56, .5, 1, 1],        // skin, hair; skin's warmth; its warm edge
+    sheen: [2.6, 1.7, 0, 1.8],       // cloth's sheen (its fibres catching the light as it turns away): hoodie, jeans; -; how tight to the edge
   };
   const wearU = {
     tJK: photoTex('knit'), tJD: photoTex('denim'), tJL: photoTex('leather'), tJS: photoTex('strand'),
-    ...Object.fromEntries(Object.entries({ uJK: 'knit', uJD: 'denim', uJL: 'shoe', uJT: 'strap', uJN: 'skin', uJH: 'hair', uJR: 'rough', uJR2: 'rough2' }).map(([u, k]) => {
-      const v = WEAR[k].slice(); if (lite && k !== 'hair' && k !== 'rough' && k !== 'rough2') v[3] = 0; return [u, { value: new THREE.Vector4(...v) }]; })),
+    ...Object.fromEntries(Object.entries({ uJK: 'knit', uJD: 'denim', uJL: 'shoe', uJT: 'strap', uJN: 'skin', uJH: 'hair', uJR: 'rough', uJR2: 'rough2', uJF: 'sheen' }).map(([u, k]) => {
+      const v = WEAR[k].slice(); if (lite && /^(knit|denim|shoe|strap|skin)$/.test(k)) v[3] = 0; return [u, { value: new THREE.Vector4(...v) }]; })),
   };
   const WEAR_GLSL = `
     { vec3 jc = diffuseColor.rgb; float jl = dot(jc, vec3(.2126, .7152, .0722));
@@ -1110,10 +1111,18 @@ async function start() {
       float zWhite = smoothstep(.3, .55, jl) * (1. - smoothstep(.1, .22, jsat)), zBlue = smoothstep(.006, .014, jc.b - jc.r);
       float zFeet = 1. - smoothstep(.17, .24, vBind.y), zHead = smoothstep(1.43, 1.49, vBind.y);
       float zShoe = zFeet * (1. - zSkin) * (1. - zBlue);
-      float zHair = zHead * (1. - zSkin) * (1. - zWhite);
+      float zHair = zHead * (1. - zSkin) * (1. - zWhite), zFace = 0.;
+      #ifdef USE_MAP
+      if (zHair > .01) {                                    // his eyes, brows and mouth: dark, but with skin all round them (not hair)
+        float sk = 0.;
+        for (int i = 0; i < 8; i++) { float a = float(i) * .785398; vec3 q = texture2D(map, vMapUv + vec2(cos(a), sin(a)) * .016).rgb;
+          sk += smoothstep(.14, .28, q.r) * smoothstep(.23, .28, q.b / (q.r + .001)) * (1. - smoothstep(.62, .72, q.g / (q.r + .001))); }
+        zFace = smoothstep(3.5, 4.5, sk) * zHair; zHair -= zFace;
+      }
+      #endif
       float zDenim = (1. - smoothstep(.8, .87, vBind.y)) * (1. - smoothstep(.27, .33, abs(vBind.x))) * (1. - zSkin) * (1. - zShoe);
       float zStrap = smoothstep(.03, .08, jc.r - jc.b) * smoothstep(.012, .03, jl) * (1. - zSkin) * (1. - zHead) * (1. - zFeet) * (1. - zDenim);
-      float zKnit = clamp(1. - zSkin - zShoe - zHair - zDenim - zStrap, 0., 1.);
+      float zKnit = clamp(1. - zSkin - zShoe - zHair - zDenim - zStrap - zFace, 0., 1.);
       jBegin(vBind, normalize(vBindN), normal, -vViewPosition);
       vec4 jd = vec4(0.);
       if (zKnit > .01) jd += zKnit * jLayer(tJK, uJK.xx, uJK.w) * vec4(uJK.yyy, uJK.z);
@@ -1124,8 +1133,8 @@ async function start() {
       if (zHair > .01) jd += zHair * jLayer(tJS, vec2(uJH.x, uJH.w), 0.) * vec4(uJH.yyy, uJH.z);
       normal = normalize(normal + jd.xyz);
       jShade = jd.w; diffuseColor.rgb *= max(0., 1. + jShade) * (1. - .2 * zShoe * zWhite);      // (the white leather a little under pure white: it shows its grain in the firelight)
-      roughnessFactor = dot(vec4(zKnit, zDenim, zShoe, zStrap), uJR) + zSkin * uJR2.x + zHair * uJR2.y;
-      jSkin = zSkin; }`;
+      roughnessFactor = dot(vec4(zKnit, zDenim, zShoe, zStrap), uJR) + zSkin * uJR2.x + zHair * uJR2.y + zFace * .45;
+      jSkin = zSkin; jSheen = (zKnit * uJF.x + zDenim * uJF.y) * clamp(1. + 2.5 * jd.w, 0., 2.); }`;
 
   /* ---------- Jaime: the Meshy character, moved by the animations made there ---------- */
   const me = new THREE.Group(); scene.add(me);
@@ -1146,7 +1155,7 @@ async function start() {
       mt.onBeforeCompile = (sh) => {
         Object.assign(sh.uniforms, wearU);                  // pass 6 (textures): real cloth, leather, skin and hair (WEAR)
         sh.vertexShader = 'varying vec3 vBind, vBindN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vBind = position; vBindN = normal;');
-        sh.fragmentShader = 'varying vec3 vBind, vBindN;\nuniform sampler2D tJK, tJD, tJL, tJS;\nuniform vec4 uJK, uJD, uJL, uJT, uJN, uJH, uJR, uJR2;\nfloat jShade = 0., jSkin = 0.;\n' + PHOTO_GLSL + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        sh.fragmentShader = 'varying vec3 vBind, vBindN;\nuniform sampler2D tJK, tJD, tJL, tJS;\nuniform vec4 uJK, uJD, uJL, uJT, uJN, uJH, uJR, uJR2, uJF;\nfloat jShade = 0., jSkin = 0., jSheen = 0.;\n' + PHOTO_GLSL + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
           { float bk = smoothstep(.0, -.035, vBind.z) * smoothstep(.74, .8, vBind.y) * (1. - smoothstep(1.3, 1.36, vBind.y)) * (1. - smoothstep(.21, .26, abs(vBind.x)));
             vec3 cc = diffuseColor.rgb; float l = dot(cc, vec3(.3, .59, .11));
             float bad = max(smoothstep(.02, .07, cc.r - cc.b), smoothstep(.1, .28, l));
@@ -1154,7 +1163,11 @@ async function start() {
           .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + WEAR_GLSL)
           .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           totalEmissiveRadiance *= max(0., 1. + jShade);      // skin: a soft warmth from under it, warmer at its edges (light through it)
-          totalEmissiveRadiance += diffuseColor.rgb * jSkin * uJR2.z * (vec3(.05, .016, .006) + uJR2.w * vec3(.2, .06, .025) * pow(1. - clamp(abs(dot(normal, normalize(vViewPosition))), 0., 1.), 3.));`);
+          totalEmissiveRadiance += diffuseColor.rgb * jSkin * uJR2.z * (vec3(.05, .016, .006) + uJR2.w * vec3(.2, .06, .025) * pow(1. - clamp(abs(dot(normal, normalize(vViewPosition))), 0., 1.), 3.));`)
+          .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+          if (jSheen > .001) {                                // cloth: its fuzz lit by whatever lights it, brightest where it turns away (the weave shows in it)
+            vec3 jE = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) / max(diffuseColor.rgb, vec3(.015));
+            reflectedLight.directSpecular += jE * (diffuseColor.rgb * 2. + .02) * jSheen * pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), uJF.w); }`);
       };
       mt.userData.wear = wearU;
     }
