@@ -327,7 +327,8 @@ async function start() {
   })();
 
   /* ---------- light ---------- */
-  const hemi = new THREE.HemisphereLight(0x9db8ff, 0x5a4a9a, .92);       // the night is never black: its shade is blue and violet (pass 75: nearly twice as much of it)
+  const hemi = new THREE.HemisphereLight(0x9db8ff, 0x2c3448, .92);      // pass 6: a natural blue night shade (it was violet: lavender rocks)
+  //       // the night is never black: its shade is blue and violet (pass 75: nearly twice as much of it)
   scene.add(hemi);
   const key = new THREE.DirectionalLight(0xff9a66, 2.2);         // the last of the sun, low behind the hill
   key.castShadow = true; key.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
@@ -335,7 +336,8 @@ async function start() {
   key.shadow.bias = -.0006; key.shadow.normalBias = .035; key.shadow.radius = 3.2;
   scene.add(key, key.target);
   const moon = new THREE.DirectionalLight(0x9ab4ff, 1.7); scene.add(moon, moon.target);      // the far side has its own light, a clear blue moon: nowhere is dark
-  const rim = new THREE.DirectionalLight(0xb8a8ff, 1.05);        // a cool violet edge from the night side
+  const rim = new THREE.DirectionalLight(0xa8b8ff, 1.05);      // pass 6: moon-blue, not violet
+  //        // a cool violet edge from the night side
   scene.add(rim, rim.target);
   const fireLight = new THREE.PointLight(0xff8a35, 4, 11, 1.25);
   const fireFill = new THREE.PointLight(0xff9a4a, 2.6, 10, 1.25);        // a fire is wide: its shadows are never black
@@ -344,7 +346,7 @@ async function start() {
   fireLight.shadow.camera.near = .06; fireLight.shadow.camera.far = 6.5;
   fireLight.shadow.bias = -.004; fireLight.shadow.normalBias = .03; fireLight.shadow.radius = 5;
   scene.add(fireLight);
-  scene.fog = new THREE.FogExp2(0x1a2456, .0085);
+  scene.fog = new THREE.FogExp2(0x161a2a, .0085);      // pass 6: a neutral night haze (space is black now)
   const zen = new THREE.DirectionalLight(0xa9c6ff, 0); scene.add(zen, zen.target);      // pass 75: a moon that is always overhead wherever he stands away from the sun — the far fields are lit, blue and clear, not left in the dark
   const LIT = { hemi: hemi.intensity, key: key.intensity, moon: moon.intensity, rim: rim.intensity };
 
@@ -792,7 +794,7 @@ async function start() {
         d.rotateX(rr(-.12, .12)); d.rotateZ(rr(-.12, .12));
         const s = rr(.2, .34) * (top ? 1 : 1.3), sy = rr(.75, 1.2);
         const k = rnd(), dry = rnd() < .12 ? .5 : 0;
-        c.setRGB(T[0] * (.9 + .25 * k + .5 * dry), T[1] * (.92 + .2 * k + .12 * dry), T[2] * (.9 + .2 * k - .3 * dry));
+        c.setRGB(T[0] * (.95 + .1 * k), T[1] * (.96 + .08 * k), T[2] * (.95 + .1 * k));      // pass 6: one even colour
         put(dir, GRASS_CELLS[(i * 7 + Math.floor(k * 97)) % 5], s * GRASS.size * (.8 + .4 * (sy - .75) / .45));
       }
     }
@@ -807,7 +809,7 @@ async function start() {
         const s = rr(.2, .36), sy = rr(.8, 1.25);
         const k = rnd(), dry = rnd() < .1 ? 1 : 0, hue = rnd();
         if (i % GRASS.blades) continue;
-        c.setRGB(T[0] * (.85 + .3 * k + .4 * dry + .15 * hue), T[1] * (.9 + .25 * k + .1 * dry), T[2] * (.85 + .25 * k + .15 * (1 - hue) - .3 * dry));
+        c.setRGB(T[0] * (.94 + .12 * k), T[1] * (.95 + .1 * k), T[2] * (.94 + .12 * k));      // pass 6: one even colour
         const sprig = (i / GRASS.blades) % 3 === 0, cell = GRASS_CELLS[sprig ? 5 + (Math.floor(k * 13) % 2) : (Math.floor(k * 13) % 2 ? 2 : 4)];
         put(dir, cell, s * sy * (sprig ? .95 : .5) * GRASS.size / .55);
       }
@@ -869,6 +871,7 @@ async function start() {
     const m = new THREE.Mesh(g, waterMat); m.renderOrder = 2; m.frustumCulled = false; scene.add(m); return m;
   })();
   const life = makeLife({ scene, kit, ground, lakeAt, LAKES, R, FIRE, at, lite, reduce: calm, waterMat });      // scene-rebuild
+  kit.U.gust.value = life.U.cursor.value;      // pass 6: the pointer's gust in the trees (kit.js GUST_GLSL)
   life.portal(PORTAL);
   /* scene-rebuild: hovering a menu entry makes the scene answer (the fire flares, the windows pulse, the fireflies swirl
      and a star falls). The names are matched in assets/js/scene/life.js (REACT): add one there to add a reaction. */
@@ -3210,6 +3213,7 @@ async function start() {
     wasNear = nearFire;
     kit.focus(mode === 'walk' ? player.n : CAMP, (lite ? 1 : 0) + (gov.level >= 2 ? 1 : 0), false, mode === 'walk' ? null : v2.copy(camera.position).normalize());      // scene-rebuild: which level of detail each model is drawn at
     kit.U.lift.value = KIT.lift * landU.uGlow.value;
+    scene.fog.density = .0085 + .012 * blend;      // pass 6: distance haze on a walk (aerial perspective); the title view as before
     { const wk = mode === 'walk' && !inside.on ? 1 : 0; kit.U.walk.value += (wk - kit.U.walk.value) * Math.min(1, dt * 1.6); if (wk) kit.U.me.value.copy(player.n).multiplyScalar(R + player.dip + .9); }      // pass 3: the forest's walk light
     // grass below the horizon is not drawn
     const cd0 = camera.position.length(), lim0 = Math.acos(Math.min(1, 7.6 / cd0)) + .1;
