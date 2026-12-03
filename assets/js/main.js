@@ -2188,10 +2188,10 @@
     /* pass 97: behind the gate, the wide picture of him fills the window; with the scroll it closes into the tall one,
        moving to its place beside the words, and then the words come. (screens after T3: the morph, then the words)
        pass 6 (his words: "I want to see 'I tend to look for the music in everything' as the photo transitions, in between,
-       not when the photo finally transitions"): the words come from the middle of the picture's move (.55) and are whole
-       just as it lands (.82); his name under the picture still comes as the picture gets there (cap0 → cap1); the scroll's stop
+       not when the photo finally transitions"): the words come from the middle of the picture's move (.52; quickly at first,
+       so they are well there while it still moves) and are whole a moment before it lands (.76); his name under the picture still comes as the picture gets there (cap0 → cap1); the scroll's stop
        on his words is where all of it is whole. */
-    var whyFrame = why && why.querySelector('[data-why-frame]'), WHY = { morph0: .28, morph1: .86, words0: .55, words: .82, cap0: .72, cap1: .9 };
+    var whyFrame = why && why.querySelector('[data-why-frame]'), WHY = { morph0: .28, morph1: .86, words0: .52, words: .76, cap0: .72, cap1: .9 };
         var whyPicImg = whyFrame && why.querySelector('.lab__why-pic img'), whyWords = whyFrame && why.querySelector('.lab__why-words'), whyCap = whyFrame && why.querySelector('.lab__why-pic figcaption');
     if (whyFrame) why.classList.add('is-anim');
     /* pass 107: "the music" is written as the lab's name is: a thin outline drawn across, then its blue fills it (a run of
@@ -2210,7 +2210,7 @@
     }
     if (whyMusic) musPaint();
     function whyPhoto(s, wi) {
-      var m = ease(ramp(s, T3 + WHY.morph0, T3 + WHY.morph1)), t = ease(ramp(s, T3 + WHY.words0, T3 + WHY.words)), tc = ease(ramp(s, T3 + WHY.cap0, T3 + WHY.cap1));
+      var m = ease(ramp(s, T3 + WHY.morph0, T3 + WHY.morph1)), t = 1 - Math.pow(1 - ramp(s, T3 + WHY.words0, T3 + WHY.words), 2), tc = ease(ramp(s, T3 + WHY.cap0, T3 + WHY.cap1));
       var k = .94 + .06 * wi, wr = why.getBoundingClientRect(), ir = whyPicImg.getBoundingClientRect();
       var W = why.offsetWidth, H = why.offsetHeight;
       var x = (ir.left - wr.left) / k, y = (ir.top - wr.top) / k, w = ir.width / k, h = ir.height / k;      // where the tall picture rests, in the section's own space

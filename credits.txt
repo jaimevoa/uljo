@@ -21,6 +21,9 @@ Surface detail photos (public/textures/detail/, packed by scripts/pack_detail.py
   lawn.jpg     the lawn's colour: "Forest Ground 01" by Rob Tuytel (as grass.jpg) — https://polyhaven.com/a/forrest_ground_01
   rock_col.jpg the rocks' colour: "Mossy Rock" by Rob Tuytel (as rock.jpg) — https://polyhaven.com/a/mossy_rock
   grass_cards.jpg, grass_cards_a.png   grass clumps and sprigs cut out of the scanned grass models "Grass Medium 01" (photography Rob Tuytel, modelling Rico Cilliers) — https://polyhaven.com/a/grass_medium_01 — and "Grass Bermuda 01" by Rico Cilliers — https://polyhaven.com/a/grass_bermuda_01 — both CC0
+  fir_twigs.jpg, fir_twigs_a.png, fir_bark.jpg   the firs' needles and bark (public/models/trees/firs.glb, scripts/build_firs.mjs): twig sprays and bark from the scanned "Fir Tree 01" (photography Rob Tuytel, modelling Rico Cilliers) — https://polyhaven.com/a/fir_tree_01 — CC0
+  planks.jpg, planks_col.jpg   the cabin's boards: "Old Planks 02" by Rob Tuytel — https://polyhaven.com/a/old_planks_02
+  soil_col.jpg the paths' colour: "Forest Ground 04" by Rob Tuytel and Rico Cilliers (as soil.jpg) — https://polyhaven.com/a/forest_ground_04
 
 Sound effects (assets/audio/sfx.mp3: cut, levelled and packed into one file), all CC0 (public domain), from OpenGameArt:
   steps on grass   "Fantozzi's Footsteps (Grass/Sand & Stone)" by Fantozzi — https://opengameart.org/content/fantozzis-footsteps-grasssand-stone

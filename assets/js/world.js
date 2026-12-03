@@ -26,7 +26,7 @@ import { DRACOLoader } from '../vendor/DRACOLoader.js';
 import { makeQuests } from './quests.js?v=20';
 import { MeshoptSimplifier } from '../vendor/meshopt_simplifier.js';      // pass 104: a light copy of the fir
 import { swapTrees, liteFir, YARD } from './planet-trees.js?v=1';
-import { buildKit, KIT, crispen } from './scene/kit.js?v=5';
+import { buildKit, KIT, crispen, DETAIL } from './scene/kit.js?v=5';
 import { makeWater, makeLife, LIFE } from './scene/life.js?v=5';      // scene-rebuild: the water, the moon, pollen, smoke, window light, and the scene's answers to the pointer and the menu       // scene-rebuild: the planet from separate pieces (terrain, cabin, instanced models)
 
 const hero = document.querySelector('[data-hero]');
@@ -989,6 +989,105 @@ async function start() {
   const v4s = new THREE.Vector3(), v5s = new THREE.Vector3(), v6s = new THREE.Vector3();
   const flySeed = Array.from({ length: 50 }, (_, i) => { const dir = i < 34 ? at(rr(-9, 9), rr(-9, 9)) : anyDir(); return { dir, g: land.hull(dir), h: rr(.35, 2.2), a: rnd() * 6.2832, s: rr(.2, .6), ax: V(rr(-1, 1), rr(-1, 1), rr(-1, 1)).normalize() }; });     // more of them over the lawn and its water
 
+  /* pass 6 (textures): real photos on Jaime, his guitar and in his house (Poly Haven, CC0; scripts/pack_detail_wear.py;
+     credits.txt). The same packed JPEGs as the island's (kit.js crispen): R, G = the photo's normal, B = its fine light
+     and shade (0.5 = none); *_col = its own colour (mean luminance 0.18). Laid by the two best of three projections (no
+     UVs, no seams) in the model's OWN frame — for Jaime his bind pose, so the weave moves with him as he bends. */
+  const PHOTO_DIR = new URL('../../public/textures/detail/', import.meta.url).href, photoU = {};
+  const photoAniso = Math.max(1, Math.min(lite ? 4 : 16, renderer.capabilities.getMaxAnisotropy()));
+  function photoTex(name, srgb = false) {                   // a neutral grey pixel (no effect) until the photo has arrived
+    if (photoU[name]) return photoU[name];
+    const n = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); n.needsUpdate = true;
+    const u = photoU[name] = { value: n };
+    new THREE.ImageLoader().load(PHOTO_DIR + name + '.jpg', (img) => {
+      const t = new THREE.Texture(img); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = photoAniso; t.needsUpdate = true; u.value = t;
+    }, undefined, () => console.warn('[world] photo', name));
+    return u;
+  }
+  const PHOTO_GLSL = `
+    vec3 jP, jPx, jPy, jQ0, jQ1; int jMa, jMe; vec2 jW;
+    vec2 jSel(vec3 v, int a) { return a == 0 ? v.zy : a == 1 ? v.xz : v.xy; }
+    float jAx(vec3 v, int a) { return a == 0 ? v.x : a == 1 ? v.y : v.z; }
+    /* p: where, in metres, in the frame the photo is laid in; n: the surface's normal in that frame; nv: view-space normal */
+    void jBegin(vec3 p, vec3 n, vec3 nv, vec3 eye) {
+      jP = p; jPx = dFdx(p); jPy = dFdy(p);
+      vec3 a = abs(n);
+      jMa = a.x >= a.y && a.x >= a.z ? 0 : a.y >= a.z ? 1 : 2;
+      int mi = a.x < a.y && a.x < a.z ? 0 : a.y < a.z ? 1 : 2; jMe = 3 - jMa - mi;
+      jW = clamp((vec2(jAx(a, jMa), jAx(a, jMe)) - .5) * 2., 0., 1.); jW *= jW; jW /= jW.x + jW.y + 1e-6;
+      vec3 q0 = dFdx(eye), q1 = dFdy(eye); jQ1 = cross(q1, nv); jQ0 = cross(nv, q0);
+    }
+    vec4 jProj(sampler2D t, vec2 uv, vec2 gx, vec2 gy) {    // the photo's normal turned into view space by the frame its coordinates make on screen
+      vec3 s = textureGrad(t, uv, gx, gy).rgb;
+      vec3 T = jQ1 * gx.x + jQ0 * gy.x, B = jQ1 * gx.y + jQ0 * gy.y;
+      float det = max(dot(T, T), dot(B, B)); float sc = det > 0. ? inversesqrt(det) : 0.;
+      return vec4((T * (s.r * 2. - 1.) + B * (s.g * 2. - 1.)) * sc, s.b * 2. - 1.);
+    }
+    vec4 jTex(sampler2D t, vec2 k) {                        // k: repeats per metre, across and along the grain
+      vec4 r = jProj(t, jSel(jP, jMa) * k, jSel(jPx, jMa) * k, jSel(jPy, jMa) * k) * jW.x;
+      if (jW.y > .02) r += jProj(t, jSel(jP, jMe) * k, jSel(jPx, jMe) * k, jSel(jPy, jMe) * k) * jW.y;
+      return r;
+    }
+    /* xyz: view-space normal offset, w: light and shade (-1..1); c: weight of a 3.7 times larger copy. A layer whose texels
+       are far smaller than a pixel (far away) would only read its own blurred average: it is left out. */
+    vec4 jLayer(sampler2D t, vec2 k, float c) {
+      float px = 1024. * max(k.x, k.y) * sqrt(min(dot(jPx, jPx), dot(jPy, jPy)));
+      float kf = 1. - smoothstep(4., 8., px), kc = c * (1. - smoothstep(4., 8., px * .27));
+      vec4 r = vec4(0.);
+      if (kf > 0.) r += jTex(t, k) * kf;
+      if (kc > 0.) r += jTex(t, k * .27) * kc;
+      return r;
+    }
+    vec3 jCol(sampler2D t, vec2 k) {                        // a photo's own colour (linear), the same two projections
+      vec3 r = textureGrad(t, jSel(jP, jMa) * k, jSel(jPx, jMa) * k, jSel(jPy, jMa) * k).rgb * jW.x;
+      if (jW.y > .02) r += textureGrad(t, jSel(jP, jMe) * k, jSel(jPx, jMe) * k, jSel(jPy, jMe) * k).rgb * jW.y;
+      return r;
+    }`;
+  /* Jaime's clothes, skin and hair: which photo where, read from his picture's colour and from where on him it is (his bind
+     pose: metres, 0 at his soles, 1.7 at the top of his hair). x = repeats per metre (hair: across the strands), y = relief,
+     z = light and shade, w = the larger copy (hair: repeats per metre along the strands). Roughness per zone. */
+  DETAIL.oak = DETAIL.oak || { tile: 1.2, nrm: 1, shade: .5, oct: .5 };            // "Oak Wood Planks": the house, its doors and furniture (crispen)
+  DETAIL.mahogany = DETAIL.mahogany || { tile: 1.0, nrm: 1, shade: .5, oct: .4 };   // "Dark Wood" (mahogany): the record cabinet, the guitar's neck
+  const WEAR = {
+    knit: [1.9, .9, .5, .5],        // the hoodie: cotton sweatshirt jersey ("Jogging Melange"), twice its real size so it reads
+    denim: [2.6, .95, .55, .45],    // the jeans ("Denim Fabric 06")
+    shoe: [3.2, 1.0, .4, .35],      // the white trainers: fine-grained leather ("Leather Red 02")
+    strap: [2.2, 1.1, .45, .4],     // the brown leather strap
+    skin: [11, .16, .04, 0],        // skin: the same leather's grain, small and faint (pores and fine lines, nothing more)
+    hair: [3.4, .3, .3, .3],        // the hair: straight fibres ("Ash Veneer"), long along the strands
+    rough: [.95, .86, .5, .45],     // roughness: hoodie, jeans, trainers, strap
+    rough2: [.56, .5, 1, 1],        // skin, hair; skin's warmth; its warm edge
+  };
+  const wearU = {
+    tJK: photoTex('knit'), tJD: photoTex('denim'), tJL: photoTex('leather'), tJS: photoTex('strand'),
+    ...Object.fromEntries(Object.entries({ uJK: 'knit', uJD: 'denim', uJL: 'shoe', uJT: 'strap', uJN: 'skin', uJH: 'hair', uJR: 'rough', uJR2: 'rough2' }).map(([u, k]) => {
+      const v = WEAR[k].slice(); if (lite && k !== 'hair' && k !== 'rough' && k !== 'rough2') v[3] = 0; return [u, { value: new THREE.Vector4(...v) }]; })),
+  };
+  const WEAR_GLSL = `
+    { vec3 jc = diffuseColor.rgb; float jl = dot(jc, vec3(.2126, .7152, .0722));
+      float jmx = max(jc.r, max(jc.g, jc.b)), jsat = (jmx - min(jc.r, min(jc.g, jc.b))) / (jmx + .004);
+      float zSkin = smoothstep(.14, .28, jc.r) * smoothstep(.23, .28, jc.b / (jc.r + .001)) * (1. - smoothstep(.62, .72, jc.g / (jc.r + .001)));
+      float zWhite = smoothstep(.3, .55, jl) * (1. - smoothstep(.1, .22, jsat)), zBlue = smoothstep(.006, .014, jc.b - jc.r);
+      float zFeet = 1. - smoothstep(.17, .24, vBind.y), zHead = smoothstep(1.43, 1.49, vBind.y);
+      float zShoe = zFeet * (1. - zSkin) * (1. - zBlue);
+      float zHair = zHead * (1. - zSkin) * (1. - zWhite);
+      float zDenim = (1. - smoothstep(.8, .87, vBind.y)) * (1. - smoothstep(.27, .33, abs(vBind.x))) * (1. - zSkin) * (1. - zShoe);
+      float zStrap = smoothstep(.03, .08, jc.r - jc.b) * smoothstep(.012, .03, jl) * (1. - zSkin) * (1. - zHead) * (1. - zFeet) * (1. - zDenim);
+      float zKnit = clamp(1. - zSkin - zShoe - zHair - zDenim - zStrap, 0., 1.);
+      jBegin(vBind, normalize(vBindN), normal, -vViewPosition);
+      vec4 jd = vec4(0.);
+      if (zKnit > .01) jd += zKnit * jLayer(tJK, uJK.xx, uJK.w) * vec4(uJK.yyy, uJK.z);
+      if (zDenim > .01) jd += zDenim * jLayer(tJD, uJD.xx, uJD.w) * vec4(uJD.yyy, uJD.z);
+      if (zShoe > .01) jd += zShoe * jLayer(tJL, uJL.xx, uJL.w) * vec4(uJL.yyy, uJL.z);
+      if (zStrap > .01) jd += zStrap * jLayer(tJL, uJT.xx, uJT.w) * vec4(uJT.yyy, uJT.z);
+      if (zSkin > .01) jd += zSkin * jLayer(tJL, uJN.xx, uJN.w) * vec4(uJN.yyy, uJN.z);
+      if (zHair > .01) jd += zHair * jLayer(tJS, vec2(uJH.x, uJH.w), 0.) * vec4(uJH.yyy, uJH.z);
+      normal = normalize(normal + jd.xyz);
+      jShade = jd.w; diffuseColor.rgb *= max(0., 1. + jShade) * (1. - .2 * zShoe * zWhite);      // (the white leather a little under pure white: it shows its grain in the firelight)
+      roughnessFactor = dot(vec4(zKnit, zDenim, zShoe, zStrap), uJR) + zSkin * uJR2.x + zHair * uJR2.y;
+      jSkin = zSkin; }`;
+
   /* ---------- Jaime: the Meshy character, moved by the animations made there ---------- */
   const me = new THREE.Group(); scene.add(me);
   const body = charFile.scene; me.add(body);
@@ -1006,13 +1105,19 @@ async function start() {
          not the hoodie's dark blue is painted the hoodie's dark blue. */
       if (mt.normalScale) mt.normalScale.set(.2, .2);
       mt.onBeforeCompile = (sh) => {
-        sh.vertexShader = 'varying vec3 vBind;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vBind = position;');
-        sh.fragmentShader = 'varying vec3 vBind;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        Object.assign(sh.uniforms, wearU);                  // pass 6 (textures): real cloth, leather, skin and hair (WEAR)
+        sh.vertexShader = 'varying vec3 vBind, vBindN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vBind = position; vBindN = normal;');
+        sh.fragmentShader = 'varying vec3 vBind, vBindN;\nuniform sampler2D tJK, tJD, tJL, tJS;\nuniform vec4 uJK, uJD, uJL, uJT, uJN, uJH, uJR, uJR2;\nfloat jShade = 0., jSkin = 0.;\n' + PHOTO_GLSL + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
           { float bk = smoothstep(.0, -.035, vBind.z) * smoothstep(.74, .8, vBind.y) * (1. - smoothstep(1.3, 1.36, vBind.y)) * (1. - smoothstep(.21, .26, abs(vBind.x)));
             vec3 cc = diffuseColor.rgb; float l = dot(cc, vec3(.3, .59, .11));
             float bad = max(smoothstep(.02, .07, cc.r - cc.b), smoothstep(.1, .28, l));
-            diffuseColor.rgb = mix(cc, vec3(.012, .017, .03) * (1. + min(l, .12) * 5.), bk * bad); }`);
+            diffuseColor.rgb = mix(cc, vec3(.012, .017, .03) * (1. + min(l, .12) * 5.), bk * bad); }`)
+          .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + WEAR_GLSL)
+          .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          totalEmissiveRadiance *= max(0., 1. + jShade);      // skin: a soft warmth from under it, warmer at its edges (light through it)
+          totalEmissiveRadiance += diffuseColor.rgb * jSkin * uJR2.z * (vec3(.05, .016, .006) + uJR2.w * vec3(.2, .06, .025) * pow(1. - clamp(abs(dot(normal, normalize(vViewPosition))), 0., 1.), 3.));`);
       };
+      mt.userData.wear = wearU;
     }
   });
   bones.head = bones.Head;
@@ -1053,24 +1158,15 @@ async function start() {
      and the windows slide over it. Same place and size as the old one: Y along it (0 the tail … 1.275 the head), Z out
      of its top. */
   {
-    const wood = (base, dark, lines, w = 256, h = 512) => {
-      const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-      x.fillStyle = base; x.fillRect(0, 0, w, h);
-      let sd = 11; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-      for (let i = 0; i < lines; i++) {                     // the grain: fine lines running the length of it, never quite straight
-        const x0 = r() * w, a = .05 + r() * .16, wob = 2 + r() * 5;
-        x.strokeStyle = dark; x.globalAlpha = a; x.lineWidth = .6 + r() * 1.6; x.beginPath();
-        for (let y = 0; y <= h; y += 16) { const xx = x0 + Math.sin(y * .012 + i) * wob; if (!y) x.moveTo(xx, y); else x.lineTo(xx, y); }
-        x.stroke();
-      }
-      x.globalAlpha = 1;
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
-    };
-    const varnish = (map, o) => new THREE.MeshStandardMaterial(Object.assign({ map, color: 0xffffff, roughness: .32, metalness: 0, envMapIntensity: 1.25 }, o));
-    const spruce = varnish(wood('#e2b06a', '#8a5a22', 150), { emissive: new THREE.Color(.05, .03, .012) });
-    const rose = varnish(wood('#4a2412', '#1a0a04', 110), { roughness: .28, emissive: new THREE.Color(.016, .008, .004) });
-    const neckM = varnish(wood('#6a3a1c', '#2a1408', 90), { roughness: .4 });
-    const ebony = new THREE.MeshStandardMaterial({ color: 0x1a120e, roughness: .5, envMapIntensity: .8 });
+    /* pass 6 (textures): real wood photos (Poly Haven, CC0) in place of the drawn grain: the top is ash's straight, even
+       grain in a spruce's colour, the sides, back and head rosewood with its flames, the neck mahogany, the fingerboard and
+       bridge rosewood almost black; under the varnish only a breath of relief. lum = how light (linear), tile = metres of photo. */
+    const varnish = (photo, lum, tile, o) => crispen(new THREE.MeshStandardMaterial(Object.assign({ color: new THREE.Color(lum, lum, lum), roughness: .32, metalness: 0, envMapIntensity: 1.25 }, o)),
+      { a: 'mahogany', col: photo + '_col', colTile: tile, tile: .5, strength: .14, shade: 0, scale: .8 });      // (.8: GS, the guitar's scale)
+    const spruce = varnish('spruce', .5, .8, { emissive: new THREE.Color(.05, .03, .012) });
+    const rose = varnish('rosewood', .04, 1.1, { roughness: .28, emissive: new THREE.Color(.016, .008, .004) });
+    const neckM = varnish('mahogany', .05, .9, { roughness: .4 });
+    const ebony = varnish('rosewood', .008, .6, { roughness: .5, envMapIntensity: .8 });
     const metal = new THREE.MeshStandardMaterial({ color: 0xd9d4c8, roughness: .28, metalness: .9, envMapIntensity: 1.4, emissive: new THREE.Color(.03, .03, .028) });
     const bone = new THREE.MeshStandardMaterial({ color: 0xf2ead8, roughness: .5 });
     const HALF = [[0, 0], [.07, .003], [.14, .018], [.2, .055], [.232, .11], [.24, .17], [.232, .235], [.205, .3], [.172, .36], [.156, .415], [.162, .47], [.178, .52], [.186, .565], [.176, .612], [.14, .648], [.08, .666], [0, .67]];

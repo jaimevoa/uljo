@@ -26,7 +26,7 @@ export const KIT = {
 };
 
 /* pass 6: the real firs (buildKit, scripts/build_firs.mjs): the needles' colour (multiplies the photo: a dark night green), the bark's, the sprays' cut-out edge */
-export const FIRS = { twig: [.42, .55, .5], bark: [.8, .74, .7], cut: .42 };
+export const FIRS = { twig: [.36, .46, .37], bark: [.8, .74, .7], cut: .42 };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 let rs = 1234567; const rnd = () => { rs = (rs * 16807) % 2147483647; return rs / 2147483647; };
 
@@ -221,22 +221,24 @@ function upFrame(up) { return new THREE.Matrix3().setFromMatrix4(new THREE.Matri
 /* pass 5: the lawn is a real photo of grassy ground (Poly Haven "Forest Ground 01", the same photo and tile as the grass
    relief, so the two line up), darkened to a natural night green, wherever the land data says lawn. tint: its colour
    (linear multipliers of the photo, whose mean is a light olive); vary: how much a 3.7 times larger copy varies it. */
-export const LAWN = { tint: [.1, .3, .18], vary: .45 };
+export const LAWN = { tint: [.1, .3, .18], vary: .3, soil: [.42, .4, .4], rock: [.6, .62, .68] };      // pass 6: soil and rock: the colours of the paths' and the rocky slopes' photos
 function terrainMaterial(U) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .96, metalness: 0 });
   /* texture pass: the real ground under the paint — grass where the paint is lawn, forest soil where it is earth, rock on
      the rocks, soil faintly under the water (world space; DETAIL above) */
   const dv = (D) => ({ value: new THREE.Vector4(1 / D.tile, D.nrm, D.shade, detailLite ? 0 : D.oct || 0) });
   const DU = { tDGr: detailUniform('grass'), tDSo: detailUniform('soil'), tDRo: detailUniform('rock'), uDGr: dv(DETAIL.grass), uDSo: dv(DETAIL.soil), uDRo: dv(DETAIL.rock), uDM: { value: new THREE.Vector4(0, 0, 0, DETAIL.far) },
-    tLawn: detailUniform('lawn', true), uLawn: { value: new THREE.Vector4(1 / DETAIL.grass.tile, detailLite ? 0 : LAWN.vary, 0, 0) }, uLawnTint: { value: new THREE.Vector3(...LAWN.tint) } };
+    tLawn: detailUniform('lawn', true), uLawn: { value: new THREE.Vector4(1 / DETAIL.grass.tile, detailLite ? 0 : LAWN.vary, 0, 0) }, uLawnTint: { value: new THREE.Vector3(...LAWN.tint) },
+    tSoilC: detailUniform('soil_col', true), uSoil: { value: new THREE.Vector4(1 / DETAIL.soil.tile, detailLite ? 0 : .3, 0, 0) }, uSoilTint: { value: new THREE.Vector3(...LAWN.soil) },
+    tRockC: detailUniform('rock_col', true), uRockC: { value: new THREE.Vector4(1 / DETAIL.rock.tile, detailLite ? 0 : .35, 0, 0) }, uRockTint: { value: new THREE.Vector3(...LAWN.rock) } };
   U.lawnTint = DU.uLawnTint;
   m.userData.crisp = 'terrain';
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uNoise: U.noise, uTime: U.time, uLift: U.lift, uFire: U.fire, uWater: U.water, uGround: U.ground, uHasGround: U.hasGround }, DU);
-    sh.vertexShader = 'attribute vec4 aSplat; attribute vec2 aShore; varying vec4 vSplat; varying vec2 vShore; varying vec3 vWp;\n' + sh.vertexShader
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vSplat = aSplat; vShore = aShore; vWp = (modelMatrix * vec4(transformed, 1.)).xyz;');
-    sh.fragmentShader = `varying vec4 vSplat; varying vec2 vShore; varying vec3 vWp; uniform sampler2D uNoise, uGround; uniform float uTime, uLift, uWater, uHasGround; uniform vec4 uFire;
-      uniform sampler2D tDGr, tDSo, tDRo, tLawn; uniform vec4 uDGr, uDSo, uDRo, uDM, uLawn; uniform vec3 uLawnTint;
+    Object.assign(sh.uniforms, { uNoise: U.noise, uTime: U.time, uLift: U.lift, uFire: U.fire, uWater: U.water, uGround: U.ground, uHasGround: U.hasGround, uSky: U.sky }, DU);
+    sh.vertexShader = 'attribute vec4 aSplat; attribute vec2 aShore; varying vec4 vSplat; varying vec2 vShore; varying vec3 vWp, vWn;\n' + sh.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vSplat = aSplat; vShore = aShore; vWp = (modelMatrix * vec4(transformed, 1.)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = `varying vec4 vSplat; varying vec2 vShore; varying vec3 vWp, vWn; uniform sampler2D uNoise, uGround; uniform float uTime, uLift, uWater, uHasGround; uniform vec4 uFire, uSky;
+      uniform sampler2D tDGr, tDSo, tDRo, tLawn, tSoilC, tRockC; uniform vec4 uDGr, uDSo, uDRo, uDM, uLawn, uSoil, uRockC; uniform vec3 uLawnTint, uSoilTint, uRockTint;
       /* scene-rebuild pass 2: the old ground's own paint, baked into one map (scripts/bake_ground.mjs): u round the planet, v from +X to -X — the land grid's mapping, so the camp sits on its equator. Sampled with continuous derivatives across the u seam. */
       vec4 groundPaint(vec3 d) { float u = (atan(d.z, d.y) + 3.14159265) / 6.2831853, v = acos(clamp(d.x, -1., 1.)) / 3.14159265; float u2 = fract(u + .5) - .5;
         vec2 dx = vec2(dFdx(u), dFdx(v)), dy = vec2(dFdy(u), dFdy(v)), dx2 = vec2(dFdx(u2), dFdx(v)), dy2 = vec2(dFdy(u2), dFdy(v));
@@ -244,53 +246,52 @@ function terrainMaterial(U) {
         return textureGrad(uGround, vec2(u, v), dx, dy); }
       vec4 triN(vec3 p) { vec3 n = abs(normalize(vWp)); n *= n; n /= (n.x + n.y + n.z); return texture2D(uNoise, p.yz) * n.x + texture2D(uNoise, p.zx) * n.y + texture2D(uNoise, p.xy) * n.z; }
       float caust(vec2 p, float t) { vec2 q = p; float c = 0.; for (int i = 0; i < 3; i++) { float f = float(i) + 1.; q = p * (1.3 + .5 * f) + vec2(cos(t * .6 + q.y * 1.7 + f), sin(t * .5 + q.x * 1.9 - f)) * .55; c += 1. / (.35 + 14. * abs(sin(q.x * 3.1) * sin(q.y * 3.1))); } return c / 3.; }
-      vec4 tA, tB; float tWet, tBed, tLawnK;\n` + sh.fragmentShader
+      vec4 tA, tB; float tWet, tBed, tLawnK, tKG, tKS, tKR;\n` + sh.fragmentShader
       .replace('void main() {', DETAIL_GLSL + '\nvoid main() {')
       .replace('#include <map_fragment>', `
         tA = triN(vWp * .11); tB = triN(vWp * .47 + 3.7);
         float fine = triN(vWp * 1.9).g;
+        /* pass 6: one consistent floor. What the land is made of comes from the land data (lawn, bare earth, rock), with
+           calm, broad edges; each is a real photo, laid by the ground's true slope (no stretching on steep banks and
+           cliffs): the lawn (Forest Ground 01), the paths and bare earth (Forest Ground 04), the rocky slopes (Mossy
+           Rock). The old painted ground no longer shows on land (its patches of yellow, orange and purple): only under
+           the water, as before. LAWN: the colours. */
         float wd = vSplat.r, wg = vSplat.g, wr = vSplat.b;
-        wg = smoothstep(.3, .7, wg + (tB.r - .5) * .55);                       // the lawn's edge is a painted edge, not a blur
-        wr = smoothstep(.3, .7, wr + (tB.g - .5) * .6);
-        wd = max(wd, (1. - wg) * (1. - wr));
-        vec3 grassC = mix(vec3(.026, .052, .030), vec3(.060, .100, .034), tA.r) * (.8 + .5 * tB.b);
-        vec3 dirtC = mix(vec3(.070, .046, .030), vec3(.150, .100, .058), tA.g) * (.75 + .5 * fine);
-        vec3 rockC = mix(vec3(.105, .098, .140), vec3(.215, .200, .265), tA.b) * (.72 + .56 * tB.a);
-        rockC *= 1. - .45 * smoothstep(.04, .0, abs(tB.r - .5)) * smoothstep(.2, .6, tA.a);     // cracks
-        rockC = mix(rockC, vec3(.070, .095, .040), smoothstep(.62, .8, tA.r) * smoothstep(.35, .6, vSplat.g + tB.b * .3) * .7);      // moss creeps over stone where the lawn is near
-        vec3 c = (dirtC * wd + grassC * wg + rockC * wr) / max(.001, wd + wg + wr);
+        wg = smoothstep(.3, .7, wg + .12 + (tB.r - .5) * .3);                    // the lawn wins where it is unclear
+        wr = smoothstep(.35, .72, wr + (tB.g - .5) * .3);
+        wd = max(wd * (1. - wg), (1. - wg) * (1. - wr));
+        { float ws = max(.001, wd + wg + wr); tKG = wg / ws; tKS = wd / ws; tKR = wr / ws; }
         tBed = smoothstep(-.02, .1, vShore.x); tWet = vSplat.a;
-        c *= 1. - .5 * tWet * (1. - tBed);                                      // the bank is damp toward the water
         vec3 bedC = mix(vec3(.050, .085, .090), vec3(.150, .190, .160), tB.g) * (.7 + .6 * fine);      // sand and small stones under the water
         float depth = vShore.y;
         bedC *= mix(1., .32, smoothstep(.0, .7, depth));
         float ca = caust(vWp.xz * 1.6, uTime) * smoothstep(.02, .18, depth) * (1. - smoothstep(.25, .75, depth));
         bedC += vec3(.25, .62, .7) * ca * .26 * uWater;
-        c = mix(c, bedC, tBed);
-        if (uHasGround > .5) {                                                  // the painted ground; the lake bed and its light patterns stay as above
-          vec3 gp = groundPaint(normalize(vWp)).rgb;
-          gp *= .9 + .22 * fine * (1. - tBed);                                  // a faint fine grain over the paint: crisp up close
-          c = mix(gp, c, tBed * .55);
-          c += vec3(.25, .62, .7) * ca * .2 * uWater * tBed;
-        }
-        dBeginP(vWp, normalize(vWp));                                           // pass 5: the real lawn
-        tLawnK = smoothstep(.2, .8, wg) * (1. - tBed);
-        if (tLawnK > .002) c = mix(c, dCol2(tLawn, uLawn.x, uLawn.y) * uLawnTint * (.84 + .32 * tA.r), tLawnK);
+        if (uHasGround > .5) { bedC = mix(groundPaint(normalize(vWp)).rgb, bedC, .55) + vec3(.25, .62, .7) * ca * .2 * uWater; }      // the lake bed keeps its paint and its light patterns
+        dBeginP(vWp, normalize(vWn));
+        vec3 land = vec3(0.);
+        if (tKG > .004) land += tKG * dCol2(tLawn, uLawn.x, uLawn.y) * uLawnTint * (.94 + .12 * tA.r);
+        if (tKS > .004) land += tKS * dCol2(tSoilC, uSoil.x, uSoil.y) * uSoilTint;
+        if (tKR > .004) land += tKR * dCol2(tRockC, uRockC.x, uRockC.y) * uRockTint;
+        land *= 1. - .5 * tWet;                                                   // the bank is damp toward the water
+        vec3 c = mix(land, bedC, tBed);
+        tLawnK = tKG * (1. - tBed);
         diffuseColor.rgb *= c;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 bump = (vec3(tB.r, tB.g, tB.b) - .5) * (.55 * vSplat.b + .3 * vSplat.r) * (1. - tBed) * (1. - .7 * uHasGround); normal = normalize(normal + bump); }
         { dBeginN(normal, -vViewPosition);
-          float kR = wr / max(.001, wd + wg + wr), green = max(tLawnK, smoothstep(.95, 1.35, c.g / (c.r + .002)));      // the lawn against the painted earth
-          float kG = (1. - kR) * green * (1. - tBed), kS = (1. - kR) * (1. - green) * (1. - tBed) + .45 * tBed; kR *= 1. - tBed;
+          float kG = tKG * (1. - tBed), kS = tKS * (1. - tBed) + .45 * tBed, kR = tKR * (1. - tBed);
           vec4 dd = vec4(0.);
-          if (kG > .01) { vec4 gl = dLayer(tDGr, uDGr); gl.w *= 1. - .75 * tLawnK; dd += kG * gl; }      // (the lawn's photo has its own light and shade)
-          if (kS > .01) dd += kS * dLayer(tDSo, uDSo);
-          if (kR > .01) dd += kR * dLayer(tDRo, uDRo);
+          if (kG > .01) { vec4 gl = dLayer(tDGr, uDGr); gl.w *= .25; dd += kG * gl; }      // (the colour photos have their own light and shade)
+          if (kS > .01) { vec4 gl = dLayer(tDSo, uDSo); gl.w *= mix(1., .35, 1. - tBed); dd += kS * gl; }
+          if (kR > .01) { vec4 gl = dLayer(tDRo, uDRo); gl.w *= .4; dd += kR * gl; }
           float df = dFade();
           normal = normalize(normal + dd.xyz * df);
           diffuseColor.rgb *= max(0., 1. + dd.w * df); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += diffuseColor.rgb * uLift;`);
+        totalEmissiveRadiance += diffuseColor.rgb * uLift;
+        { float sAway = smoothstep(3., 9., distance(vWp, uFire.xyz)), sTop = .5 + .5 * dot(normal, normalize((viewMatrix * vec4(normalize(vWp), 0.)).xyz));      // pass 6: the moon's light from the sky (SKY_GLSL)
+          totalEmissiveRadiance += diffuseColor.rgb * uSky.rgb * uSky.w * (.3 + .7 * sAway) * sTop * sTop * 1.2; }`);
   };
   return m;
 }

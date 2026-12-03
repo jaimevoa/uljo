@@ -33,8 +33,8 @@ DETAIL = [
 #  name           Poly Haven id       turn  flatten  saturation  tint (linear multipliers, or None)
 COLOUR = [
     ('oak_col',      'oak_wood_planks',  1, 1 / 3, 1.0, None),
-    ('mahogany_col', 'dark_wood',        1, 1 / 3, 1.0, None),
-    ('rosewood_col', 'rosewood_veneer1', 0, 1 / 2, 1.0, None),
+    ('mahogany_col', 'dark_wood',        1, 1 / 3, .72, None),
+    ('rosewood_col', 'rosewood_veneer1', 0, 1 / 2, .72, (1.0, .9, 1.0)),      # a little less orange: rosewood's purple-brown
     ('spruce_col',   'ash_veneer',       1, 1 / 3, 0, (1.0, .72, .38)),   # ash's straight grain, the colour of a spruce top
 ]
 
