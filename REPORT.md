@@ -245,3 +245,24 @@ What was asked, and what changed:
   - The lawn is a real photo of forest ground (Poly Haven, CC0), and the neon blades are replaced by scanned grass clumps.
   - The rocks have real stone colour.
   - Everything stands on the lowest point of the visible terrain under it, so nothing floats.
+
+## Pass 6 (2026-12-03)
+
+- **World:**
+  - **Trees:** realistic firs built from Poly Haven's scanned fir twigs and bark (`scripts/build_firs.mjs`, `firs.glb`).
+  - **Ground and rocks:** one consistent floor (lawn, soil, stone photos), rock texturing that follows the true slope, and real planks and slate on the cabin.
+  - **Light and air:** soft moonlight all round, natural blue night shade, haze on a walk, and a strong gust in the trees and fire under the pointer.
+  - **Evi** is gone.
+  - **Sky:** space is black, with a thin sunset rim round the planet.
+  - **Water:** see-through, dark teal-green. Click it from anywhere: the eye glides down, the water stills for two seconds, then it stirs into My Universe.
+  - **Opening:** no zoom at the start; shaders are compiled and textures uploaded before the first frame.
+  - **Sound:** quieter steps, and the menu tick is a real recording (Kenney, CC0).
+- **House:**
+  - It fades in, with no door zoom.
+  - The TV is on the back wall with a Poly Haven sofa facing it, the record cabinet is on the wall to its right, and the hatch is in front of the fireplace.
+  - Real oak and mahogany on everything; real fabric, leather, skin and hair detail on the character; real woods on the guitar.
+- **Lab:**
+  - The iPhones are in their project colours, and Easy-Checkout and Manic GT are on a real iPad Pro (CC BY 4.0).
+  - Words are centred, and every device catches the same light.
+  - A water cursor, the sentence appears during the photo move, and the white sign.
+- **My Universe:** "Let's get personal." on one line with a blue "personal", and twice the stars.

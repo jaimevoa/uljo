@@ -26,8 +26,8 @@ import { DRACOLoader } from '../vendor/DRACOLoader.js';
 import { makeQuests } from './quests.js?v=20';
 import { MeshoptSimplifier } from '../vendor/meshopt_simplifier.js';      // pass 104: a light copy of the fir
 import { swapTrees, liteFir, YARD } from './planet-trees.js?v=1';
-import { buildKit, KIT, crispen, DETAIL } from './scene/kit.js?v=5';
-import { makeWater, makeLife, LIFE } from './scene/life.js?v=5';      // scene-rebuild: the water, the moon, pollen, smoke, window light, and the scene's answers to the pointer and the menu       // scene-rebuild: the planet from separate pieces (terrain, cabin, instanced models)
+import { buildKit, KIT, crispen, DETAIL } from './scene/kit.js?v=6';
+import { makeWater, makeLife, LIFE } from './scene/life.js?v=6';      // scene-rebuild: the water, the moon, pollen, smoke, window light, and the scene's answers to the pointer and the menu       // scene-rebuild: the planet from separate pieces (terrain, cabin, instanced models)
 
 const hero = document.querySelector('[data-hero]');
 const canvas = document.querySelector('[data-world]');
@@ -1055,15 +1055,15 @@ async function start() {
      oak photo's colour at the paint's own light and shade (keep: how much of it is read blurred, so its drawn grain fades
      and its boards' seams stay), the oak's relief and fine light and shade, the grain level along the wall boards and
      along the floor boards (yaw turns the floor's). Lit by its self-light (emissive) as the paint was. */
-  const HOUSE = { tile: 1.2, relief: .9, shade: .45, keep: .5, lo: 1.6, hi: 2.3, top: 5.5, rough: .62 };
+  const HOUSE = { tile: 1.2, relief: .9, shade: .45, keep: .5, lo: 1.6, hi: 2.3, top: 5.5, rough: .62, warm: [1.08, 1, .84] };      // warm: a honey varnish over the oak
   function woodHouse(mt, scale, yaw = 0, rug = [0, 0, 0, 0, 0]) {      // rug: its middle x, z, radius, the height of its top from .. to (model units): not wood
     const fr = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationZ(Math.PI / 2).multiply(new THREE.Matrix4().makeRotationY(yaw)));
     const un = { tHC: photoTex('oak_col', true), tHD: photoTex('oak'), uHF: { value: fr }, uHS: { value: scale },
-      uHW: { value: new THREE.Vector4(1 / HOUSE.tile, HOUSE.relief, HOUSE.shade, HOUSE.keep) }, uHM: { value: new THREE.Vector4(HOUSE.lo, HOUSE.hi, HOUSE.top, HOUSE.rough) }, uHX: { value: new THREE.Vector4(lite ? 0 : .5, 0, rug[4], 0) }, uHR: { value: new THREE.Vector4(rug[0], rug[1], rug[2], rug[3]) } };
+      uHW: { value: new THREE.Vector4(1 / HOUSE.tile, HOUSE.relief, HOUSE.shade, HOUSE.keep) }, uHM: { value: new THREE.Vector4(HOUSE.lo, HOUSE.hi, HOUSE.top, HOUSE.rough) }, uHX: { value: new THREE.Vector4(lite ? 0 : .5, 0, rug[4], 0) }, uHR: { value: new THREE.Vector4(rug[0], rug[1], rug[2], rug[3]) }, uHT: { value: new THREE.Vector3(...HOUSE.warm) } };
     mt.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, un);
       sh.vertexShader = 'uniform mat3 uHF; uniform float uHS;\nvarying vec3 vHp, vHn, vHl;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHp = uHF * (position * uHS); vHn = uHF * normal; vHl = position;');
-      sh.fragmentShader = 'uniform sampler2D tHC, tHD;\nuniform vec4 uHW, uHM, uHX, uHR;\nvarying vec3 vHp, vHn, vHl;\nvec3 hWood = vec3(0.); float hW = 0., hShade = 0.;\n' + PHOTO_GLSL + '\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      sh.fragmentShader = 'uniform sampler2D tHC, tHD;\nuniform vec4 uHW, uHM, uHX, uHR;\nuniform vec3 uHT;\nvarying vec3 vHp, vHn, vHl;\nvec3 hWood = vec3(0.); float hW = 0., hShade = 0.;\n' + PHOTO_GLSL + '\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         #ifdef USE_MAP
         { vec3 hc = sampledDiffuseColor.rgb; float rg = hc.r / (hc.g + .004), hl = dot(hc, vec3(.2126, .7152, .0722));
           hW = smoothstep(uHM.x, uHM.y, rg) * (1. - smoothstep(uHM.z, uHM.z * 1.4, rg) * smoothstep(.04, .1, hl)) * (1. - smoothstep(.45, .7, hl));      // (bright reds are cloth; dark ones are the boards' seams)
@@ -1071,7 +1071,7 @@ async function start() {
           if (hW > .005) {
             jBegin(vHp, normalize(vHn), normal, -vViewPosition);
             float lb = dot(texture2D(map, vMapUv, 2.5).rgb, vec3(.2126, .7152, .0722));
-            hWood = jCol(tHC, uHW.xx) / .18 * mix(hl, lb, uHW.w);
+            hWood = jCol(tHC, uHW.xx) / .18 * mix(hl, lb, uHW.w) * uHT;
             diffuseColor.rgb = mix(diffuseColor.rgb, hWood, hW);
             vec4 hd = jLayer(tHD, uHW.xx, uHX.x) * vec4(uHW.yyy, uHW.z) * hW;
             normal = normalize(normal + hd.xyz); hShade = hd.w; diffuseColor.rgb *= max(0., 1. + hShade);
@@ -1097,7 +1097,7 @@ async function start() {
     hair: [3.6, .22, .25, .3],      // the hair: straight fibres ("Ash Veneer"), long along the strands
     rough: [.95, .86, .5, .45],     // roughness: hoodie, jeans, trainers, strap
     rough2: [.56, .5, 1, 1],        // skin, hair; skin's warmth; its warm edge
-    sheen: [2.6, 1.7, 0, 1.8],       // cloth's sheen (its fibres catching the light as it turns away): hoodie, jeans; -; how tight to the edge
+    sheen: [2.6, 1.0, 0, 1.8],       // cloth's sheen (its fibres catching the light as it turns away): hoodie, jeans; -; how tight to the edge
   };
   const wearU = {
     tJK: photoTex('knit'), tJD: photoTex('denim'), tJL: photoTex('leather'), tJS: photoTex('strand'),
@@ -2474,7 +2474,7 @@ async function start() {
   function prefetchAbout() {
     if (prefetched) return; prefetched = true;
     const im = new Image(); im.src = new URL('../img/about-face.webp', import.meta.url).href;
-    ['../../about.html', './about-world.js?v=25', './den.js?v=17', './about.js?v=18', '../models/character-hq.glb?v=1', '../models/journal.glb?v=1', '../models/tv.glb?v=1'].forEach((u) => {      // scene-rebuild: the old planet is no longer fetched from the home page (My Universe loads it itself)
+    ['../../about.html', './about-world.js?v=25', './den.js?v=17', './about.js?v=19', '../models/character-hq.glb?v=1', '../models/journal.glb?v=1', '../models/tv.glb?v=1'].forEach((u) => {      // scene-rebuild: the old planet is no longer fetched from the home page (My Universe loads it itself)
       const l = document.createElement('link'); l.rel = 'prefetch'; l.href = new URL(u, import.meta.url).href; document.head.appendChild(l);
     });
   }

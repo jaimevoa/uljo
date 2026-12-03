@@ -24,6 +24,14 @@ Surface detail photos (public/textures/detail/, packed by scripts/pack_detail.py
   fir_twigs.jpg, fir_twigs_a.png, fir_bark.jpg   the firs' needles and bark (public/models/trees/firs.glb, scripts/build_firs.mjs): twig sprays and bark from the scanned "Fir Tree 01" (photography Rob Tuytel, modelling Rico Cilliers) — https://polyhaven.com/a/fir_tree_01 — CC0
   planks.jpg, planks_col.jpg   the cabin's boards: "Old Planks 02" by Rob Tuytel — https://polyhaven.com/a/old_planks_02
   soil_col.jpg the paths' colour: "Forest Ground 04" by Rob Tuytel and Rico Cilliers (as soil.jpg) — https://polyhaven.com/a/forest_ground_04
+  Jaime, his guitar and his house (packed by scripts/pack_detail_wear.py):
+  knit.jpg     his hoodie: "Jogging Melange" (photography colormass, processing Rico Cilliers) — https://polyhaven.com/a/jogging_melange
+  denim.jpg    his jeans: "Denim Fabric 06" (photography Greg Zaal, processing Rico Cilliers) — https://polyhaven.com/a/denim_fabric_06
+  leather.jpg  his trainers, the strap and, very fine and faint, his skin: "Leather Red 02" by Rob Tuytel — https://polyhaven.com/a/leather_red_02
+  strand.jpg, spruce_col.jpg   his hair's strands, and the guitar's top (recoloured to spruce): "Ash Veneer" by Jenelle van Heerden — https://polyhaven.com/a/ash_veneer
+  rosewood_col.jpg   the guitar's sides, back, head, fingerboard and bridge: "Rosewood Veneer1" by Jenelle van Heerden — https://polyhaven.com/a/rosewood_veneer1
+  mahogany.jpg, mahogany_col.jpg   the guitar's neck, the record cabinet: "Dark Wood" (photography Dimitrios Savva, baking Dario Barresi, tiling Rico Cilliers) — https://polyhaven.com/a/dark_wood
+  oak.jpg, oak_col.jpg   the house's walls, floor and furniture, the television's desk, the hatch, the journal's table, the cabin's door: "Oak Wood Planks" by Dimitrios Savva — https://polyhaven.com/a/oak_wood_planks
 
 Sound effects (assets/audio/sfx.mp3: cut, levelled and packed into one file), all CC0 (public domain), from OpenGameArt:
   steps on grass   "Fantozzi's Footsteps (Grass/Sand & Stone)" by Fantozzi — https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
