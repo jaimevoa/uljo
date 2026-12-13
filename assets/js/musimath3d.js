@@ -9,6 +9,8 @@
    mount(container, opts) → { setPose(p), setLit(on), setOpen(k), dispose(), canvas }
      p    0 = far in the dark, turning on itself · .5 = landing, turning into three-quarters · .6 landed · 1 = at rest
           (the card drops into its slot from .64 to .86, then the LED runs). It is main.js's own `e` for a device on its way in.
+          1 → 2: it turns away and goes back into the dark (main.js's 'out', its x = p − 1).
+     setOpen(k)  0 = three-quarters · 1 = opened flat, facing you (eased over .7 s)
      opts.auto   plays 0 → 1 by itself over opts.duration (2.6 s), then idles (floats, LED running)
      opts.mir    1 (a device on the right of its words) or -1 (on the left): the rest pose and the studio are mirrored, as phone3d.js
      opts.lit    'auto' (default: the LED runs once the card is in) · true · false — setLit(on) overrides it ('auto' again too)
@@ -50,7 +52,7 @@ const RTYPE = {
   2: ['#E8EBEE', .7, .42, 0xFFE2BC, .8],
   1: ['#2B2B2E', .9, .28, 0xFFB46A, .55]
 };
-const LEDC = new THREE.Color(0xFFB347);           // the playhead's amber
+const LEDC = new THREE.Color(0xFFA03E);           // the playhead's amber
 const REST = { y: -24, z: -2.5, tilt: 21, lit: .3 };   // three-quarters (phone: rotateY -24, a hair of roll); tilt = how much of the top we see
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -89,7 +91,7 @@ export function mount(container, opts = {}) {
   Object.assign(key.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 20, far: 160 });
   key.shadow.bias = -.0006; key.shadow.normalBias = .025; key.shadow.radius = 3;
   const rim = new THREE.DirectionalLight(0xc4d8ff, 2.2); rim.position.set(.8 * mir, .35, -.6).multiplyScalar(80);
-  const rim2 = new THREE.DirectionalLight(0x9fc0ff, .9); rim2.position.set(-.9 * mir, .1, -.5).multiplyScalar(80);
+  const rim2 = new THREE.DirectionalLight(0xa9c6ff, .9); rim2.position.set(.95 * mir, .1, .22).multiplyScalar(80);     // (the flank we see, so it does not sink into the dark)
   const top = new THREE.DirectionalLight(0xffffff, .6); top.position.set(.15 * mir, 1, .15).multiplyScalar(80);
   const fill = new THREE.HemisphereLight(0xe8eef8, 0x141519, .35);
   const front = new THREE.DirectionalLight(0xf4f1ec, .45); front.position.set(-.1 * mir, .05, 1).multiplyScalar(80);
@@ -382,7 +384,7 @@ export function mount(container, opts = {}) {
   function fit() {
     const sp = p, so = openK, pts = [];
     for (const ok of [0, 1]) { p = 1; openK = ok; pose(0); scene.updateMatrixWorld(true); corners.forEach((c) => pts.push(c.clone().applyMatrix4(dev.matrixWorld))); }
-    p = sp; openK = so;
+    p = sp; openK = so; pose(t);
     const vf = camera.fov * DEG / 2, tv = Math.tan(vf), th = tv * camera.aspect, MX = .9, MY = .86;
     let d = 30, cx = 0, cy = 0;
     for (let it = 0; it < 3; it++) {
@@ -414,24 +416,26 @@ export function mount(container, opts = {}) {
   const qA = new THREE.Quaternion(), eA = new THREE.Euler();
   function pose(t) {
     const e = clamp(p, 0, 1), oo = out3(ramp(e, 0, .6)), back = 1 - oo;
-    const fl = o.float && !calm ? ramp(e, .62, 1) : 0, ok = ease(openK);
+    const q = Math.pow(clamp(p - 1, 0, 1), 3);                      // p in (1, 2]: it turns away and goes (main.js's 'out', x = p − 1)
+    const fl = o.float && !calm ? ramp(e, .62, 1) * (1 - ramp(p, 1, 1.15)) : 0, ok = ease(openK);
     const ang = -back * 440;                                       // turning on itself: its side first, its back, its face again
     const ry = REST.y * mir * (1 - ok), rz = REST.z * mir * (1 - ok);
-    yawG.rotation.y = (mir * ang + ry + fl * Math.sin(t * .42) * 1.6) * DEG;
+    yawG.rotation.y = (mir * ang + mir * q * 115 + ry + fl * Math.sin(t * .42) * 1.6) * DEG;
     tilt.rotation.x = (REST.tilt + ok * 26) * DEG;
     // camera-space turn (CSS's rotateX(back·16) rotateZ(-back·6 + rz); CSS y is down: three's x and z are the other way)
-    eA.set(-(back * 16 + fl * Math.sin(t * .63 + 1) * .5) * DEG, 0, -(-back * 6 + rz) * DEG, 'XYZ');
+    eA.set(-(back * 16 - q * 8 + fl * Math.sin(t * .63 + 1) * .5) * DEG, 0, -(-back * 6 + rz) * DEG, 'XYZ');
     pivot.quaternion.copy(qA.setFromEuler(eA));
-    pivot.position.set(mir * back * viewW * .1, -back * viewH * .05 + fl * Math.sin(t * .9) * .35, -back * dist * (1500 / 1900));
+    pivot.position.set(mir * (back * .1 - q * .18) * viewW, (-back * .05 - q * .03) * viewH + fl * Math.sin(t * .9) * .35, -(back * 1500 + q * 1100) / 1900 * dist);
     // the card drops into its slot once it has landed
     const ci = ease(ramp(e, .64, .86));
     card.position.copy(cardHome); card.position.y += (1 - ci) * 6.5;
     const co = ramp(e, .6, .68); card.visible = co > 0; M.card.opacity = co; cardMats[1].opacity = co;
     // light: studio while it turns, soft once at rest; dark far away
-    const lk = 1 - (1 - REST.lit) * ramp(e, .5, .62), lum = .1 + .9 * ramp(e, .03, .4);
+    const x = clamp(p - 1, 0, 1), lk = x > 0 ? REST.lit + (1 - REST.lit) * ramp(x, 0, .12) : 1 - (1 - REST.lit) * ramp(e, .5, .62);
+    const lum = (.1 + .9 * ramp(e, .03, .4)) * (1 - .85 * ramp(x, .1, .9));
     key.intensity = 1.5 + 1.3 * lk; rim.intensity = 1.6 + 1.4 * lk; rim2.intensity = .5 + .6 * lk; top.intensity = .55 + .2 * (1 - lk); fill.intensity = .3 + .15 * (1 - lk);
     renderer.toneMappingExposure = EXPO * lum;
-    const op = ramp(e, 0, .2).toFixed(3); if (canvas.style.opacity !== op) canvas.style.opacity = op;
+    const op = (ramp(e, 0, .2) * (1 - ramp(x, .35, 1))).toFixed(3); if (canvas.style.opacity !== op) canvas.style.opacity = op;
   }
 
   /* ---------- the LED: a playhead stepping hole by hole, the three rows together, in tempo ---------- */
@@ -444,7 +448,7 @@ export function mount(container, opts = {}) {
     return Math.exp(-(age - 1) * stepDur() / .2);
   }
   function led(dt) {
-    const want = ledMode === 'auto' ? (p >= .86 ? 1 : 0) : ledMode ? 1 : 0;
+    const want = ledMode === 'auto' ? (p >= .86 && p < 1.25 ? 1 : 0) : ledMode ? 1 : 0;
     const was = ledLevel;
     ledLevel = clamp(ledLevel + (want ? dt * 2.2 : -dt * 1.6), 0, 1);
     if (ledLevel <= 0) { if (was > 0) { phase = -.35; paintLeds(0); drawScreen(-1, 0); return true; } return false; }
@@ -481,8 +485,10 @@ export function mount(container, opts = {}) {
 
   /* ---------- the loop: only while on screen and something moves ---------- */
   let raf = 0, seen = true, last = 0, t = 0, autoT0 = o.auto ? -1 : 0, alive = true;
+  const IDLE = 1000 / (o.idleFps || 30);
   const frame = (now) => {
     raf = 0; if (!alive) return;
+    if (last && !dirty && autoT0 === 0 && openT === openK && now - last < IDLE - 4) { raf = requestAnimationFrame(frame); return; }      // only floating, the LED stepping: 30 frames a second is plenty
     const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; t += dt;
     let busy = false;
     if (autoT0 !== 0) {
@@ -492,7 +498,7 @@ export function mount(container, opts = {}) {
     }
     if (openT !== openK) { openK += clamp(openT - openK, -dt / .7, dt / .7); dirty = true; busy = true; }
     const lit = led(dt);
-    const floating = o.float && !calm && p > .62;
+    const floating = o.float && !calm && p > .62 && p < 1.15;
     if (dirty || lit || floating || busy) { pose(t); renderer.render(scene, camera); dirty = false; }
     if (seen && !document.hidden && (busy || lit || floating || ledLevel > 0 || autoT0 !== 0)) raf = requestAnimationFrame(frame);
     else last = 0;
@@ -507,10 +513,11 @@ export function mount(container, opts = {}) {
 
   return {
     canvas,
-    setPose(v) { v = clamp(+v || 0, 0, 1); autoT0 = 0; if (v !== p) { p = v; dirty = true; kick(); } },
+    setPose(v) { v = clamp(+v || 0, 0, 2); autoT0 = 0; if (v !== p) { p = v; dirty = true; kick(); } },
     setLit(on) { ledMode = on === 'auto' ? 'auto' : !!on; kick(); },
     setOpen(k) { openT = clamp(+k || 0, 0, 1); if (calm) openK = openT; dirty = true; kick(); },
     _phase(v, freeze) { phase = v; ledLevel = 1; frozen = !!freeze; dirty = true; kick(); },        // (tests: put the playhead on a hole)
+    _info() { return renderer.info; },
     replay() { autoT0 = -1; p = 0; phase = -.35; dirty = true; kick(); },
     dispose() {
       alive = false; if (raf) cancelAnimationFrame(raf); raf = 0;
