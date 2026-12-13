@@ -1217,6 +1217,7 @@
      and the fireflies are above it; it never takes a click); only with a mouse (not a finger), only while the lab is on
      the screen and the hand has moved in the last few seconds; none of it with less motion. */
   (function labWater() {
+    return;                                                  // pass 7: his words, "make it a regular cursor": no water under the pointer
     var sec = document.querySelector('[data-lab]'), pin = sec && sec.querySelector('.lab__pin');
     if (!pin || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     var cv = document.createElement('canvas'); cv.className = 'lab__water'; cv.setAttribute('aria-hidden', 'true');

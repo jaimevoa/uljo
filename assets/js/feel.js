@@ -18,6 +18,7 @@
      Underground Lab." to come into view ([data-navi-from]); above that,
      over the title screen, the ordinary cursor. */
   (function navi() {
+    return;                                                  // pass 7: "remove the firefly cursor, make it a regular cursor"
     if (!fine) return;
     var cv = document.createElement('canvas');
     var cx = cv.getContext('2d');

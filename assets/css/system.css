@@ -3225,3 +3225,8 @@ html .lab__halo,html .lab__halo *{font-family:var(--hf,inherit)!important;letter
 }
 /* pass 6: no Evi — her box speaks without her face or name */
 .world-talk__who,.world-talk__name{display:none!important}
+
+/* ── pass 7: a regular cursor everywhere; no point of light walking the apps in their demos ── */
+.dev__hit{cursor:pointer!important}
+.dev__finger{display:none!important}
+.hero.is-evi-cursor,.hero.is-evi-cursor *,.journal__open{cursor:auto!important}
