@@ -1106,13 +1106,15 @@
   })();
 
   /* ---------- atmosphere: fireflies -------------------------- */
-  /* A canvas of slow blue fireflies behind the page, lit from the
-     Underground Lab down. Everything moves per second, not per frame.
-     Reduced motion gets none of it. */
+  /* A canvas of slow blue fireflies behind the page. Everything moves
+     per second, not per frame. Reduced motion gets none of it.
+     Not on the home page: there the Underground Lab is deep space now
+     (labSpace, below), and no firefly follows it down the page. */
 
   (function atmosphere() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (document.querySelector('[data-space]')) return;      // About me has stars instead
+    if (document.querySelector('[data-lab]')) return;        // Jaime: "Remove the background of fireflies. replace it with space."
 
     var flyC = document.createElement('canvas');
     flyC.className = 'fx-fireflies';
@@ -1150,21 +1152,13 @@
     flies.sort(function (p, q) { return p.z - q.z; });
 
     /* --- scroll gate --- */
-    /* on the home page they come out with the lab's doors — and they drift
-       over the dark, under the content (z 1) */
-    var head = document.querySelector('[data-navi-from]');
-    var labGate = head || document.querySelector('.lab') || document.querySelector('main');
-    if (head) flyC.style.zIndex = '1';
+    var labGate = document.querySelector('main');
     var lit = false, offAt = 0, looping = false;
     function gate() {
-      var labEl = document.querySelector('[data-lab]');
-      /* pass 81: on the home page they are already there when the Underground Lab's name comes (they waited for the doors) */
-      var on = labEl ? (document.body.classList.contains('is-lab-open') || labEl.getBoundingClientRect().top < window.innerHeight * .3)
-             : labGate ? labGate.getBoundingClientRect().top < window.innerHeight * (head ? 0.55 : 0.75) : true;
+      var on = labGate ? labGate.getBoundingClientRect().top < window.innerHeight * 0.75 : true;
       if (on !== lit) { lit = on; flyC.style.opacity = on ? '1' : '0'; if (!on) offAt = performance.now(); else start(); }
     }
     window.addEventListener('scroll', gate, { passive: true });
-    document.addEventListener('uljo:lab', gate);
 
     var mx = -999, my = -999;
     window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
@@ -1669,26 +1663,213 @@
     return top + bot;
   }
 
+  /* ---------- the Underground Lab's space ---------------------------- */
+  /* Jaime: "Remove the background of fireflies. replace it with space. i want it to be space instead of underground."
+     Behind the lab's pinned scene: one canvas of deep space, drawn as the sky of My Universe is (about.js), so the site
+     is one sky: the far dust and two faint clouds of colour (blue, violet) painted once; in front of them stars in
+     depth, mostly white, a few blue or warm, some twinkling, a few near ones large and soft; now and then a shooting
+     star. The lab's scroll moves a camera forward through them (lab() calls at() with how far it has flown): the stars
+     come toward you and spread from the point you fly at — slowly while the name arrives, faster through the bowl of
+     its g, where they stream past you (drawn as short streaks, as fast as they really move), then calm again. The sky
+     behind leans in a little with the flight, and with the pointer. Every point is a small picture made once (no
+     gradient made per frame). It draws only while the lab is on the screen and the tab is open; with less motion it is
+     one still picture. Crisp up to a sharpness of 2. */
+  function labSpace(cv, sec) {
+    var cx = cv && cv.getContext && cv.getContext('2d', { alpha: false });
+    if (!cx) return null;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var lean = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var W = 0, H = 0, dpr = 1, sky = null, SKY = 1.18, stars = [], dot = [], halo = [];
+    var TINT = ['255,255,255', '208,224,255', '255,236,214'];
+    var NEAR = .07;                                        // the nearest a star comes (its depth runs from 1, far, to this)
+    var want = { cam: 0, fly: 0, x: .5, y: .46, fade: 1 }, cam = null, drift = 0, vel = 0, vpx = -1, vpy = -1;
+    var on = false, dead = false, raf = 0, last = 0, mx = 0, my = 0, ex = 0, ey = 0, shoot = null, nextShoot = 0;
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function tint() { var r = Math.random(); return r < .74 ? 0 : r < .9 ? 1 : 2; }
+    function sprite(rgb, r, soft) {                        // one light, drawn once
+      var c = document.createElement('canvas'), S = Math.ceil(r * 2 * dpr) + 2; c.width = c.height = S;
+      var x = c.getContext('2d'), g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+      if (soft) { g.addColorStop(0, 'rgba(' + rgb + ',.55)'); g.addColorStop(.35, 'rgba(' + rgb + ',.16)'); g.addColorStop(1, 'rgba(' + rgb + ',0)'); }
+      else { g.addColorStop(0, 'rgba(' + rgb + ',1)'); g.addColorStop(.5, 'rgba(' + rgb + ',.85)'); g.addColorStop(1, 'rgba(' + rgb + ',0)'); }
+      x.fillStyle = g; x.fillRect(0, 0, S, S); return c;
+    }
+    /* the far sky: a deep blue-black, two clouds of colour (each a cluster of very faint soft blots, uneven), a faint
+       band where the dust is thicker, and the dust itself — w × h css px */
+    function paintSky(f, w, h, band) {
+      var g = f.createRadialGradient(w * .55, h * .42, 0, w * .55, h * .42, Math.max(w, h) * .8);
+      g.addColorStop(0, '#060a19'); g.addColorStop(.55, '#03050d'); g.addColorStop(1, '#010103');
+      f.fillStyle = g; f.fillRect(0, 0, w, h);
+      f.globalCompositeOperation = 'lighter';
+      var big = Math.max(w, h);
+      [[w * .2, h * .28, '64,96,210', 15], [w * .84, h * .74, '120,66,170', 13], [w * .62, h * .12, '70,150,215', 7]].forEach(function (cl) {
+        for (var k = 0; k < cl[3]; k++) {
+          var r = rnd(.08, .24) * big, x0 = cl[0] + rnd(-.18, .18) * w, y0 = cl[1] + rnd(-.13, .13) * h;
+          var gg = f.createRadialGradient(x0, y0, 0, x0, y0, r);
+          gg.addColorStop(0, 'rgba(' + cl[2] + ',' + rnd(.014, .036).toFixed(3) + ')'); gg.addColorStop(1, 'rgba(' + cl[2] + ',0)');
+          f.fillStyle = gg; f.fillRect(x0 - r, y0 - r, r * 2, r * 2);
+        }
+      });
+      f.globalCompositeOperation = 'source-over';
+      /* the dust: specks, more of them along a slanting band (a hint of a galaxy's arm) */
+      var n = Math.round(w * h / 210), px = 1 / dpr;
+      for (var i = 0; i < n; i++) {
+        var x = rnd(0, w), y = rnd(0, h);
+        if (band) {                                        // a third of them gathered round the band
+          if (i % 3 === 0) { var u = rnd(-.1, 1.1); x = u * w; y = h * (.86 - .62 * u) + (rnd(-1, 1) + rnd(-1, 1) + rnd(-1, 1)) * h * .07; }
+        }
+        var c = TINT[tint()], a = rnd(.07, .36), sz = Math.max(px, rnd(.3, .75));
+        f.fillStyle = 'rgba(' + c + ',' + a.toFixed(3) + ')';
+        f.fillRect(x, y, sz, sz);
+      }
+    }
+    function build() {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = cv.clientWidth || window.innerWidth; H = cv.clientHeight || window.innerHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      dot = TINT.map(function (c) { return sprite(c, 2.4, false); });
+      halo = TINT.map(function (c) { return sprite(c, 8, true); });
+      sky = document.createElement('canvas');
+      sky.width = Math.round(W * SKY * dpr); sky.height = Math.round(H * SKY * dpr);
+      var f = sky.getContext('2d'); f.setTransform(dpr, 0, 0, dpr, 0, 0);
+      paintSky(f, W * SKY, H * SKY, true);
+      /* the stars in depth: spread so that the far ones fill the window round the point you fly at */
+      stars = [];
+      var N = Math.round(Math.max(380, Math.min(1700, W * H / 720)));
+      for (var i = 0; i < N; i++) {
+        var soft = Math.random() < .022;
+        stars.push({ x: rnd(-.72, .72) * W, y: rnd(-.72, .72) * H, z: Math.random(), c: tint(), soft: soft,
+          r: soft ? rnd(2.2, 3.6) : rnd(.55, 1.35), a: soft ? rnd(.1, .22) : rnd(.45, 1),
+          tw: Math.random() < .45 ? rnd(.4, 1.3) : 0, p: rnd(0, 6.283) });
+      }
+      nextShoot = performance.now() + rnd(4000, 8000);
+    }
+    function draw(now) {
+      var dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 60; last = now;
+      var t = now / 1000;
+      /* the camera glides after the scroll (so a step of the wheel is a smooth push), and drifts on by itself, slowly */
+      if (cam === null) cam = want.cam;
+      var prev = cam + drift;
+      cam += (want.cam - cam) * (1 - Math.exp(-dt / .14));
+      if (!reduce) drift += dt * .0032;
+      var z = cam + drift;
+      vel += ((z - prev) / dt - vel) * (1 - Math.exp(-dt / .05));
+      if (vpx < 0) { vpx = want.x; vpy = want.y; }
+      vpx += (want.x - vpx) * (1 - Math.exp(-dt / .25)); vpy += (want.y - vpy) * (1 - Math.exp(-dt / .25));
+      ex += (mx - ex) * .05; ey += (my - ey) * .05;
+      /* the far sky: it leans in a little (5 %) with the flight, toward the point you fly at */
+      cx.setTransform(1, 0, 0, 1, 0, 0);
+      cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+      var k = 1 + .05 * want.fly, sw = sky.width / SKY / k, sh = sky.height / SKY / k;
+      var ax = vpx / W, ay = vpy / H;
+      var sx = (sky.width - sw) * ax - ex * 6 * dpr, sy = (sky.height - sh) * ay - ey * 6 * dpr;
+      cx.drawImage(sky, Math.max(0, Math.min(sky.width - sw, sx)), Math.max(0, Math.min(sky.height - sh, sy)), sw, sh, 0, 0, cv.width, cv.height);
+      /* the stars */
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var trail = Math.max(-.3, Math.min(.3, vel * .05));     // where each was a moment ago (in depth), for the streaks
+      var ox = vpx - ex * 18, oy = vpy - ey * 18, rng = 1 - NEAR, M = 40;
+      cx.lineCap = 'round';
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i], d = s.z - z; d -= Math.floor(d);   // 0 = here, 1 = farthest
+        var dd = NEAR + d * rng, q = 1 - d;
+        var X = ox + s.x / dd + ex * 26 * q, Y = oy + s.y / dd + ey * 26 * q;
+        if (X < -M || X > W + M || Y < -M || Y > H + M) continue;
+        var a = s.a * (d > .8 ? (1 - d) / .2 : 1) * (d < .1 ? d / .1 : 1) * (.32 + .68 * q);
+        if (s.tw && !reduce) a *= .62 + .38 * Math.sin(t * s.tw + s.p);
+        if (a < .01) continue;
+        var r = s.r * Math.min(3.2, .5 / Math.pow(dd, .78));
+        if (s.soft) { cx.globalAlpha = Math.min(1, a); cx.drawImage(halo[s.c], X - r * 3, Y - r * 3, r * 6, r * 6); continue; }
+        if (trail > .001 || trail < -.001) {
+          var d0 = Math.max(0, Math.min(1, d + trail)), dd0 = NEAR + d0 * rng;
+          var X0 = ox + s.x / dd0 + ex * 26 * (1 - d0), Y0 = oy + s.y / dd0 + ey * 26 * (1 - d0);
+          var L = Math.hypot(X - X0, Y - Y0);
+          if (L > 1.5) {                                   // moving fast: a streak, thinner and dimmer at its tail
+            if (L > 160) { X0 = X + (X0 - X) * 160 / L; Y0 = Y + (Y0 - Y) * 160 / L; }
+            var gr = cx.createLinearGradient(X, Y, X0, Y0);
+            gr.addColorStop(0, 'rgba(' + TINT[s.c] + ',' + Math.min(1, a).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + TINT[s.c] + ',0)');
+            cx.globalAlpha = 1; cx.strokeStyle = gr; cx.lineWidth = Math.max(.6, r * .9);
+            cx.beginPath(); cx.moveTo(X, Y); cx.lineTo(X0, Y0); cx.stroke();
+            continue;
+          }
+        }
+        if (r > 1.25) { cx.globalAlpha = Math.min(1, a * .45); cx.drawImage(halo[s.c], X - r * 3.2, Y - r * 3.2, r * 6.4, r * 6.4); }
+        cx.globalAlpha = Math.min(1, a); cx.drawImage(dot[s.c], X - r, Y - r, r * 2, r * 2);
+      }
+      cx.globalAlpha = 1;
+      /* a shooting star, now and then, while the sky is calm: a thin streak with a bright head, gone in a second */
+      if (!reduce) {
+        if (!shoot && now > nextShoot && Math.abs(vel) < .02) {
+          var dir = Math.random() < .5 ? -1 : 1, ang = rnd(.3, .6);
+          shoot = { x: rnd(W * .12, W * .88), y: rnd(H * .06, H * .42), dx: Math.cos(ang) * dir, dy: Math.sin(ang), len: rnd(120, 230), d: rnd(650, 1050), t0: now, run: rnd(240, 400) };
+        }
+        if (shoot) {
+          var k2 = (now - shoot.t0) / shoot.d;
+          if (k2 >= 1) { shoot = null; nextShoot = now + rnd(7000, 15000); }
+          else {
+            var e = 1 - Math.pow(1 - k2, 2), hx = shoot.x + shoot.dx * shoot.run * e, hy = shoot.y + shoot.dy * shoot.run * e;
+            var tl = shoot.len * Math.min(1, k2 * 3), al = Math.min(1, k2 * 6) * (1 - Math.pow(k2, 3));
+            var g = cx.createLinearGradient(hx, hy, hx - shoot.dx * tl, hy - shoot.dy * tl);
+            g.addColorStop(0, 'rgba(235,245,255,' + (.85 * al).toFixed(3) + ')'); g.addColorStop(1, 'rgba(235,245,255,0)');
+            cx.strokeStyle = g; cx.lineWidth = 1.3;
+            cx.beginPath(); cx.moveTo(hx, hy); cx.lineTo(hx - shoot.dx * tl, hy - shoot.dy * tl); cx.stroke();
+            cx.globalAlpha = al; cx.drawImage(halo[0], hx - 6, hy - 6, 12, 12); cx.globalAlpha = 1;
+          }
+        }
+      }
+    }
+    function live() { return on && !dead && !document.hidden && want.fade > 0; }
+    function frame(now) {
+      raf = 0;
+      if (!live()) { last = 0; return; }
+      draw(now);
+      if (!reduce) raf = requestAnimationFrame(frame);
+    }
+    function wake() { if (!raf && live()) raf = requestAnimationFrame(frame); }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { on = es[0].isIntersecting; wake(); }).observe(sec);
+    else on = true;
+    document.addEventListener('visibilitychange', wake);
+    if (lean && !reduce) window.addEventListener('pointermove', function (e) { mx = e.clientX / (W || 1) - .5; my = e.clientY / (H || 1) - .5; }, { passive: true });
+    return {
+      size: function () { build(); cam = null; vpx = -1; wake(); },
+      /* cam: how far you have flown (in depths of the field); fly: 0–1, how far through the fast part; x, y: the point you
+         fly at (px in the window); fade: the sky's own opacity (it comes up over the title screen's picture) */
+      at: function (c, fly, x, y, fade) {
+        want.cam = c; want.fly = fly; want.x = x; want.y = y;
+        if (fade !== want.fade) { want.fade = fade; cv.style.opacity = fade >= 1 ? '' : fade.toFixed(3); }
+        wake();
+      },
+      /* with less motion: the lab is not pinned, so the sky is one still picture laid under it all (a tile of stars) */
+      still: function (pin) {
+        dead = true; cv.style.display = 'none';
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        var T = 640, c = document.createElement('canvas'); c.width = c.height = Math.round(T * dpr);
+        var f = c.getContext('2d'); f.setTransform(dpr, 0, 0, dpr, 0, 0);
+        f.fillStyle = '#020309'; f.fillRect(0, 0, T, T);
+        var n = Math.round(T * T / 240), i, cc, a, sz;
+        for (i = 0; i < n; i++) { cc = TINT[tint()]; a = rnd(.07, .36); sz = Math.max(1 / dpr, rnd(.3, .75)); f.fillStyle = 'rgba(' + cc + ',' + a.toFixed(3) + ')'; f.fillRect(rnd(0, T), rnd(0, T), sz, sz); }
+        var d1 = sprite(TINT[0], 2.4, false);
+        for (i = 0; i < T * T / 2400; i++) { var r = rnd(.5, 1.3), x = rnd(4, T - 4), y = rnd(4, T - 4); f.globalAlpha = rnd(.35, .9); f.drawImage(d1, x - r, y - r, r * 2, r * 2); }
+        f.globalAlpha = 1;
+        try { pin.style.background = '#020309 url(' + c.toDataURL('image/png') + ') 0 0 / ' + T + 'px ' + T + 'px repeat'; } catch (e) {}
+      }
+    };
+  }
+
   /* ---------- entering the Underground Lab ----------------------- */
-  /* One pinned scene, its length in screens of scroll set here:
-       the heading arrives (title) → the ride down the shaft, lights sliding
-       up past you (descent) → the doors come up and part as you pass
-       through the words (doors) → then the projects, one device at a time:
+  /* One pinned scene in deep space (labSpace), its length in screens of scroll set here:
+       the heading arrives (title) → the stars start to stream past you, flying
+       forward (descent) → faster, through the bowl of the name's g, the stars
+       pouring out of it as you pass through the words (doors) → calm again;
+       why he does it → then the projects, one device at a time:
        it comes out of the dark from the right, turning a turn and a quarter
        on itself (enter), lands flat and becomes the live prototype with its
        words on the left (hold), then turns away into the dark (exit) and
        the next one comes.
-     The fireflies only come out once the doors part (body.is-lab-open). */
+     body.is-lab-open (and the event uljo:lab) still mark the moment you pass through the name, as the doors' parting did. */
   (function lab() {
     var sec = document.querySelector('[data-lab]');
     if (!sec) return;
     var pin = sec.querySelector('.lab__pin');
-    var shaft = sec.querySelector('[data-lab-shaft]');
-    var doors = sec.querySelector('[data-lab-doors]');
-    var doorL = sec.querySelector('.lab__door--l'), doorR = sec.querySelector('.lab__door--r');
-    var lock = sec.querySelector('.lab__lock');
-    var inside = sec.querySelector('[data-lab-inside]');
-    var rails = sec.querySelector('.lab__rails');
+    var space = labSpace(sec.querySelector('[data-lab-space]'), sec);
     var title = sec.querySelector('.lab__title');
     var why = sec.querySelector('[data-lab-why]');
     var show = sec.querySelector('[data-show]');
@@ -2007,26 +2188,21 @@
         mute: function (w) { try { w.HTMLMediaElement.prototype.play = function () { return Promise.resolve(); }; } catch (e) {} try { w.eval(VMIC_TO); } catch (e) {} },
         prep: function (w) { w.eval(SEED_TO); w.eval(VMIC_TO); },
         steps: [
-          { tap: '#tbRecord', wait: 1500 },
-          /* where sound may run (the visitor has clicked somewhere on the page): a real take, saved, and its chords found */
-          { 'if': canRec, tap: '#dRec', wait: 2000, fix: true, then: function (w) { w.__vm.play({ chords: ['C', 'Am', 'F'], bpm: 360, style: 'band', seed: 7, dur: 2.0 }); } },      // pass 78: a take of two seconds (it was five): three chords, two thirds of a second each (at half a second the app missed one)
-          { 'if': canRec, tap: '#dRec', wait: 1500 },
+          { tap: '#tbRecord', wait: 2000, fix: true, then: function (w) { if (canRec(w)) w.__vm.play({ chords: ['C', 'Am', 'F'], bpm: 360, style: 'band', seed: 7, dur: 2.0 }); } },   // pass 7: the red button records at once (Track On, Dec 2)
+          { 'if': canRec, tap: '#tbRecord', wait: 1500 },                                   // the same button pauses
           { 'if': canRec, tap: '#dSave', wait: 1700 },
           { 'if': canRec, run: function (w) { w.__vm.type('songTitle', 'Porch Song'); }, wait: 1200 },
-          { 'if': canRec, tap: '#recog', wait: 500 },
-          { 'if': canRec, until: function (w, doc) { return doc.querySelector('#chordBox .chords') || !doc.querySelector('#chordBox .progress-line'); }, max: 9000, wait: 2200 },
-          { 'if': canRec, tap: '#chordBox [data-inst="piano"]', wait: 2100 },
           { 'if': canRec, run: function (w) { w.__vm.type('lyrics', 'Sitting on the porch at nine\nThe whole street humming along'); }, wait: 3200 },
           { tap: '#screen-song [data-back]', wait: 1500 },
           { tap: '#ideasList .memo[data-id="901"] .memo-row', wait: 1900 },
           { tap: '#ideasList .memo.open [data-a="open"]', wait: 2600 },
-          { tap: '#chordBox [data-inst="guitar"]', wait: 1900 },
           { tap: '#songTabs [data-tab="mood"]', wait: 2500 },
           { tap: '#songTabs [data-tab="song"]', wait: 1200 },
           { tap: '#screen-song [data-back]', wait: 1400 },
           { tap: '#homeChips [data-l="lv"]', wait: 1700 },
           { tap: '#homeChips [data-l="all"]', wait: 1200 },
           { tap: '#tabbar [data-tb="friends"]', wait: 2100 },
+          { tap: '#chatsBtn', wait: 1300 },
           { tap: '#chatsPanel .thread', wait: 2500 },
           { tap: '#screen-chat [data-back]', wait: 1300 },
           { tap: '#tabbar [data-tb="insp"]', wait: 2600 },
@@ -2164,6 +2340,7 @@
 
     if (calmMotion) {
       sec.classList.add('lab--still'); document.body.classList.add('is-lab-open');
+      if (space) space.still(pin);                           // a still sky behind it all
       requestAnimationFrame(function () {
         fitDevs();
         devs.forEach(function (d) {
@@ -2240,13 +2417,12 @@
     function startOf(i) { return starts[i]; }
     function landOf(i) { return starts[i] + ent[i] + extra[i]; }
     var TOTAL = landOf(n - 1) + SEG.hold + SEG.tail;
-    var SHAFT = 1.5;                                   // screens of shaft ridden down
     var vh = 0, vw = 0;
 
-    /* the O that opens the gates is the bowl of the g in "Underground" (pass 68).
+    /* the way through the words is the bowl of the g in "Underground" (pass 68).
        The letter is taken out of the word; its bowl is found by drawing the letter and flooding
-       the outside (what stays empty inside is the bowl); then the lock, the seam between the
-       doors and the way through the words are all put on that one spot. */
+       the outside (what stays empty inside is the bowl); the zoom through the words and the
+       point the stars stream out of are both put on that one spot. */
     var nameEl = title.querySelector('.lab__name'), word = nameEl && nameEl.firstElementChild, kick = title.querySelector('.lab__kicker');
     var pop = { on: false, k: 0, t0: 0, raf: 0 }, reduceMo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var gEl = null, gBase = null, bowl = null, gate = null;
@@ -2260,8 +2436,6 @@
     }
     /* pass 75: the name is thick — fifteen copies of it stand behind the letters, a hair apart, so that when it
        turns its sides are really there */
-    /* pass 108: the fireflies over the title are a few small lights moved by CSS alone (they were a canvas the size of
-       the window, drawn again every frame); they come once the name has fully appeared */
     /* scene-rebuild pass 2: a very slight white glow round the lab's name. A blurred white copy of the name, behind it, drawn
        once (it never changes: only its opacity moves, with the blue's fill), so it costs nothing per frame. It is a sibling
        of the name, not a child: the name's own paint (its mask, its pointer-driven gradient) is redrawn often. */
@@ -2278,23 +2452,6 @@
       halo.style.setProperty('--lab-dx', nameEl.style.getPropertyValue('--lab-dx') || '0px');
       var sp = nameEl.querySelector('span'), cs2 = sp ? getComputedStyle(sp) : cs;      // (the name's letters take their face from a rule on its children: copy theirs)
       halo.style.setProperty('--hf', cs2.fontFamily); halo.style.setProperty('--hl', cs2.letterSpacing); halo.style.setProperty('--hw', cs2.fontWeight);
-    }
-    var fliesEl = null;
-    (function () {
-      var pinEl = sec.querySelector('.lab__pin'); if (!pinEl || reduceMo) return;
-      fliesEl = document.createElement('div'); fliesEl.className = 'lab__flies'; fliesEl.setAttribute('aria-hidden', 'true');
-      for (var fi = 0, h = ''; fi < 8; fi++) {      // scene-rebuild pass 2: 15 (it was 14), and easier to see · pass 4: 12, a few less · pass 5: 8, one in each eighth of the width (so so few never bunch up)
-        var r = Math.random, sz = 20 + r() * 24;
-        h += '<i style="--x:' + (4 + (fi + .15 + r() * .7) / 8 * 92).toFixed(1) + '%;--y:' + (12 + r() * 78).toFixed(1) + '%;--r:' + sz.toFixed(0) + 'px;--dx:' + ((r() < .5 ? -1 : 1) * (40 + r() * 70)).toFixed(0) + 'px;--dy:' + ((r() < .5 ? -1 : 1) * (26 + r() * 50)).toFixed(0) + 'px;--a:' + (9 + r() * 9).toFixed(1) + 's;--b:' + (6 + r() * 7).toFixed(1) + 's;--c:' + (2.2 + r() * 3.4).toFixed(1) + 's;--dl:-' + (r() * 12).toFixed(1) + 's"><b></b></i>';
-      }
-      fliesEl.innerHTML = h; pinEl.appendChild(fliesEl);
-    })();
-    /* pass 4: once they have come they stay, fixed to the window (pass3.css), however far down the page goes: they used
-       to go as the page went on past the lab's name. They go only when the page goes back up to the title screen. */
-    function fliesSync(s) {
-      if (!fliesEl) return;
-      var on = pop.on && pop.k >= 1 && s > -1.05;
-      if (on !== fliesEl.classList.contains('is-on')) fliesEl.classList.toggle('is-on', on);
     }
     var EXT = 0;                                           // pass 77: it no longer turns, so it needs no sides
     if (nameEl && !reduceMo && EXT) {
@@ -2335,7 +2492,6 @@
       var gx = g.left + bowl.x * fs - pr.left, gy = b.bottom + bowl.y * fs - pr.top, r = bowl.r * fs;
       title.style.transform = keepT; nameEl.style.transform = keepN;
       gate = { x: gx, y: gy, r: r };
-      doors.style.setProperty('--gx', gx.toFixed(1) + 'px'); doors.style.setProperty('--gy', gy.toFixed(1) + 'px'); doors.style.setProperty('--gr', (r * 2 * .96).toFixed(1) + 'px');
       title.style.transformOrigin = (gx + pr.left - tr.left).toFixed(1) + 'px ' + (gy + pr.top - tr.top).toFixed(1) + 'px';
     }
 
@@ -2366,6 +2522,7 @@
       sec.style.height = ((TOTAL * SPAN + 1) * vh) + 'px';
       pin.style.height = vh + 'px';
       stopsAt(); fitDevs(); placeGate();
+      if (space) space.size();
     }
 
     /* the light on a turning device (see the build above): ay, ax = its turn about the vertical and the horizontal (degrees),
@@ -2454,7 +2611,7 @@
       }
     }
 
-    /* two small sounds, both very low: the gate rolling open, and a shimmer when words appear (pass 77: no more
+    /* a small sound, very low: a shimmer when words appear (the gate's rumble went with the gate; pass 77: no more
        breath of air when a project arrives). Only once the visitor has clicked or pressed a key (browsers), never with ?mute. */
     var actx = null, quietLab = /[?&]mute\b/.test(location.search), sfxAt = {};
     function awake() {
@@ -2478,12 +2635,7 @@
       if (!actx || actx.state !== 'running') return;
       var now = performance.now(); if (sfxAt[kind] && now - sfxAt[kind] < 700) return; sfxAt[kind] = now;
       var t = actx.currentTime + .01;
-      if (kind === 'gate') {                          // heavy doors on their rails: a low rumble, a hiss of air, and a soft clunk as they stop
-        noise(t, 1.7, .05, 70, 130, .7, 'lowpass'); noise(t + .05, 1.2, .012, 2400, 900, 2);
-        var o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(86, t + 1.45); o.frequency.exponentialRampToValueAtTime(42, t + 1.75);
-        g.gain.setValueAtTime(.0001, t + 1.45); g.gain.exponentialRampToValueAtTime(.05, t + 1.48); g.gain.exponentialRampToValueAtTime(.0001, t + 1.9);
-        o.connect(g); g.connect(actx.destination); o.start(t + 1.45); o.stop(t + 1.95);
-      } else if (kind === 'text') {                        // letters arriving: a quick run of very small high notes
+      if (kind === 'text') {                        // letters arriving: a quick run of very small high notes
         for (var k = 0; k < 9; k++) {
           var o2 = actx.createOscillator(), g2 = actx.createGain(), tt = t + k * .042, f = [1568, 2093, 1760, 2349, 1976, 2637, 2093, 3136, 2349][k];
           o2.type = 'sine'; o2.frequency.setValueAtTime(f, tt);
@@ -2492,29 +2644,24 @@
         }
       }
     }
-    var pending = false, open0 = null, gate0 = false, why0 = false;
+    var pending = false, open0 = null, why0 = false;
     function paint() {
       pending = false;
       var s = -sec.getBoundingClientRect().top / (vh * SPAN);        // screens into the scene
 
       // 1 · the heading arrives, as the scene comes up under the hill
       var tin = ease(ramp(s, -.75, .15));
-      // 2 · down the shaft; the doors come up at the bottom of it
-      var dsc = ease(ramp(s, T1, T2));
-      var shift = -dsc * SHAFT * vh;
-      // they ride with the shaft's lights: a screen below at first, home at the bottom
-      doors.style.transform = 'translate3d(0,' + ((1 - dsc) * SHAFT * vh).toFixed(1) + 'px,0)';
-      shaft.style.setProperty('--rail', shift.toFixed(1) + 'px');
-      rails.style.setProperty('--rail', shift.toFixed(1) + 'px');
-      // 3 · the doors part; you go through the words
-      var open = ease(ramp(s, T2 + .1, T3 - .05));
-      shaft.style.visibility = open > 0 ? 'hidden' : '';         // the doors cover it from here on
-      shaft.style.opacity = s < 0 ? ramp(s, -.06, -.015).toFixed(3) : '';      // pass 75: on the way down from the title screen the planet is still behind it, the eye sinking into its ground (world.js)
-      doorL.style.transform = 'translate3d(' + (-open * 101).toFixed(2) + '%,0,0)';
-      doorR.style.transform = 'translate3d(' + (open * 101).toFixed(2) + '%,0,0)';
-      lock.style.transform = 'rotate(' + (ramp(s, T2 - .25, T2 + .1) * 120).toFixed(1) + 'deg)';
-      lock.style.opacity = String(1 - ramp(open, 0, .15));
-      doors.style.setProperty('--seam', ((.35 + .65 * ramp(s, T2 - .2, T2 + .1)) * (1 - ramp(open, .15, .6))).toFixed(3));
+      // 2 · space: from the title screen the eye sinks into the lawn, to black (world.js), and the stars come out of it;
+      //     the scroll flies you forward through them — slowly while the name arrives, faster through the bowl of its g
+      //     (the stars stream out of it, past you), then calm again behind it
+      var open = ease(ramp(s, T2 + .1, T3 - .05));           // (where the doors used to part: the moment you pass through the name)
+      if (space) {
+        var flight = ramp(s, T1, T3 + .15), fk = .5 - .5 * Math.cos(Math.PI * flight);
+        var vpk = ease(ramp(s, T3, T3 + .8));                  // the point they stream from: the g's bowl, then the middle of the window
+        var vpx = gate ? gate.x + (vw * .5 - gate.x) * vpk : vw * .5, vpy = gate ? gate.y + (vh * .46 - gate.y) * vpk : vh * .46;
+        space.at(s * .045 + fk * .5, fk, vpx, vpy, s < 0 ? ramp(s, -.06, -.015) : 1);      // (it fades in as the shaft did: pass 75, the planet still behind it until then)
+      }
+      // 3 · you go through the words
       var thru = ramp(s, T2 + .2, T3);
       var zoom = 1 + Math.pow(thru, gate ? 2.4 : 2.2) * (gate ? 27 : 7);      // through the bowl of the g: far enough for it to take the whole window
       title.style.opacity = String(tin * (1 - (gate ? ramp(thru, .6, .96) : ramp(thru, .3, .75))));
@@ -2537,17 +2684,11 @@
       else if (!pop.on && !pop.set) { pop.set = true; popPaint(); }                    // waiting in the dark
       if (!pop.on && s > -.32 && s < T2) { pop.on = true; pop.t0 = performance.now(); popRun(); }
       if (pop.on && s < -.7 && !pop.raf) { pop.on = false; pop.k = 0; popPaint(); }
-      rails.style.opacity = String((1 - ramp(open, 0, .5)) * ramp(s, T1 - .2, T1 + .15));
-      inside.style.transform = 'scale(' + (1.35 - .35 * ease(ramp(s, T2, T3 + .5))).toFixed(4) + ')';
-      var gateOn = open > .02 && open < .98;
-      if (gateOn && !gate0 && s < T3 - .2) sfx('gate');
-      gate0 = open > .02;
       var isOpen = open > .12;
       if (isOpen !== open0) {
         open0 = isOpen; document.body.classList.toggle('is-lab-open', isOpen);
-        document.dispatchEvent(new Event('uljo:lab'));             // the fireflies wait for this
+        document.dispatchEvent(new Event('uljo:lab'));             // (kept: the moment you pass through the name)
       }
-      fliesSync(s);
       // 4 · the devices, one at a time
       for (var i = 0; i < n; i++) fly(devs[i], i, s);
       if (window.__uljoPhone3d) window.__uljoPhone3d();     // pass 5: the real iPhone under each phone's glass follows it in this same frame (phone3d.js)
@@ -2577,7 +2718,7 @@
         pop.k = reduceMo ? 1 : Math.min(1, (now - pop.t0) / 1700);      // (pass 82: a third quicker)
         popPaint();
         pop.raf = pop.k < 1 && pop.on ? requestAnimationFrame(go) : 0;
-        if (!pop.raf) { holdOff(); fliesSync(-sec.getBoundingClientRect().top / (vh || window.innerHeight)); }
+        if (!pop.raf) holdOff();
       })(performance.now());
     }
     /* pass 84: the name finishes coming (its outline, then its blue) before the page goes on down. While it is still

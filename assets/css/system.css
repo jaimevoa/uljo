@@ -3230,3 +3230,14 @@ html .lab__halo,html .lab__halo *{font-family:var(--hf,inherit)!important;letter
 .dev__hit{cursor:pointer!important}
 .dev__finger{display:none!important}
 .hero.is-evi-cursor,.hero.is-evi-cursor *,.journal__open{cursor:auto!important}
+
+/* ============================================================
+   SPACE INSTEAD OF UNDERGROUND (Jaime: "Remove the background of fireflies. replace it with space.")
+   The lab's shaft, doors, rails and lights are gone from index.html; one canvas of deep space
+   (main.js labSpace) stands behind the whole pinned scene: the name, his words, the devices.
+   (The older .lab__shaft / .lab__door / .lab__lock / .lab__rails / .lab__inside / .lab__flies /
+   .fx-fireflies rules above no longer match anything on the home page.)
+   ============================================================ */
+.lab__space{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;pointer-events:none;background:#020309}
+/* with less motion the lab is not pinned: the canvas is put away and the pin carries a still tile of stars (main.js) */
+.lab--still .lab__space{display:none}
