@@ -11,8 +11,9 @@
 <link rel="stylesheet" href="assets/css/style.css?v=74">
 <link rel="stylesheet" href="assets/css/system.css?v=104">
 <link rel="stylesheet" href="assets/css/pass3.css?v=4">
+<link rel="stylesheet" href="assets/css/case.css?v=1">
 </head>
-<body class="page-case">
+<body class="page-case cs-page">
 <a class="contact-fab" href="contact.html">Contact me</a>
 
 <a class="skip" href="#main">Skip to content</a>
@@ -30,6 +31,7 @@
         <li><a href="track-on.html"><b>Track On</b><small>A voice memo designed for musicians</small></a></li>
         <li><a href="easy-checkout.html"><b>Easy-Checkout</b><small>Making self-checkouts accessible</small></a></li>
         <li><a href="manic-gt.html"><b>Manic GT</b><small>Making parking easy</small></a></li>
+        <li><a href="musimath.html"><b>MusiMath</b><small>Making math musical</small></a></li>
         <li class="topbar__posters"><a href="index.html#posters"><b>Posters</b><small>Groove Yard, Piranhas &Eacute;TS and more</small><span class="topbar__thumbs" aria-hidden="true"><img src="assets/img/poster-thumb-1.webp" alt="" loading="lazy"><img src="assets/img/poster-thumb-2.webp" alt="" loading="lazy"><img src="assets/img/poster-thumb-3.webp" alt="" loading="lazy"><img src="assets/img/poster-thumb-4.webp" alt="" loading="lazy"></span></a></li>
       </ul>
     </div>
@@ -43,7 +45,7 @@
   <button class="topbar__burger" type="button" aria-expanded="false" aria-controls="topbar-sheet" aria-label="Open menu" data-sheet-toggle><span></span><span></span></button>
   <nav class="topbar__sheet" id="topbar-sheet" aria-label="Menu" data-sheet>
     <a href="index.html#work">Projects</a>
-    <div class="topbar__sub"><a href="recyco.html">Recyco</a><a href="track-on.html">Track On</a><a href="easy-checkout.html">Easy-Checkout</a><a href="manic-gt.html">Manic GT</a><a href="index.html#posters">Posters</a></div>
+    <div class="topbar__sub"><a href="recyco.html">Recyco</a><a href="track-on.html">Track On</a><a href="easy-checkout.html">Easy-Checkout</a><a href="manic-gt.html">Manic GT</a><a href="musimath.html">MusiMath</a><a href="index.html#posters">Posters</a></div>
     <a href="about.html">My Universe</a>
     <a href="blog.html">Blog</a>
     <div class="topbar__acts">
@@ -53,167 +55,128 @@
   </nav>
 </header>
 
-<!-- the universe — slides in from the right -->
-<main id="main">
+<main id="main" class="cs" style="--tint:#A8B4FF;--tint-rgb:168 180 255">
+  <div class="cs-space" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <div class="case-col">
-
-
-  <!-- pass 79: the page opens on the kiosk itself, played by the scroll (it was a still picture) -->
-  <!-- the kiosk, played backwards by the scroll: from its screen out to the
-       whole machine. 124 stills, 4K on sharp large screens. -->
-  <section class="scrub wide" id="intro" data-chapter="Intro" data-scrub
-           data-frames="assets/frames/kiosk/f{i}.webp"
-           data-frames-hd="assets/frames/kiosk-4k/f{i}.webp" data-frame-count="124">
-    <div class="scrub__sticky">
-      <div class="scrub__frame">
-        <canvas data-scrub-canvas width="1240" height="694"
-                role="img" aria-label="The kiosk's screen drawing back to show the whole machine"></canvas>
+  <!-- 1 · hero: the name, the headline, the thing itself -->
+  <section class="cs-hero cs-hero--wide">
+    <p class="cs-hero__name">Easy-Checkout</p>
+    <h1 class="cs-hero__h">Making self-checkouts accessible.</h1>
+    <div class="cs-hero__stage">
+      <div class="cs-orbit cs-orbit--wide" aria-hidden="true"><img src="assets/img/case/easy-checkout/cart.webp" width="2448" height="1584" alt="" decoding="async"><img src="assets/img/case/easy-checkout/pad-home.webp" width="2448" height="1584" alt="" decoding="async"></div>
+    <figure class="case-plate case-plate--try case-plate--hero show__item--ec" aria-label="Easy-Checkout, the kiosk screen, try it">
+    <div class="dev dev--screen" data-dev-still data-w="1224" data-h="792">
+      <div class="dev__front">
+        <div class="dev__glass">
+          <img class="dev__poster" src="assets/img/blocks/ec-slide-1.webp" width="1836" height="1188" alt="Easy-Checkout: its first screen">
+          <iframe data-src="assets/proto/screen.html" width="1224" height="792" title="Easy-Checkout, the kiosk screen, try it"></iframe>
+        </div>
       </div>
     </div>
-  </section>
-
-  <!-- the title, under the project's block -->
-  <header class="case-title">
-    <div>
-      <p class="case-title__name">Easy-Checkout</p>
-      <h1 class="case-title__h">Making self-checkouts accessible.</h1>
-    </div>
-    <p class="case-title__year">2026</p>
-  </header>
-
-  <!-- ═══════════════════════ THE PROBLEM ═══════════════════════ -->
-  <section class="case-block" id="problem" data-chapter="The problem">
-    <h2 class="case-h">The problem.</h2>
-    <div class="case-body">
-      <p><b class="hi">200,000 self-checkouts</b> were installed in 2023. For people with <b class="hi">limited hand mobility, low vision or a wheelchair</b>, they are hard to use.</p>
-      <p>With Decathlon, I asked: <b class="hi">how might we make self-checkout accessible to everyone?</b></p>
-    </div>
-  </section>
-
-  <!-- the answer, announced before the whole station is shown -->
-  <section class="case-intro" id="introducing" data-chapter="Introducing" aria-labelledby="introducing-h">
-    <p class="case-intro__kicker">Introducing</p>
-    <h2 class="case-intro__name" id="introducing-h">Easy-Checkout</h2>
-  </section>
-
-  <!-- the whole station -->
-  <figure class="case-plate wide case-plate--station">
-    <img src="assets/img/ec-station.webp" width="2800" height="1892" loading="lazy"
-         alt="The Easy-Checkout station: an accessible lane sign, the kiosk and its Easy Pad on a lowered counter, and a low drop-off bay">
-  </figure>
-
-  <!-- ═══════════════════ THE DIGITAL EXPERIENCE ═══════════════════ -->
-  <section class="case-block" id="digital" data-chapter="The digital experience">
-    <h2 class="case-h">The digital<br>experience.</h2>
-    <div class="case-body">
-      <p>A <b class="hi">calmer, clearer screen</b>: one step per page, big buttons, high contrast.</p>
-      <p>It reads itself aloud. <b class="hi">Audio, contrast, text size, 15 languages</b> and a Help button are always one tap away.</p>
-    </div>
-  </section>
-
-  <h2 class="case-cue">Try the screen.</h2>
-
-  <!-- the screen prototype on the left, a note on the right that follows it:
-       whichever screen you're on, what it's for and why it's built that way -->
-  <section class="proto-duo" id="prototype" data-chapter="Try the screen" aria-label="Easy Checkout, screen prototype">
-    <div class="proto-full__frame">
-      <iframe src="assets/proto/screen.html" title="Easy Checkout, screen prototype, try it"
-              loading="lazy" allow="autoplay" data-proto-screen></iframe>
-      <button class="proto-cover" type="button" data-proto-cover aria-label="Start the prototype">
-        <span>Click to start</span>
-      </button>
-    </div>
-    <aside class="proto-note" aria-live="polite" data-proto-note>
-      <p class="proto-note__step" data-note-step>Screen 1 of 8</p>
-      <h3 class="proto-note__title" data-note-title>Welcome</h3>
-      <p class="proto-note__text" data-note-text></p>
-    </aside>
-  </section>
-
-  <p class="case-cue">Now, the physical side.</p>
-
-
-  <!-- ═══════════════════ THE PHYSICAL EXPERIENCE ═══════════════════ -->
-  <section class="case-block" id="physical" data-chapter="The physical experience">
-    <h2 class="case-h">The physical<br>experience.</h2>
-    <div class="case-body">
-      <p>A <b class="hi">low drop-off bay</b>, so nothing is lifted high, and <b class="hi">leg space</b> for a wheelchair.</p>
-      <p>The <b class="hi">Easy Pad</b>: five big tactile keys. No touchscreen needed.</p>
-    </div>
-  </section>
-
-  <div class="case-pair wide">
-    <figure class="case-plate">
-      <img src="assets/img/ec-drop-off.jpg" width="2560" height="1707"
-           alt="The basket bay, marked DROP ITEMS HERE with a large arrow">
     </figure>
-    <figure class="case-plate">
-      <img src="assets/img/ec-leg-space.jpg" width="2560" height="1706"
-           alt="Clear leg space under the counter, letting a wheelchair pull right up">
-    </figure>
-  </div>
+    </div>
+    <span class="cs-cue" aria-hidden="true"></span>
+  </section>
 
-  <!-- the Easy Pad, two big pictures side by side: swipe (or use the arrows) -->
-  <section class="swipe" data-chapter="The Easy Pad" aria-roledescription="carousel" aria-label="The Easy Pad">
-    <div class="swipe__track" data-swipe tabindex="0">
-      <figure class="swipe__item">
-        <img src="assets/img/ec-easypad.jpg" width="2560" height="1707" loading="lazy"
-             alt="The Easy Pad: five oversized, colour-coded tactile keys">
+  <!-- 2 · context: pictures only -->
+  <section class="cs-sec cs-context" aria-label="Context">
+    <p class="cs-label">Context <small>Decathlon self-checkout</small></p>
+    <div class="cs-mosaic" data-cs-rise>
+      <figure class="is-7" style="--ar:3/2"><img class="cs-shot" src="assets/img/case/easy-checkout/photo-store.webp" width="1200" height="800" alt="Self-checkouts in a store" loading="lazy" decoding="async"></figure>
+      <figure class="is-5" style="--ar:3/2"><img class="cs-shot" src="assets/img/case/easy-checkout/photo-presentation.webp" width="1600" height="1067" alt="Easy-Checkout presented at Decathlon" loading="lazy" decoding="async"></figure>
+    </div>
+  </section>
+
+  <!-- 3 · the problem: the only words on the page -->
+  <section class="cs-sec cs-problem" aria-label="Problem">
+    <p class="cs-label">Problem</p>
+    <p class="cs-problem__t" data-cs-rise>200,000 self-checkouts were installed in 2023. For people with limited hand mobility, low vision or a wheelchair, <em>they are hard to use.</em></p>
+  </section>
+
+  <!-- 4 · research: numbers, quotes, charts, photos -->
+  <section class="cs-sec cs-research" aria-label="Research">
+    <p class="cs-label">Research</p>
+    <div class="cs-stats" data-cs-rise>
+      <div class="cs-stat"><b>200,000</b><span>self-checkouts installed in 2023</span></div>
+    </div>
+    <div class="cs-research-grid" data-cs-rise>
+      <figure class="" style="--ar:3/4"><img class="cs-shot" src="assets/img/case/easy-checkout/photo-reach.webp" width="1200" height="800" alt="A shopper reaching up to a self-checkout screen" loading="lazy" decoding="async">
+        <figcaption class="cs-cap">Out of reach</figcaption></figure>
+      <figure class="" style="--ar:3/4"><img class="cs-shot" src="assets/img/case/easy-checkout/photo-wheelchair.webp" width="1200" height="1600" alt="A wheelchair user at the checkout" loading="lazy" decoding="async">
+        <figcaption class="cs-cap">From a wheelchair</figcaption></figure>
+      <figure class="" style="--ar:3/4"><img class="cs-shot" src="assets/img/case/easy-checkout/photo-hand.webp" width="1200" height="1600" alt="A hand with limited mobility" loading="lazy" decoding="async">
+        <figcaption class="cs-cap">Limited hand mobility</figcaption></figure>
+      <figure class="" style="--ar:3/4"><img class="cs-shot" src="assets/img/case/easy-checkout/photo-fist-click.webp" width="1600" height="1067" alt="Testing keys pressed with a fist" loading="lazy" decoding="async">
+        <figcaption class="cs-cap">Tested with a fist</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 5 · the product: one feature at a time, then try it -->
+  <section class="cs-sec cs-product" aria-label="The product">
+    <p class="cs-label">The product</p>
+    <div class="cs-feats cs-feats--wide">
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen"><img src="assets/img/case/easy-checkout/welcome.webp" width="2448" height="1584" alt="Easy-Checkout: welcome" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>01</span>One step per page</figcaption>
       </figure>
-      <figure class="swipe__item">
-        <img src="assets/img/ec-fist-click.jpg" width="2560" height="1707" loading="lazy"
-             alt="A clenched hand pressing an Easy Pad key from a wheelchair">
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen"><img src="assets/img/case/easy-checkout/accessibility.webp" width="2448" height="1584" alt="Easy-Checkout: accessibility settings" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>02</span>Audio, contrast and text size</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen"><img src="assets/img/case/easy-checkout/language.webp" width="2448" height="1584" alt="Easy-Checkout: language" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>03</span>Your language</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen"><img src="assets/img/case/easy-checkout/help.webp" width="2448" height="1584" alt="Easy-Checkout: help" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>04</span>Help, one tap away</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen"><img src="assets/img/case/easy-checkout/scan.webp" width="2448" height="1584" alt="Easy-Checkout: place your items" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>05</span>Big, clear instructions</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen"><img src="assets/img/case/easy-checkout/cart.webp" width="2448" height="1584" alt="Easy-Checkout: the cart" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>06</span>Your items and total</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen"><img src="assets/img/case/easy-checkout/terminal.webp" width="2448" height="1584" alt="Easy-Checkout: the payment terminal" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>07</span>Tap or insert your card</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen"><img src="assets/img/case/easy-checkout/pad-guide.webp" width="2448" height="1584" alt="The Easy Pad, five tactile keys" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>08</span>The Easy Pad: five big keys</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen"><img src="assets/img/case/easy-checkout/pad-use.webp" width="2448" height="1584" alt="The kiosk driven with the Easy Pad" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>09</span>No touchscreen needed</figcaption>
+      </figure>
+      <figure class="cs-feat cs-feat--duo">
+        <div class="cs-feat__dev"><div class="cs-screen"><img src="assets/img/case/easy-checkout/photo-drop-off.webp" width="1600" height="1067" alt="The low drop-off bay" loading="lazy" decoding="async"></div><div class="cs-screen"><img src="assets/img/case/easy-checkout/photo-leg-space.webp" width="1600" height="1066" alt="Leg space under the station" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>10</span>Low drop-off, room for a wheelchair</figcaption>
       </figure>
     </div>
-    <div class="swipe__nav">
-      <div class="swipe__dots" data-swipe-dots>
-        <button type="button" aria-label="Picture 1" aria-current="true"></button>
-        <button type="button" aria-label="Picture 2" aria-current="false"></button>
-      </div>
-      <div class="swipe__arrows" data-swipe-arrows>
-      <button class="swipe__btn" type="button" data-swipe-prev aria-label="Previous picture">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <button class="swipe__btn" type="button" data-swipe-next aria-label="Next picture">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
+  </section>
+
+  <section class="cs-sec cs-try cs-try--wide" aria-label="Try it">
+    <p class="cs-label">Try it <small>the live prototype</small></p>
+    <figure class="case-plate case-plate--try show__item--ec" id="prototype" data-cs-try aria-label="Easy-Checkout, the kiosk screen, try it">
+    <div class="dev dev--screen" data-dev-still data-w="1224" data-h="792">
+      <div class="dev__front">
+        <div class="dev__glass">
+          <img class="dev__poster" src="assets/img/blocks/ec-slide-1.webp" width="1836" height="1188" alt="Easy-Checkout: its first screen" loading="lazy">
+          <iframe data-src="about:blank" data-cs-src="assets/proto/screen.html" width="1224" height="792" title="Easy-Checkout, the kiosk screen, try it"></iframe>
+        </div>
       </div>
     </div>
+    </figure>
+    <p class="case-thanks">Thanks for checking it out.</p>
   </section>
-
-  <h2 class="case-cue">Try the Easy Pad.</h2>
-
-  <!-- the Easy Pad prototype, the same size as the screen one, its note on the
-       right explaining each key as you use it -->
-  <section class="proto-duo proto-duo--pad" id="easy-pad" data-chapter="Try the Easy Pad" aria-label="Easy Pad, hardware prototype">
-    <div class="proto-full__frame proto-full__frame--pad">
-      <iframe src="assets/proto/easy-pad.html#guide" title="Easy Pad, hardware prototype, try it with the keys"
-              loading="lazy" allow="autoplay" data-proto-pad></iframe>
-    </div>
-    <aside class="proto-note" aria-live="polite" data-pad-note>
-      <p class="proto-note__step" data-note-step>The Easy Pad</p>
-      <h3 class="proto-note__title" data-note-title>Five keys, no touchscreen</h3>
-      <p class="proto-note__text" data-note-text></p>
-    </aside>
-  </section>
-
-  <!-- ══════════════════════════ THE PROCESS ══════════════════════════ -->
-  <section class="case-process" id="process" data-chapter="The process">
-    <h2 class="case-process__h">The Process.</h2>
-    <p class="case-process__sub">How I made Easy-Checkout.</p>
-  </section>
-
-  <p class="case-thanks">Thanks for checking it out.</p>
-
-  </div><!-- /.case-col -->
 
 </main>
 
-
-
-
 <script src="assets/js/main.js?v=136"></script>
 <script src="assets/js/feel.js?v=71"></script>
+<script src="assets/js/case.js?v=1"></script>
 </body>
 </html>

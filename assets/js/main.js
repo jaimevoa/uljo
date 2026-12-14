@@ -1828,8 +1828,15 @@
     else on = true;
     document.addEventListener('visibilitychange', wake);
     if (lean && !reduce) window.addEventListener('pointermove', function (e) { mx = e.clientX / (W || 1) - .5; my = e.clientY / (H || 1) - .5; }, { passive: true });
+    var edgeK = 0;
     return {
       size: function () { build(); cam = null; vpx = -1; wake(); },
+      /* as the lab scrolls away its foot melts into the black of the page below (k: 0 none → 1 the lower third), so no line shows */
+      edge: function (k) {
+        k = Math.round(k * 50) / 50; if (k === edgeK) return; edgeK = k;
+        var m = k > 0 ? 'linear-gradient(to bottom,#000 ' + (100 - 34 * k).toFixed(1) + '%,transparent 100%)' : '';
+        cv.style.webkitMaskImage = m; cv.style.maskImage = m;
+      },
       /* cam: how far you have flown (in depths of the field); fly: 0–1, how far through the fast part; x, y: the point you
          fly at (px in the window); fade: the sky's own opacity (it comes up over the title screen's picture) */
       at: function (c, fly, x, y, fade) {
@@ -1870,6 +1877,7 @@
     if (!sec) return;
     var pin = sec.querySelector('.lab__pin');
     var space = labSpace(sec.querySelector('[data-lab-space]'), sec);
+    var MM_URL = new URL('musimath3d.js?v=1', (document.currentScript && document.currentScript.src) || location.href).href;      // (MusiMath's model, next to this file)
     var title = sec.querySelector('.lab__title');
     var why = sec.querySelector('[data-lab-why]');
     var show = sec.querySelector('[data-show]');
@@ -1879,6 +1887,13 @@
     /* — the devices: a front (the glass), a back, and a body between them made
          of thin slices, so the edge is really there when it turns — */
     var devs = items.map(function (item) {
+      /* MusiMath (pass 7): no screen to try — the toy itself, a three.js model (musimath3d.js) that turns and lands on its
+         own; it takes its place in the same run (d.mm: the box it is drawn in, d.ctl: the model once loaded). Everything
+         below that is about a .dev, its glass or its prototype passes it by. */
+      var mmEl = item.querySelector('[data-mm3d]');
+      if (mmEl) return { item: item, dev: null, mm: mmEl, ctl: null, stage: item.querySelector('.show__stage'), frame: null, hit: null, finger: null,
+                         key: (item.className.match(/show__item--(\w+)/) || [])[1] || '', demo: null, dirty: false, demoT: 0,
+                         w: 1, h: 1, k: 1, loaded: false, state: '', lit: null, edgeK: -1, mir: items.indexOf(item) % 2 ? -1 : 1, car: false };
       var dev = item.querySelector('[data-dev]');
       var cs = getComputedStyle(dev);
       var bz = parseFloat(cs.getPropertyValue('--bz')) || 12, t = parseFloat(cs.getPropertyValue('--t')) || 40;
@@ -1933,11 +1948,11 @@
       return d;
     });
     function wake(d) {                                   // the prototype starts loading on the way in
-      if (d.frame.getAttribute('src')) return;
+      if (!d.frame || d.frame.getAttribute('src')) return;
       d.frame.setAttribute('src', d.frame.getAttribute('data-src'));
     }
     function rest(d) {                                   // far behind or ahead: it stops running
-      if (!d.frame.getAttribute('src')) return;
+      if (!d.frame || !d.frame.getAttribute('src')) return;
       d.frame.removeAttribute('src'); d.loaded = false;
       d.item.classList.remove('is-live');
     }
@@ -1952,9 +1967,10 @@
     function restT(d) {
       return (d.car ? '' : 'rotateY(' + d.ry + 'deg) rotateX(' + d.rx + 'deg) rotateZ(' + d.rz + 'deg) ') + 'scale(' + d.k.toFixed(4) + ')';
     }
-    function restLit(d) { if (calmMotion) d.dev._lit = d.rl; else lightDev(d, d.ry, d.rx, d.rl); }
+    function restLit(d) { if (!d.dev) return; if (calmMotion) d.dev._lit = d.rl; else lightDev(d, d.ry, d.rx, d.rl); }
     function fitDevs() {
       devs.forEach(function (d) {
+        if (!d.dev) return;                                // (MusiMath sizes itself to its box)
         var r = d.stage.getBoundingClientRect();
         if (!r.width || !r.height) return;
         d.k = Math.min(r.width * .96 / d.w, r.height * .9 / d.h, 1);
@@ -1995,7 +2011,7 @@
           } else if (!dv) {
             /* no device at the top (Easy-Checkout opens on its kiosk's screen, played by the scroll): the glass lands on that screen */
             var cv = doc.querySelector('[data-scrub-canvas]'), cr = cv && cv.getBoundingClientRect();
-            if (cr && cr.width && cr.top < vh0 * .8) return done({ cx: cr.left + cr.width / 2, cy: cr.top + cr.height / 2, k: cr.width / (+cased.d.dev.getAttribute('data-w') || cr.width) });
+            if (cr && cr.width && cr.top < vh0 * .8) return done({ cx: cr.left + cr.width / 2, cy: cr.top + cr.height / 2, k: cr.width / ((cased.d.dev && +cased.d.dev.getAttribute('data-w')) || cr.width) });
             if (performance.now() - t0 > 900) return done(null);
           }
         }
@@ -2013,7 +2029,7 @@
       fr.src = href + (href.indexOf('?') < 0 ? '?' : '&') + 'embed';
       document.body.appendChild(sheet);
       var r = d.stage.getBoundingClientRect(), wasStaged = staged === d;
-      cased = { d: d, sheet: sheet, frame: fr, from: d.dev.style.transform, staged: wasStaged, lx: r.left + r.width / 2, ly: r.top + r.height / 2, done: false };
+      cased = { d: d, sheet: sheet, frame: fr, from: d.dev ? d.dev.style.transform : '', staged: wasStaged, lx: r.left + r.width / 2, ly: r.top + r.height / 2, done: false };
       document.documentElement.classList.add('is-cased');
       d.item.classList.add('is-casing');
       sheet.querySelector('.case-sheet__back').addEventListener('click', function () { closeCase(); });
@@ -2024,8 +2040,10 @@
         var c = cased;
         if (!t) t = { cx: window.innerWidth / 2, cy: window.innerHeight / 2, k: d.k * 1.25 };
         var dx = t.cx - c.lx, dy = t.cy - c.ly;
-        d.dev.style.transition = 'transform 1s cubic-bezier(.65,0,.3,1)';
-        d.dev.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(' + t.k.toFixed(4) + ')';
+        if (d.dev) {
+          d.dev.style.transition = 'transform 1s cubic-bezier(.65,0,.3,1)';
+          d.dev.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(' + t.k.toFixed(4) + ')';
+        }
         c.timer = setTimeout(function () {
           if (cased !== c) return;
           c.done = true; sheet.classList.add('is-shown');
@@ -2040,14 +2058,16 @@
       c.sheet.classList.remove('is-shown');
       c.sheet.classList.add('is-leaving');
       setTimeout(function () {
-        d.dev.style.transition = 'transform 1s cubic-bezier(.65,0,.3,1)';
-        d.dev.style.transform = c.staged && staged === d ? c.from : restT(d);
+        if (d.dev) {
+          d.dev.style.transition = 'transform 1s cubic-bezier(.65,0,.3,1)';
+          d.dev.style.transform = c.staged && staged === d ? c.from : restT(d);
+        }
         if (!(c.staged && staged === d)) restLit(d);
         d.item.classList.remove('is-casing');
       }, calmMotion ? 0 : 260);
       setTimeout(function () {
         c.sheet.remove(); document.documentElement.classList.remove('is-cased');
-        d.dev.style.transition = '';
+        if (d.dev) d.dev.style.transition = '';
         if (!(c.staged && staged === d)) { d.dirty = true; demoSoon(d, 900); }
       }, calmMotion ? 0 : 1300);
       if (!fromPop) { popSkip = true; try { history.back(); } catch (e) {} }
@@ -2066,6 +2086,10 @@
         else if (d && !calmMotion && (d.state === 'in' || d.state === 'out')) toRest(d, function () { openCase(d, cta.getAttribute('href')); });      // (pass 92: still turning: it rests first)
         else leave(cta.href);
       });
+    });
+    devs.forEach(function (d) {                            // MusiMath has nothing to try: a tap on the toy opens its case study, as See more
+      var cta = d.mm && d.item.querySelector('.show__cta');
+      if (cta) d.mm.addEventListener('click', function () { if (d.state === 'down' || calmMotion) cta.click(); });
     });
 
     /* — front stage: Start prototype brings the device to the middle of the
@@ -2135,6 +2159,7 @@
     function tipAt(e) { tip.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)'; }
     function tipOff() { tip.classList.remove('is-on', 'is-down'); }
     devs.forEach(function (d) {
+      if (!d.hit) return;
       d.hit.addEventListener('pointerenter', function (e) {
         if (e.pointerType === 'touch') return;
         var cs = getComputedStyle(d.item);
@@ -2345,13 +2370,14 @@
         fitDevs();
         devs.forEach(function (d) {
           d.item.classList.add('is-on', 'is-landed', 'has-text'); d.item.style.setProperty('--tin', '1');      // (pass 5: its words shown: nothing brings them in here)
-          d.dev.style.transform = restT(d); restLit(d);
+          if (d.mm) d.pose = 1; else { d.dev.style.transform = restT(d); restLit(d); }
+          var near = function () { if (d.mm) mmWake(d); else wake(d); };
           if ('IntersectionObserver' in window) {
-            new IntersectionObserver(function (es) { if (es[0].isIntersecting) wake(d); }, { rootMargin: '300px' }).observe(d.item);
-          } else wake(d);
+            new IntersectionObserver(function (es) { if (es[0].isIntersecting) near(); }, { rootMargin: '300px' }).observe(d.item);
+          } else near();
         });
       });
-      var refit = function () { fitDevs(); devs.forEach(function (d) { d.dev.style.transform = restT(d); }); };
+      var refit = function () { fitDevs(); devs.forEach(function (d) { if (d.dev) d.dev.style.transform = restT(d); }); };
       window.addEventListener('resize', refit);
       window.addEventListener('load', refit);                // (pass 5: sized again once the page is laid out: they were measured too early, and tiny)
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
@@ -2530,6 +2556,7 @@
     var LIGHT = [-.5, -.55, .67], LH = (function () { var h = [LIGHT[0], LIGHT[1], LIGHT[2] + 1], l = Math.hypot(h[0], h[1], h[2]); return [h[0] / l, h[1] / l, h[2] / l]; })();
     (function () { var l = Math.hypot(LIGHT[0], LIGHT[1], LIGHT[2]); LIGHT = LIGHT.map(function (v) { return v / l; }); })();
     function lightDev(d, ay, ax, k) {
+      if (!d.dev) return;
       d.dev._lit = k;                                      // (pass 5: the real iPhone, phone3d.js, takes the same light from here)
       var L = d.lit; if (!L || !L.front) return;
       var a = ay * Math.PI / 180, b = ax * Math.PI / 180, nx = Math.sin(a) * Math.cos(b), ny = -Math.sin(b), nz = Math.cos(a) * Math.cos(b);
@@ -2546,7 +2573,51 @@
       var edge = k > .004 ? 1 + k * (Math.pow(Math.abs(nx), 3) * .9 - .25 * (1 - Math.abs(nx))) : 1;      // edge-on, the band catches the light
       if (Math.abs(edge - d.edgeK) > .01) { d.edgeK = edge; d.dev.style.setProperty('--edge-k', edge.toFixed(3)); }
     }
+    /* MusiMath (pass 7): its model is loaded (musimath3d.js, a module: three.js through the page's import map, so only once
+       the page has been read) when the scroll comes near it, and mounted in its box */
+    var mmLoad = 0;
+    function mmWake(d) {
+      if (d.ctl || mmLoad) return;
+      if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { mmWake(d); }, { once: true }); return; }
+      mmLoad = 1;
+      var imp; try { imp = new Function('u', 'return import(u)'); } catch (e) { return; }      // (a dynamic import in a plain script: kept out of its parse)
+      imp(MM_URL).then(function (m) {
+        devs.forEach(function (q) {
+          if (!q.mm || q.ctl) return;
+          try { q.ctl = m.mount(q.mm, { mir: q.mir }); q.ctl.setPose(q.pose || 0); }
+          catch (e) { console.warn('[musimath3d] not mounted:', e); return; }
+          window.__uljoMM = q.ctl;                         // (for checking, as __lab)
+        });
+      }, function (e) { console.warn('[musimath3d] not loaded:', e); });
+    }
+    function mmPose(d, p) { if (d.pose === p) return; d.pose = p; if (d.ctl) d.ctl.setPose(p); }
+    /* its flight: the same run as the devices' (in · landed · out), but it turns and lands itself — main.js only gives it how
+       far it is (setPose: 0 far → 1 at rest → 2 gone) and slides its box from the middle of the window to its side */
+    function flyMM(d, i, s) {
+      var P = startOf(i), L = landOf(i), X = L + SEG.hold, last = i === n - 1;
+      var e = ramp(s, P, L), x = last ? 0 : ramp(s, X, X + SEG.exit);
+      var on = s > P - .01 && (last || s < X + SEG.exit);
+      if (s > P - 1.5 && s < X + SEG.exit + 1.4) mmWake(d);
+      var state = !on ? 'off' : s < L ? 'in' : x > 0 ? 'out' : 'down';
+      if (state !== d.state) {
+        d.state = state;
+        d.item.classList.toggle('is-on', on);
+        d.item.classList.toggle('is-landed', state === 'down');
+      }
+      mmPose(d, state === 'off' ? 0 : state === 'in' ? e : state === 'down' ? 1 : 1 + x);
+      var tin = state === 'off' ? 0 : state === 'in' ? ramp(e, .86, 1) : state === 'out' ? 1 - ramp(x, 0, .45) : 1;
+      if (last && state === 'down') tin *= 1 - ramp(s, TOTAL - .02, TOTAL + .22);
+      if (Math.abs((d.tin || 0) - tin) > .002 || (tin === 1) !== (d.tin === 1)) { d.tin = tin; d.item.style.setProperty('--tin', tin.toFixed(3)); d.item.classList.toggle('has-text', tin > .6); }
+      var mid = 0;
+      if (state === 'in') {                                // it lands in the middle of the window (0–.6), then goes to its side (.6–.88)
+        var side = ease(ramp(e, .6, .88)), sr = d.stage.getBoundingClientRect();
+        mid = (vw / 2 - (sr.left + sr.width / 2)) * (1 - side);
+      }
+      var tf = Math.abs(mid) > .5 ? 'translate3d(' + mid.toFixed(1) + 'px,0,0)' : '';
+      if (d.mm.style.transform !== tf) d.mm.style.transform = tf;
+    }
     function fly(d, i, s) {
+      if (d.mm) { flyMM(d, i, s); return; }
       if (d.toRest) return;                                // (pass 93: opened while it turned; the page is still gliding to its rest)
       var P = startOf(i), L = landOf(i), X = L + SEG.hold, last = i === n - 1;
       var cs = d.car && window.__carShow && window.__carShow.ready ? window.__carShow : null;
@@ -2660,6 +2731,7 @@
         var vpk = ease(ramp(s, T3, T3 + .8));                  // the point they stream from: the g's bowl, then the middle of the window
         var vpx = gate ? gate.x + (vw * .5 - gate.x) * vpk : vw * .5, vpy = gate ? gate.y + (vh * .46 - gate.y) * vpk : vh * .46;
         space.at(s * .045 + fk * .5, fk, vpx, vpy, s < 0 ? ramp(s, -.06, -.015) : 1);      // (it fades in as the shaft did: pass 75, the planet still behind it until then)
+        space.edge(ramp(s, TOTAL - .05, TOTAL + .25));
       }
       // 3 · you go through the words
       var thru = ramp(s, T2 + .2, T3);
@@ -2846,7 +2918,7 @@
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', function () {
       size(); fitDevs(); alignLab(); placeGate();
-      devs.forEach(function (d) { if (d.state === 'down' && staged !== d && !cased) d.dev.style.transform = restT(d); });
+      devs.forEach(function (d) { if (d.dev && d.state === 'down' && staged !== d && !cased) d.dev.style.transform = restT(d); });
       update();
     });
     /* window.__go(3.2) — jump to a point of the scene, in screens (for checking it) */

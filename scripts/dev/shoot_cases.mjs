@@ -94,33 +94,14 @@ async function until(page, fn, ms = 30000, arg) {
   return false;
 }
 
-/* ---------- Track On: a few ideas in the library so the screens are not empty ----------
-   (sample content, clearly a demo state: titles, lyrics and a hummed take synthesised here) */
-function humWav(seed) {
-  const sr = 22050, dur = 9, n = sr * dur, data = Buffer.alloc(44 + n * 2);
-  const notes = [[60, 62, 64, 67, 64, 62, 60, 57], [57, 60, 64, 62, 60, 59, 57, 55], [64, 67, 69, 67, 64, 62, 64, 60]][seed % 3];
-  data.write('RIFF', 0); data.writeUInt32LE(36 + n * 2, 4); data.write('WAVEfmt ', 8); data.writeUInt32LE(16, 16);
-  data.writeUInt16LE(1, 20); data.writeUInt16LE(1, 22); data.writeUInt32LE(sr, 24); data.writeUInt32LE(sr * 2, 28);
-  data.writeUInt16LE(2, 32); data.writeUInt16LE(16, 34); data.write('data', 36); data.writeUInt32LE(n * 2, 40);
-  let ph = 0;
-  for (let i = 0; i < n; i++) {
-    const t = i / sr, k = Math.floor(t / (dur / notes.length)), lt = t - k * (dur / notes.length);
-    const f = 440 * Math.pow(2, (notes[k] - 69) / 12) * (1 + 0.004 * Math.sin(t * 30));
-    ph += 2 * Math.PI * f / sr;
-    const env = Math.min(1, lt * 8) * Math.exp(-lt * 0.9) * (0.55 + 0.45 * Math.sin(t * 1.3 + seed));
-    const v = (Math.sin(ph) * 0.7 + Math.sin(ph * 2) * 0.2 + Math.sin(ph * 3) * 0.1) * env * 0.5;
-    data.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(v * 32767))), 44 + i * 2);
-  }
-  return 'data:audio/wav;base64,' + data.toString('base64');
+/* ---------- Track On: the same demo ideas the home page gives it (main.js SEED_TO), so the screens are not empty ---------- */
+function trackOnSeed() {
+  const src = fs.readFileSync(path.join(ROOT, 'assets/js/main.js'), 'utf8');
+  const m = src.match(/var SEED_TO = ([\s\S]*?);\n\s*var VMIC_TO/);
+  if (!m) { console.warn('main.js SEED_TO not found: Track On is shot with its own (empty) library'); return ''; }
+  return new Function('return ' + m[1])();
 }
-const segs = (seq, len) => seq.map((c, i) => ({ chord: c, start: +(i * len / seq.length).toFixed(2), end: +((i + 1) * len / seq.length).toFixed(2) }));
-const TRACKON_LIB = () => [
-  { id: 901, title: 'Bus stop hook', date: 'Today', dur: 9, url: humWav(0), lyrics: 'Window fogged, the 80 is late\nhumming the line so it won’t escape',
-    notes: [{ t: 2.1, text: 'Chorus starts here' }, { t: 6.4, text: 'Try it higher' }], recChords: { seq: ['C', 'G', 'Am', 'F'], key: 'C major', segments: segs(['C', 'G', 'Am', 'F'], 9) } },
-  { id: 902, title: 'Late night riff', date: 'Yesterday', dur: 9, url: humWav(1), lyrics: '', notes: [],
-    recChords: { seq: ['Am', 'F', 'C', 'G'], key: 'A minor', segments: segs(['Am', 'F', 'C', 'G'], 9) } },
-  { id: 903, title: 'Shower melody', date: 'Mon', dur: 9, url: humWav(2), lyrics: 'Say it once and let it ring', notes: [] },
-];
+const TO_SEED = trackOnSeed();
 
 /* ---------- the shots ---------- */
 const P = {
@@ -142,21 +123,11 @@ const P = {
     ],
   },
   'track-on': {
-    url: 'assets/proto/track-on/index.html?inphone&noob', vw: 402, vh: 874, media: true,
-    init: { lib: true },
+    url: 'assets/proto/track-on/index.html?inphone&noob', vw: 402, vh: 874, media: true, seed: true,
     shots: [
       ['ideas', async p => { await wait(2600); }],
       ['song', async p => { await p.evaluate(() => { location.hash = 'song'; }); await wait(3000); }],
-      ['moodboard', async p => {
-        await p.evaluate(() => { location.hash = 'song'; }); await wait(1800);
-        await p.evaluate(() => {
-          const b = 'song-901'; const id = () => Math.random().toString(36).slice(2);
-          inspItems.push({ id: id(), board: b, type: 'note', text: 'Make it feel like a 6 a.m. bus ride', color: '#EDE4CF' });
-          inspItems.push({ id: id(), board: b, type: 'idea', song: 902, text: 'Late night riff' });
-          inspItems.push({ id: id(), board: b, type: 'note', text: 'Slower. Let the chorus breathe.', color: '#F3D4CC' });
-          inspItems.push({ id: id(), board: b, type: 'link', text: 'https://open.spotify.com' });
-        });
-        await p.click('[data-tab="mood"]'); await wait(1800); }],
+      ['moodboard', async p => { await p.evaluate(() => { location.hash = 'song'; }); await wait(1800); await p.click('[data-tab="mood"]'); await wait(1800); }],
       ['record', async p => { await p.evaluate(() => { location.hash = 'record'; }); await wait(1500); await p.evaluate(() => TrackOn.toggleRecord()); await wait(4200); }],
       ['friends', async p => { await p.evaluate(() => goSection('friends')); await wait(3500); }],
       ['chat', async p => { await p.evaluate(() => { location.hash = 'chat'; }); await wait(2200); }],
@@ -196,8 +167,14 @@ const P = {
       ['place', async p => { await gtPlace(p); await wait(2600); }],
       ['route', async p => { await gtPlace(p); await wait(1200); await p.evaluate(() => GT.openRoute()); await wait(2800); }],
       ['drive', async p => { await gtPlace(p); await p.evaluate(() => GT.openRoute()); await wait(1000); await p.evaluate(() => GT.startDrive(false)); await wait(7000); }],
-      ['parking', async p => { await gtToParking(p); await wait(1500); }],
-      ['parked', async p => { if (await gtToParking(p)) { await p.click('#tags .bay', { force: true }); await until(p, () => GT.S.drive && GT.S.drive.ph === 'parked', 60000); await wait(2500); } }],
+      // one drive, three moments: a free spot found (its chip shows until when), the manoeuvre, parked
+      ['parking', async (p, snap) => {
+        if (!await gtToParking(p)) return;
+        await wait(1500); await snap('parking');
+        await p.evaluate(() => GT.world.park()); await wait(9000); await snap('manoeuvre');
+        await until(p, () => GT.S.drive && GT.S.drive.ph === 'parked', 90000); await wait(2500); await snap('parked');
+        return 'done';
+      }],
       ['phone', async p => { await p.evaluate(() => GT.go('phone')); await wait(2200); }],
       ['music', async p => { await p.evaluate(() => GT.go('spotify')); await wait(2200); }],
       ['settings', async p => { await p.evaluate(() => GT.go('profile')); await wait(2200); }],
@@ -216,7 +193,8 @@ async function gtPlace(p) {
 async function gtToParking(p) {
   await gtPlace(p); await p.evaluate(() => GT.openRoute()); await wait(1000); await p.evaluate(() => GT.startDrive(false)); await wait(4000);
   await p.click('#simSkip').catch(() => {});
-  return until(p, () => document.querySelectorAll('#tags .bay').length > 0, 90000);
+  // cruise the street until a stretch where parking is allowed is in view, then pick it (as a tap on its chip would)
+  return until(p, () => { const w = GT.world; if (!w || !w.zones) return false; for (let i = 0; i < w.zones.length; i++) if (w.zones[i].st && w.zones[i].st.ok && w.select(i)) return true; return false; }, 180000);
 }
 
 /* ---------- run ---------- */
@@ -230,17 +208,18 @@ for (const key of projects) {
   for (const [name, step] of cfg.shots) {
     const ctx = await browser.newContext({ viewport: { width: cfg.vw, height: cfg.vh }, deviceScaleFactor: 2, permissions: cfg.media ? ['microphone'] : [] });
     await route(ctx);
-    if (cfg.init && cfg.init.lib) await ctx.addInitScript(lib => { window.TRACKON_LIBRARY = lib; }, TRACKON_LIB());
     const page = await ctx.newPage(), errs = [];
     page.on('pageerror', e => errs.push(String(e).slice(0, 160)));
     try {
       await page.goto(ORIGIN + cfg.url, { waitUntil: 'load', timeout: 120000 });
       await wait(cfg.settle || 1200);
-      await step(page);
-      const png = await page.screenshot({ type: 'png' });
-      const file = path.join(dir, (cfg.prefix || '') + name + '.webp');
-      const r = await saveWebp(png, file);
-      console.log(`${key}/${(cfg.prefix || '') + name}.webp  q${r.q}  ${r.kb} KB${errs.length ? '  (page errors: ' + errs.join(' | ') + ')' : ''}`);
+      if (cfg.seed && TO_SEED) await page.evaluate(code => { (0, eval)(code); }, TO_SEED);
+      const snap = async n => {
+        const png = await page.screenshot({ type: 'png' });
+        const r = await saveWebp(png, path.join(dir, (cfg.prefix || '') + n + '.webp'));
+        console.log(`${cfg.dir || key}/${(cfg.prefix || '') + n}.webp  q${r.q}  ${r.kb} KB${errs.length ? '  (page errors: ' + errs.join(' | ') + ')' : ''}`);
+      };
+      if (await step(page, snap) !== 'done') await snap(name);
     } catch (e) { failed++; console.log(`${key}/${name}: FAILED ${String(e.message || e).split('\n')[0]}`); }
     await ctx.close();
   }

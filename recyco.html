@@ -11,8 +11,9 @@
 <link rel="stylesheet" href="assets/css/style.css?v=74">
 <link rel="stylesheet" href="assets/css/system.css?v=104">
 <link rel="stylesheet" href="assets/css/pass3.css?v=4">
+<link rel="stylesheet" href="assets/css/case.css?v=1">
 </head>
-<body class="page-case">
+<body class="page-case cs-page">
 <a class="contact-fab" href="contact.html">Contact me</a>
 
 <a class="skip" href="#main">Skip to content</a>
@@ -30,6 +31,7 @@
         <li><a href="track-on.html"><b>Track On</b><small>A voice memo designed for musicians</small></a></li>
         <li><a href="easy-checkout.html"><b>Easy-Checkout</b><small>Making self-checkouts accessible</small></a></li>
         <li><a href="manic-gt.html"><b>Manic GT</b><small>Making parking easy</small></a></li>
+        <li><a href="musimath.html"><b>MusiMath</b><small>Making math musical</small></a></li>
         <li class="topbar__posters"><a href="index.html#posters"><b>Posters</b><small>Groove Yard, Piranhas &Eacute;TS and more</small><span class="topbar__thumbs" aria-hidden="true"><img src="assets/img/poster-thumb-1.webp" alt="" loading="lazy"><img src="assets/img/poster-thumb-2.webp" alt="" loading="lazy"><img src="assets/img/poster-thumb-3.webp" alt="" loading="lazy"><img src="assets/img/poster-thumb-4.webp" alt="" loading="lazy"></span></a></li>
       </ul>
     </div>
@@ -42,7 +44,7 @@
   <button class="topbar__burger" type="button" aria-expanded="false" aria-controls="topbar-sheet" aria-label="Open menu" data-sheet-toggle><span></span><span></span></button>
   <nav class="topbar__sheet" id="topbar-sheet" aria-label="Menu" data-sheet>
     <a href="index.html#work">Projects</a>
-    <div class="topbar__sub"><a href="recyco.html">Recyco</a><a href="track-on.html">Track On</a><a href="easy-checkout.html">Easy-Checkout</a><a href="manic-gt.html">Manic GT</a><a href="index.html#posters">Posters</a></div>
+    <div class="topbar__sub"><a href="recyco.html">Recyco</a><a href="track-on.html">Track On</a><a href="easy-checkout.html">Easy-Checkout</a><a href="manic-gt.html">Manic GT</a><a href="musimath.html">MusiMath</a><a href="index.html#posters">Posters</a></div>
     <a href="about.html">My Universe</a>
     <a href="blog.html">Blog</a>
     <div class="topbar__acts">
@@ -51,12 +53,16 @@
   </nav>
 </header>
 
-<main id="main">
+<main id="main" class="cs" style="--tint:#9CC487;--tint-rgb:156 196 135">
+  <div class="cs-space" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <div class="case-col">
-
-  <!-- the prototype itself, on its device: use it right here -->
-  <figure class="case-plate wide case-plate--hero case-plate--try show__item--re" id="prototype" aria-label="Recyco, the prototype, try it">
+  <!-- 1 · hero: the name, the headline, the thing itself -->
+  <section class="cs-hero">
+    <p class="cs-hero__name">Recyco</p>
+    <h1 class="cs-hero__h">Making recycling gratifying.</h1>
+    <div class="cs-hero__stage">
+      <div class="cs-orbit" aria-hidden="true"><img src="assets/img/case/recyco/map.webp" width="880" height="1912" alt="" decoding="async"><img src="assets/img/case/recyco/rewards.webp" width="880" height="1912" alt="" decoding="async"></div>
+    <figure class="case-plate case-plate--try case-plate--hero show__item--re" aria-label="Recyco, the prototype, try it">
     <div class="dev dev--phone" data-dev-still data-w="440" data-h="956" data-top="52" data-bottom="22" data-bar="#0e0f0d" data-ink="light">
       <div class="dev__front">
         <div class="dev__glass">
@@ -65,32 +71,89 @@
         </div>
       </div>
     </div>
-  </figure>
-
-  <!-- the title, under the project's block -->
-  <header class="case-title">
-    <div>
-      <p class="case-title__name">Recyco</p>
-      <h1 class="case-title__h">Making recycling gratifying.</h1>
+    </figure>
     </div>
-    <p class="case-title__year">2026</p>
-  </header>
+    <span class="cs-cue" aria-hidden="true"></span>
+  </section>
 
-  <section class="case-block" id="project">
-    <h2 class="case-h">The project.</h2>
-    <div class="case-body">
-      <p>Recyco is a recycling app for Montr&eacute;al. <b class="hi">Snap what you want to recycle, drop it</b> in a Recyco box at a partner grocery store, and <b class="hi">earn points</b>.</p>
-      <p>Points turn into <b class="hi">grocery discounts</b>. A map shows the nearest drop-off and walks you there, and a calendar keeps track of pickup days.</p>
+  <!-- 2 · context: pictures only -->
+  <section class="cs-sec cs-context" aria-label="Context">
+    <p class="cs-label">Context <small>Montréal · partner grocery stores</small></p>
+    <div class="cs-phones" data-cs-rise><div class="cs-phone"><img src="assets/img/case/recyco/welcome.webp" width="880" height="1912" alt="Recyco: welcome" loading="lazy" decoding="async"></div><div class="cs-phone"><img src="assets/img/case/recyco/map.webp" width="880" height="1912" alt="Recyco: the drop-off map of Montréal" loading="lazy" decoding="async"></div><div class="cs-phone"><img src="assets/img/case/recyco/contribute.webp" width="880" height="1912" alt="Recyco: recycle from home or at a grocery store" loading="lazy" decoding="async"></div></div>
+  </section>
+
+  <!-- 3 · the problem: the only words on the page -->
+  <section class="cs-sec cs-problem" aria-label="Problem">
+    <p class="cs-label">Problem</p>
+    <p class="cs-problem__t" data-cs-rise>Recycling batteries, bulbs and electronics takes effort, and <em>gives nothing back.</em></p>
+  </section>
+
+  <!-- 4 · research: numbers, quotes, charts, photos -->
+  <section class="cs-sec cs-research" aria-label="Research">
+    <p class="cs-label">Research <small>Field research</small></p>
+    <!-- GAP: the team's research report (PDF on Drive, ~583 MB, image-only) could not be read; its key numbers and photos go here -->
+    <figure class="cs-doc" data-cs-rise aria-label="The team's field research report"><i></i><i></i><i></i></figure>
+    <p class="cs-cap" style="text-align:center">Field research report</p>
+  </section>
+
+  <!-- 5 · the product: one feature at a time, then try it -->
+  <section class="cs-sec cs-product" aria-label="The product">
+    <p class="cs-label">The product</p>
+    <div class="cs-feats cs-feats--phone">
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-phone"><img src="assets/img/case/recyco/home.webp" width="880" height="1912" alt="Recyco: home, the points" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>01</span>Your points at a glance</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-phone"><img src="assets/img/case/recyco/photos.webp" width="880" height="1912" alt="Recyco: upload photos of the items" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>02</span>Snap what you recycle</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-phone"><img src="assets/img/case/recyco/scan.webp" width="880" height="1912" alt="Recyco: scan the QR code on the box" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>03</span>Scan the Recyco box</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-phone"><img src="assets/img/case/recyco/directions.webp" width="880" height="1912" alt="Recyco: walking directions in 3D" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>04</span>Walked to the drop-off</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-phone"><img src="assets/img/case/recyco/claim.webp" width="880" height="1912" alt="Recyco: points earned" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>05</span>Points, right away</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-phone"><img src="assets/img/case/recyco/rewards.webp" width="880" height="1912" alt="Recyco: next rewards" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>06</span>Points become grocery discounts</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-phone"><img src="assets/img/case/recyco/calendar.webp" width="880" height="1912" alt="Recyco: the pickup calendar" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>07</span>Never miss pickup day</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-phone"><img src="assets/img/case/recyco/donations.webp" width="880" height="1912" alt="Recyco: my donations" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>08</span>Every item, counted</figcaption>
+      </figure>
     </div>
   </section>
 
-  <p class="case-thanks">Thank you for checking Recyco.</p>
-
-  </div><!-- /.case-col -->
+  <section class="cs-sec cs-try" aria-label="Try it">
+    <p class="cs-label">Try it <small>the live prototype</small></p>
+    <figure class="case-plate case-plate--try show__item--re" id="prototype" data-cs-try aria-label="Recyco, the prototype, try it">
+    <div class="dev dev--phone" data-dev-still data-w="440" data-h="956" data-top="52" data-bottom="22" data-bar="#0e0f0d" data-ink="light">
+      <div class="dev__front">
+        <div class="dev__glass">
+          <img class="dev__poster" src="assets/img/blocks/recyco-poster.webp?v=2" width="440" height="956" alt="Recyco: its first screen" loading="lazy">
+          <iframe data-src="about:blank" data-cs-src="assets/proto/recyco.html" width="440" height="956" title="Recyco, the prototype, try it"></iframe>
+        </div>
+      </div>
+    </div>
+    </figure>
+    <p class="case-thanks">Thank you for checking Recyco.</p>
+  </section>
 
 </main>
 
 <script src="assets/js/main.js?v=136"></script>
 <script src="assets/js/feel.js?v=71"></script>
+<script src="assets/js/case.js?v=1"></script>
 </body>
 </html>

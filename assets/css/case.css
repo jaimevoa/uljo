@@ -1,0 +1,221 @@
+/* ==========================================================================
+   Case studies — one layout for every project page
+   Hero · Context · Problem · Research · The product (+ try it, thank you)
+   Each page sets its colour on <main class="cs" style="--tint:#…;--tint-rgb:… … …">.
+   Motion: transform / opacity only, driven by assets/js/case.js (IntersectionObserver
+   + one rAF on scroll). Without JS, or with reduced motion, everything is simply shown.
+   ========================================================================== */
+
+body.cs-page{background:#030305;color:#f2f2f4;overflow-x:clip}
+.cs{
+  --tint:#9CC487;--tint-rgb:156 196 135;
+  --gut:clamp(1rem,5vw,4rem);              /* 16 px on a phone */
+  --wide:82rem;
+  position:relative;isolation:isolate;overflow-x:clip;
+  font-family:Lexend,system-ui,sans-serif;
+}
+
+/* ---------- deep space behind the whole page ---------- */
+.cs-space{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:
+  radial-gradient(ellipse 70% 50% at 50% -10%,rgb(var(--tint-rgb) / .16),transparent 70%),
+  radial-gradient(ellipse 50% 40% at 90% 110%,rgb(var(--tint-rgb) / .07),transparent 70%),
+  #030305}
+.cs-space i{position:absolute;inset:-20% 0;display:block;will-change:transform;background-repeat:repeat}
+.cs-space i:nth-child(1){background-image:
+  radial-gradient(1px 1px at 12px 18px,rgba(255,255,255,.55),transparent 60%),
+  radial-gradient(1px 1px at 140px 90px,rgba(255,255,255,.4),transparent 60%),
+  radial-gradient(1px 1px at 70px 200px,rgba(255,255,255,.5),transparent 60%),
+  radial-gradient(1px 1px at 210px 150px,rgba(255,255,255,.35),transparent 60%),
+  radial-gradient(1px 1px at 180px 30px,rgba(255,255,255,.3),transparent 60%);background-size:260px 260px}
+.cs-space i:nth-child(2){background-image:
+  radial-gradient(1.5px 1.5px at 40px 60px,rgba(255,255,255,.7),transparent 60%),
+  radial-gradient(1.2px 1.2px at 300px 260px,rgb(var(--tint-rgb) / .8),transparent 60%),
+  radial-gradient(1.5px 1.5px at 420px 120px,rgba(200,215,255,.6),transparent 60%);background-size:520px 520px}
+.cs-space i:nth-child(3){background-image:
+  radial-gradient(2px 2px at 200px 300px,rgba(255,255,255,.75),transparent 60%),
+  radial-gradient(2.2px 2.2px at 700px 90px,rgba(255,240,220,.6),transparent 60%);background-size:900px 900px}
+
+/* ---------- shared pieces ---------- */
+.cs-sec{position:relative;width:min(100%,var(--wide));margin-inline:auto;padding:clamp(5rem,14vh,10rem) var(--gut)}
+.cs-label{display:flex;align-items:center;gap:.75rem;margin:0 0 clamp(2rem,5vh,3.5rem);
+  font-size:.8125rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgb(var(--tint-rgb))}
+.cs-label::before{content:"";width:2rem;height:1px;background:currentColor;opacity:.7}
+.cs-label small{font-size:inherit;color:rgba(255,255,255,.5);letter-spacing:.08em}
+.cs-cap{margin:.9rem 0 0;font-size:.875rem;line-height:1.35;color:rgba(255,255,255,.62)}
+.cs-shot{display:block;width:100%;height:auto;border-radius:1.25rem;background:#0c0c10}
+.cs figure{margin:0}
+
+/* ---------- device frames for the screenshots ---------- */
+.cs-phone{position:relative;width:var(--pw,clamp(14rem,24vw,21rem));padding:.6rem;border-radius:3.1rem;background:#0b0b0d;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16),0 2.5rem 6rem -1rem rgba(0,0,0,.8),0 0 7rem -1rem rgb(var(--tint-rgb) / .28)}
+.cs-phone img{display:block;width:100%;height:auto;border-radius:2.55rem}
+.cs-phone::after{content:"";position:absolute;top:1.15rem;left:50%;width:27%;height:1.55rem;margin-left:-13.5%;border-radius:1rem;background:#000}
+.cs-screen{position:relative;width:100%;padding:clamp(.6rem,1.6vw,1.4rem);border-radius:clamp(1rem,2.4vw,2rem);background:#111114;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12),0 3rem 7rem -1.5rem rgba(0,0,0,.85),0 0 9rem -2rem rgb(var(--tint-rgb) / .3)}
+.cs-screen img{display:block;width:100%;height:auto;border-radius:clamp(.35rem,.8vw,.7rem)}
+.cs-screen--car{padding:clamp(.35rem,.8vw,.7rem);border-radius:clamp(1.2rem,3vw,2.6rem);background:#0d0d0f}
+.cs-screen--car img{border-radius:clamp(.9rem,2.3vw,2rem)}
+.cs-screen::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.07) 0%,transparent 32%)}
+.cs-render{display:block;width:100%;height:auto;border-radius:1.4rem;box-shadow:0 3rem 7rem -2rem rgba(0,0,0,.8)}
+
+/* ---------- 1 · hero ---------- */
+.cs-hero{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  padding:calc(var(--bar-h,4.5rem) + clamp(1.5rem,5vh,3.5rem)) var(--gut) clamp(2rem,6vh,4rem);text-align:center}
+.cs-hero__name{margin:0;font-size:.9375rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:rgb(var(--tint-rgb))}
+.cs-hero__h{margin:.6rem 0 0;max-width:16ch;font-size:clamp(2.2rem,5.6vw,5.25rem);line-height:1.02;font-weight:500;letter-spacing:-.045em;color:#fff}
+.cs-hero__stage{position:relative;width:min(100%,var(--wide));flex:1 0 auto;margin-top:clamp(1.5rem,4vh,3rem);
+  display:flex;align-items:center;justify-content:center;perspective:1800px}
+.cs-hero .case-plate--hero{position:relative;z-index:2;width:min(100%,64rem);height:clamp(30rem,72vh,52rem);margin:0;aspect-ratio:auto;
+  border-radius:2rem;background:radial-gradient(ellipse 55% 60% at 50% 55%,rgb(var(--tint-rgb) / .2) 0%,transparent 70%)}
+.cs-hero--wide .case-plate--hero{width:min(100%,80rem);height:clamp(22rem,calc(100svh - 17rem),52rem)}
+/* two screens of the app floating behind the device, far out to the sides */
+.cs-orbit{position:absolute;inset:0;z-index:1;pointer-events:none}
+.cs-orbit img{position:absolute;top:50%;width:clamp(9rem,15vw,14rem);height:auto;border-radius:1.8rem;opacity:.42;
+  box-shadow:0 2rem 5rem rgba(0,0,0,.7);filter:saturate(.9) brightness(.8)}
+.cs-orbit img:nth-child(1){left:2%;transform:translate3d(0,calc(-50% + var(--py,0px)),0) rotateY(28deg) rotateZ(-4deg)}
+.cs-orbit img:nth-child(2){right:2%;transform:translate3d(0,calc(-40% - var(--py,0px)),0) rotateY(-28deg) rotateZ(4deg)}
+.cs-orbit--wide img{width:clamp(14rem,24vw,22rem);border-radius:.9rem}
+.cs-orbit--wide img:nth-child(1){left:-6%}.cs-orbit--wide img:nth-child(2){right:-6%}
+.cs-hero__3d{position:relative;z-index:2;width:min(100%,64rem);height:clamp(24rem,68vh,48rem)}
+.cs-hero__3d canvas{display:block;width:100%!important;height:100%!important}
+.cs-cue{position:absolute;left:50%;bottom:1.2rem;width:1px;height:2.6rem;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.55));
+  transform-origin:top;animation:cs-cue 2.2s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes cs-cue{0%{transform:scaleY(0);opacity:1}60%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+
+/* ---------- 2 · context: pictures only ---------- */
+.cs-mosaic{display:grid;gap:clamp(.75rem,2vw,1.5rem);grid-template-columns:repeat(12,1fr);align-items:center}
+.cs-mosaic > *{grid-column:span 6;min-width:0}
+.cs-mosaic > .is-wide{grid-column:span 12}
+.cs-mosaic > .is-7{grid-column:span 7}.cs-mosaic > .is-5{grid-column:span 5}
+.cs-mosaic > .is-4{grid-column:span 4}.cs-mosaic > .is-8{grid-column:span 8}
+.cs-mosaic .cs-phone{--pw:100%;max-width:19rem;margin-inline:auto}
+.cs-mosaic img.cs-shot{aspect-ratio:var(--ar,auto);object-fit:cover}
+.cs-phones{display:flex;justify-content:center;align-items:flex-end;gap:clamp(.75rem,3vw,3rem)}
+.cs-phones .cs-phone{--pw:clamp(9rem,24vw,19rem)}
+.cs-phones .cs-phone:nth-child(2){transform:translateY(-2.5rem)}
+
+/* ---------- 3 · problem: the only words ---------- */
+.cs-problem{padding-block:clamp(6rem,20vh,14rem)}
+.cs-problem__t{margin:0;max-width:24ch;font-size:clamp(1.75rem,4.4vw,3.75rem);line-height:1.12;font-weight:400;letter-spacing:-.035em;color:#fff}
+.cs-problem__t em{font-style:normal;color:rgb(var(--tint-rgb))}
+
+/* ---------- 4 · research: numbers, quotes, charts, photos ---------- */
+.cs-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:clamp(2rem,4vw,3.5rem) clamp(1.5rem,4vw,3rem)}
+.cs-stat b{display:block;font-size:clamp(3.5rem,9vw,8rem);line-height:.9;font-weight:500;letter-spacing:-.06em;color:rgb(var(--tint-rgb))}
+.cs-stat span{display:block;margin-top:.8rem;max-width:18ch;font-size:.9375rem;line-height:1.35;color:rgba(255,255,255,.7)}
+.cs-stat small{display:block;margin-top:.35rem;font-size:.75rem;color:rgba(255,255,255,.4)}
+.cs-quote{margin:clamp(3rem,8vh,5rem) 0 0;max-width:30ch;font-size:clamp(1.4rem,3vw,2.4rem);line-height:1.2;letter-spacing:-.03em;color:#fff}
+.cs-quote::before{content:"\201C";display:block;height:.55em;font-size:2.4em;line-height:1;color:rgb(var(--tint-rgb))}
+.cs-quote cite{display:block;margin-top:1rem;font-size:.8125rem;font-style:normal;letter-spacing:0;color:rgba(255,255,255,.45)}
+.cs-quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:clamp(1.5rem,4vw,3rem)}
+.cs-quotes .cs-quote{margin:0;font-size:clamp(1.2rem,2.2vw,1.75rem)}
+.cs-bars{display:grid;gap:1.1rem;margin:clamp(3rem,8vh,5rem) 0 0;padding:0;list-style:none;max-width:48rem}
+.cs-bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l n" "b b";gap:.45rem 1rem;align-items:end;font-size:.9375rem;color:rgba(255,255,255,.72)}
+.cs-bars li span{grid-area:l}
+.cs-bars li b{grid-area:n;font-size:1.5rem;line-height:1;font-weight:500;color:#fff}
+.cs-bars li i{grid-area:b;display:block;height:.6rem;border-radius:1rem;background:rgba(255,255,255,.08);overflow:hidden}
+.cs-bars li i::after{content:"";display:block;height:100%;width:var(--v);border-radius:inherit;background:rgb(var(--tint-rgb));
+  transform-origin:left;transform:scaleX(var(--k,1));transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.cs-research-grid{display:grid;gap:clamp(.75rem,2vw,1.5rem);grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));margin-top:clamp(3rem,8vh,5rem)}
+.cs-research-grid figure{min-width:0}
+.cs-research-grid img.cs-shot{aspect-ratio:var(--ar,4/5);object-fit:cover}
+.cs-chips{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.4rem}
+.cs-chips span{padding:.55rem 1rem;border-radius:2rem;border:1px solid rgb(var(--tint-rgb) / .45);font-size:.9375rem;color:#fff}
+.cs-dots{display:grid;grid-template-columns:repeat(10,1fr);gap:.5rem;max-width:26rem}
+.cs-dots i{aspect-ratio:1;border-radius:.45rem;background:rgb(var(--tint-rgb) / .22);border:1px solid rgb(var(--tint-rgb) / .35)}
+.cs-dots i:nth-child(7n+3){background:rgb(var(--tint-rgb) / .55)}
+.cs-gap{margin-top:clamp(2.5rem,6vh,4rem);padding:1.25rem 1.5rem;border:1px dashed rgba(255,255,255,.22);border-radius:1rem;max-width:36rem;
+  font-size:.875rem;line-height:1.45;color:rgba(255,255,255,.55)}
+.cs-doc{position:relative;width:min(100%,24rem);aspect-ratio:3/4;margin:0 auto}
+.cs-doc i{position:absolute;inset:0;border-radius:.9rem;background:linear-gradient(160deg,#1a1d18,#0e100d);border:1px solid rgb(var(--tint-rgb) / .3)}
+.cs-doc i:nth-child(1){transform:rotate(-7deg) translate(-6%,2%)}.cs-doc i:nth-child(2){transform:rotate(4deg) translate(5%,-1%)}
+.cs-doc i:nth-child(3){display:flex;flex-direction:column;justify-content:flex-end;padding:1.6rem;gap:.55rem}
+.cs-doc i:nth-child(3)::before,.cs-doc i:nth-child(3)::after{content:"";height:.45rem;border-radius:1rem;background:rgb(var(--tint-rgb) / .35)}
+.cs-doc i:nth-child(3)::after{width:60%;background:rgba(255,255,255,.14)}
+
+/* ---------- 5 · the product: one feature at a time ---------- */
+.cs-product{padding-bottom:clamp(4rem,10vh,7rem)}
+.cs-feats{display:grid;gap:clamp(2rem,6vh,5rem)}
+.cs-feat{position:relative;display:grid;align-items:center;justify-items:center;gap:1.4rem;perspective:1600px;min-height:min(92vh,58rem)}
+.cs-feat__dev{position:relative;transform-style:preserve-3d;will-change:transform}
+.cs-feat figcaption{display:flex;align-items:baseline;gap:.75rem;margin:0;font-size:clamp(1.25rem,2.4vw,2rem);font-weight:400;letter-spacing:-.03em;line-height:1.15;color:#fff;text-align:left}
+.cs-feat figcaption span{font-size:.8125rem;letter-spacing:.1em;color:rgb(var(--tint-rgb))}
+/* phones: device and caption side by side, the side alternating */
+.cs-feats--phone .cs-feat{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(2rem,6vw,6rem)}
+.cs-feats--phone .cs-feat .cs-phone{--pw:clamp(15rem,25vw,22rem)}
+.cs-feats--phone .cs-feat figcaption{justify-self:start;max-width:14ch}
+.cs-feats--phone .cs-feat:nth-child(even) .cs-feat__dev{order:2}
+.cs-feats--phone .cs-feat:nth-child(even) figcaption{justify-self:end;text-align:right;flex-direction:row-reverse}
+/* landscape screens: the screen as wide as it can be, the caption over it */
+.cs-feats--wide .cs-feat{grid-template-rows:auto auto;min-height:0}
+.cs-feats--wide .cs-feat__dev{width:min(100%,74rem)}
+.cs-feats--wide .cs-feat figcaption{justify-self:start;width:min(100%,74rem);order:-1}
+/* renders: alternating, a little smaller */
+.cs-feats--render .cs-feat{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:clamp(2rem,5vw,5rem);min-height:min(80vh,46rem)}
+.cs-feats--render .cs-feat:nth-child(even) .cs-feat__dev{order:2}
+.cs-feats--render .cs-feat:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+.cs-feats--render .cs-feat:nth-child(even) figcaption{justify-self:end;text-align:right;flex-direction:row-reverse}
+.cs-feats--render .cs-feat__dev{width:100%}
+.cs-feat--duo .cs-feat__dev{display:flex;gap:clamp(.75rem,2vw,1.5rem);justify-content:center}
+.cs-feat--duo .cs-feat__dev > *{flex:1 1 0;min-width:0;max-width:20rem}
+.cs-feats--wide .cs-feat--duo .cs-feat__dev > *{max-width:none}
+
+/* motion (only once case.js says it may: html.cs-motion) */
+html.cs-motion .cs-feat .cs-feat__dev{opacity:0;transform:translate3d(var(--fx,0),3.5rem,0) rotateY(var(--ry,0deg)) rotateX(10deg) scale(.9);
+  transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1.3s cubic-bezier(.16,1,.3,1)}
+html.cs-motion .cs-feats--phone .cs-feat:nth-child(odd){--fx:-4rem;--ry:16deg}
+html.cs-motion .cs-feats--phone .cs-feat:nth-child(even){--fx:4rem;--ry:-16deg}
+html.cs-motion .cs-feats--render .cs-feat:nth-child(odd){--fx:-3rem}
+html.cs-motion .cs-feats--render .cs-feat:nth-child(even){--fx:3rem}
+html.cs-motion .cs-feat figcaption{opacity:0;transform:translate3d(0,1.5rem,0);transition:opacity .9s ease .25s,transform 1.1s cubic-bezier(.16,1,.3,1) .25s}
+html.cs-motion .cs-feat.is-in .cs-feat__dev{opacity:1;transform:translate3d(0,var(--py,0px),0) rotateY(var(--tilt-y,0deg)) rotateX(var(--tilt-x,0deg)) scale(1)}
+html.cs-motion .cs-feat.is-in.is-settled .cs-feat__dev{transition:opacity 1s ease,transform .12s linear}
+html.cs-motion .cs-feat.is-in figcaption{opacity:1;transform:none}
+html.cs-motion [data-cs-rise]{opacity:0;transform:translate3d(0,2.5rem,0) scale(.98);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1.2s cubic-bezier(.16,1,.3,1)}
+html.cs-motion [data-cs-rise].is-in{opacity:1;transform:none}
+html.cs-motion .cs-bars li i::after{--k:0}
+html.cs-motion .cs-bars.is-in li i::after{--k:1}
+html.cs-motion .cs-hero__h,html.cs-motion .cs-hero__name{animation:cs-up 1.2s cubic-bezier(.16,1,.3,1) both}
+html.cs-motion .cs-hero__h{animation-delay:.12s}
+@keyframes cs-up{from{opacity:0;transform:translate3d(0,1.4rem,0)}to{opacity:1;transform:none}}
+
+/* ---------- try it, then thank you ---------- */
+.cs-try{padding-top:clamp(4rem,10vh,7rem)}
+.cs-try .case-plate--try{width:100%;height:clamp(32rem,86vh,56rem);margin:0;aspect-ratio:auto;border-radius:2rem}
+.cs-try--wide .case-plate--try{height:clamp(22rem,78vh,50rem)}
+/* the end device is loaded by case.js when you get near; until then (and the hero, while that one runs) its poster stays */
+.cs .case-plate--try[data-cs-idle] .dev iframe{opacity:0!important;pointer-events:none!important}
+.cs .case-thanks{margin:clamp(3rem,8vh,5rem) 0 0;text-align:center;font-size:clamp(1.1rem,2vw,1.4rem);color:rgba(255,255,255,.6)}
+.cs-end-photo{margin:0 auto;width:min(100%,64rem)}
+
+/* ---------- inside the home page's sheet (?embed): the hero is there at once, the rest follows ---------- */
+html.is-embed .cs > :not(.cs-hero):not(.cs-space){opacity:0;transform:translateY(1.6rem);transition:opacity .8s ease .2s,transform .9s cubic-bezier(.2,.8,.2,1) .2s}
+html.is-embed.case-in .cs > :not(.cs-hero):not(.cs-space){opacity:1;transform:none}
+
+/* ---------- narrow screens: 16 px gutters, one column ---------- */
+@media (max-width:48em){
+  .cs-hero .case-plate--hero{height:min(74svh,40rem);border-radius:1.4rem}
+  .cs-hero--wide .case-plate--hero{height:min(46svh,22rem)}
+  .cs-orbit{display:none}
+  .cs-mosaic > *,.cs-mosaic > .is-7,.cs-mosaic > .is-5,.cs-mosaic > .is-4,.cs-mosaic > .is-8{grid-column:span 12}
+  .cs-mosaic > .is-half-sm{grid-column:span 6}
+  .cs-feat,.cs-feats--render .cs-feat{min-height:0}
+  .cs-hero--wide{min-height:0;padding-bottom:3rem}
+  .cs-research-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cs-feats{gap:clamp(4rem,12vh,7rem)}
+  .cs-feats--phone .cs-feat,.cs-feats--render .cs-feat,.cs-feats--render .cs-feat:nth-child(even){grid-template-columns:minmax(0,1fr)}
+  .cs-feats--phone .cs-feat .cs-phone{--pw:min(74vw,19rem)}
+  .cs-feats--phone .cs-feat:nth-child(even) .cs-feat__dev,.cs-feats--render .cs-feat:nth-child(even) .cs-feat__dev{order:0}
+  .cs-feats--phone .cs-feat figcaption,.cs-feats--phone .cs-feat:nth-child(even) figcaption,
+  .cs-feats--render .cs-feat figcaption,.cs-feats--render .cs-feat:nth-child(even) figcaption{justify-self:center;text-align:center;flex-direction:row;max-width:none}
+  html.cs-motion .cs-feats--phone .cs-feat:nth-child(n){--fx:0;--ry:0deg}
+  .cs-try .case-plate--try{height:min(82svh,44rem);border-radius:1.4rem}
+  .cs-try--wide .case-plate--try{height:min(50svh,24rem)}
+  .cs-feats--wide .cs-feat--duo .cs-feat__dev{flex-direction:column;align-items:center}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .cs-cue{animation:none}
+  .cs-space i{transform:none!important}
+}

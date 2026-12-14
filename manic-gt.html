@@ -11,8 +11,9 @@
 <link rel="stylesheet" href="assets/css/style.css?v=74">
 <link rel="stylesheet" href="assets/css/system.css?v=104">
 <link rel="stylesheet" href="assets/css/pass3.css?v=4">
+<link rel="stylesheet" href="assets/css/case.css?v=1">
 </head>
-<body class="page-case">
+<body class="page-case cs-page">
 <a class="contact-fab" href="contact.html">Contact me</a>
 
 <a class="skip" href="#main">Skip to content</a>
@@ -30,6 +31,7 @@
         <li><a href="track-on.html"><b>Track On</b><small>A voice memo designed for musicians</small></a></li>
         <li><a href="easy-checkout.html"><b>Easy-Checkout</b><small>Making self-checkouts accessible</small></a></li>
         <li><a href="manic-gt.html"><b>Manic GT</b><small>Making parking easy</small></a></li>
+        <li><a href="musimath.html"><b>MusiMath</b><small>Making math musical</small></a></li>
         <li class="topbar__posters"><a href="index.html#posters"><b>Posters</b><small>Groove Yard, Piranhas &Eacute;TS and more</small><span class="topbar__thumbs" aria-hidden="true"><img src="assets/img/poster-thumb-1.webp" alt="" loading="lazy"><img src="assets/img/poster-thumb-2.webp" alt="" loading="lazy"><img src="assets/img/poster-thumb-3.webp" alt="" loading="lazy"><img src="assets/img/poster-thumb-4.webp" alt="" loading="lazy"></span></a></li>
       </ul>
     </div>
@@ -42,7 +44,7 @@
   <button class="topbar__burger" type="button" aria-expanded="false" aria-controls="topbar-sheet" aria-label="Open menu" data-sheet-toggle><span></span><span></span></button>
   <nav class="topbar__sheet" id="topbar-sheet" aria-label="Menu" data-sheet>
     <a href="index.html#work">Projects</a>
-    <div class="topbar__sub"><a href="recyco.html">Recyco</a><a href="track-on.html">Track On</a><a href="easy-checkout.html">Easy-Checkout</a><a href="manic-gt.html">Manic GT</a><a href="index.html#posters">Posters</a></div>
+    <div class="topbar__sub"><a href="recyco.html">Recyco</a><a href="track-on.html">Track On</a><a href="easy-checkout.html">Easy-Checkout</a><a href="manic-gt.html">Manic GT</a><a href="musimath.html">MusiMath</a><a href="index.html#posters">Posters</a></div>
     <a href="about.html">My Universe</a>
     <a href="blog.html">Blog</a>
     <div class="topbar__acts">
@@ -51,46 +53,115 @@
   </nav>
 </header>
 
-<main id="main">
+<main id="main" class="cs" style="--tint:#F05A33;--tint-rgb:240 90 51">
+  <div class="cs-space" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <div class="case-col">
-
-  <!-- the prototype itself, on its device: use it right here -->
-  <figure class="case-plate wide case-plate--hero case-plate--try show__item--gt" id="prototype" aria-label="Manic GT, the prototype, try it">
+  <!-- 1 · hero: the name, the headline, the thing itself -->
+  <section class="cs-hero cs-hero--wide">
+    <p class="cs-hero__name">Manic GT</p>
+    <h1 class="cs-hero__h">Making parking easy.</h1>
+    <div class="cs-hero__stage">
+      <div class="cs-orbit cs-orbit--wide" aria-hidden="true"><img src="assets/img/case/manic-gt/music.webp" width="2560" height="1664" alt="" decoding="async"><img src="assets/img/case/manic-gt/phone.webp" width="2560" height="1664" alt="" decoding="async"></div>
+    <figure class="case-plate case-plate--try case-plate--hero show__item--gt" aria-label="Manic GT, the prototype, try it">
     <div class="dev dev--car" data-dev-still data-w="1280" data-h="832">
       <div class="dev__front">
         <div class="dev__glass">
-          <img class="dev__poster" src="assets/img/blocks/manic-gt-poster.webp?v=2" width="1280" height="832" alt="Manic GT: its first screen">
+          <img class="dev__poster" src="assets/img/blocks/manic-gt-poster.webp?v=2" width="1280" height="832" alt="Manic GT: its centre screen">
           <iframe data-src="assets/proto/manic-gt/index.html" width="1280" height="832" title="Manic GT, the prototype, try it"></iframe>
         </div>
       </div>
     </div>
-  </figure>
-
-  <!-- the title, under the project's block -->
-  <header class="case-title">
-    <div>
-      <p class="case-title__name">Manic GT</p>
-      <h1 class="case-title__h">Making parking easy.</h1>
+    </figure>
     </div>
-    <p class="case-title__year">2026</p>
-  </header>
+    <span class="cs-cue" aria-hidden="true"></span>
+  </section>
 
-  <section class="case-block" id="project">
-    <h2 class="case-h">The project.</h2>
-    <div class="case-body">
-      <p>A working prototype of the <b class="hi">centre screen of the Manic GT</b>: navigation with guidance, climate, phone, music and the car&rsquo;s settings, all on one display.</p>
-      <p>It also parks itself: the screen <b class="hi">finds a free spot, shows the cameras and guides the manoeuvre</b>. The interface is in French.</p>
+  <!-- 2 · context: pictures only -->
+  <section class="cs-sec cs-context" aria-label="Context">
+    <p class="cs-label">Context <small>A sports car’s centre screen</small></p>
+    <div class="cs-mosaic" data-cs-rise>
+      <figure class="is-wide"><div class="cs-screen cs-screen--car"><img src="assets/img/case/manic-gt/map.webp" width="2560" height="1664" alt="Manic GT: the map of Montréal" loading="lazy" decoding="async"></div></figure>
     </div>
   </section>
 
-  <p class="case-thanks">Thank you for checking Manic GT.</p>
+  <!-- 3 · the problem: the only words on the page -->
+  <section class="cs-sec cs-problem" aria-label="Problem">
+    <p class="cs-label">Problem</p>
+    <p class="cs-problem__t" data-cs-rise>Finding a spot means <em>reading parking signs while you drive.</em></p>
+  </section>
 
-  </div><!-- /.case-col -->
+  <!-- 4 · research: numbers, quotes, charts, photos -->
+  <section class="cs-sec cs-research" aria-label="Research">
+    <p class="cs-label">Research <small>Benchmark</small></p>
+    <div class="cs-stats" data-cs-rise>
+      <div class="cs-stat"><b>3</b><span>car centre consoles tested by hand</span>
+        <div class="cs-chips"><span>BMW</span><span>Jaguar</span><span>Land Rover</span></div></div>
+    </div>
+    <!-- GAP: the benchmark photos and early screens are on Drive (Livrable-intermediaire); add them here -->
+  </section>
+
+  <!-- 5 · the product: one feature at a time, then try it -->
+  <section class="cs-sec cs-product" aria-label="The product">
+    <p class="cs-label">The product</p>
+    <div class="cs-feats cs-feats--wide">
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen cs-screen--car"><img src="assets/img/case/manic-gt/place.webp" width="2560" height="1664" alt="Manic GT: a place on the map" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>01</span>Navigation</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen cs-screen--car"><img src="assets/img/case/manic-gt/route.webp" width="2560" height="1664" alt="Manic GT: two routes" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>02</span>Routes, compared</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen cs-screen--car"><img src="assets/img/case/manic-gt/drive.webp" width="2560" height="1664" alt="Manic GT: turn-by-turn guidance in 3D" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>03</span>Guided, in 3D</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen cs-screen--car"><img src="assets/img/case/manic-gt/parking.webp" width="2560" height="1664" alt="Manic GT: a free spot found, with its time limit" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>04</span>Free spots, and until when</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen cs-screen--car"><img src="assets/img/case/manic-gt/manoeuvre.webp" width="2560" height="1664" alt="Manic GT: the parking manoeuvre seen from above" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>05</span>It parks itself</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen cs-screen--car"><img src="assets/img/case/manic-gt/parked.webp" width="2560" height="1664" alt="Manic GT: parked until 9:00" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>06</span>Parked, with a reminder</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen cs-screen--car"><img src="assets/img/case/manic-gt/phone.webp" width="2560" height="1664" alt="Manic GT: the phone" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>07</span>Calls</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen cs-screen--car"><img src="assets/img/case/manic-gt/music.webp" width="2560" height="1664" alt="Manic GT: music" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>08</span>Music</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-screen cs-screen--car"><img src="assets/img/case/manic-gt/settings.webp" width="2560" height="1664" alt="Manic GT: driver profiles and settings" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>09</span>Your car, your settings</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="cs-sec cs-try cs-try--wide" aria-label="Try it">
+    <p class="cs-label">Try it <small>the live prototype</small></p>
+    <figure class="case-plate case-plate--try show__item--gt" id="prototype" data-cs-try aria-label="Manic GT, the prototype, try it">
+    <div class="dev dev--car" data-dev-still data-w="1280" data-h="832">
+      <div class="dev__front">
+        <div class="dev__glass">
+          <img class="dev__poster" src="assets/img/blocks/manic-gt-poster.webp?v=2" width="1280" height="832" alt="Manic GT: its centre screen" loading="lazy">
+          <iframe data-src="about:blank" data-cs-src="assets/proto/manic-gt/index.html" width="1280" height="832" title="Manic GT, the prototype, try it"></iframe>
+        </div>
+      </div>
+    </div>
+    </figure>
+    <p class="case-thanks">Thank you for checking Manic GT.</p>
+  </section>
 
 </main>
 
 <script src="assets/js/main.js?v=136"></script>
 <script src="assets/js/feel.js?v=71"></script>
+<script src="assets/js/case.js?v=1"></script>
 </body>
 </html>

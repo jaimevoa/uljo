@@ -11,8 +11,9 @@
 <link rel="stylesheet" href="assets/css/style.css?v=74">
 <link rel="stylesheet" href="assets/css/system.css?v=104">
 <link rel="stylesheet" href="assets/css/pass3.css?v=4">
+<link rel="stylesheet" href="assets/css/case.css?v=1">
 </head>
-<body class="page-case">
+<body class="page-case cs-page">
 <a class="contact-fab" href="contact.html">Contact me</a>
 
 <a class="skip" href="#main">Skip to content</a>
@@ -30,6 +31,7 @@
         <li><a href="track-on.html"><b>Track On</b><small>A voice memo designed for musicians</small></a></li>
         <li><a href="easy-checkout.html"><b>Easy-Checkout</b><small>Making self-checkouts accessible</small></a></li>
         <li><a href="manic-gt.html"><b>Manic GT</b><small>Making parking easy</small></a></li>
+        <li><a href="musimath.html"><b>MusiMath</b><small>Making math musical</small></a></li>
         <li class="topbar__posters"><a href="index.html#posters"><b>Posters</b><small>Groove Yard, Piranhas &Eacute;TS and more</small><span class="topbar__thumbs" aria-hidden="true"><img src="assets/img/poster-thumb-1.webp" alt="" loading="lazy"><img src="assets/img/poster-thumb-2.webp" alt="" loading="lazy"><img src="assets/img/poster-thumb-3.webp" alt="" loading="lazy"><img src="assets/img/poster-thumb-4.webp" alt="" loading="lazy"></span></a></li>
       </ul>
     </div>
@@ -42,7 +44,7 @@
   <button class="topbar__burger" type="button" aria-expanded="false" aria-controls="topbar-sheet" aria-label="Open menu" data-sheet-toggle><span></span><span></span></button>
   <nav class="topbar__sheet" id="topbar-sheet" aria-label="Menu" data-sheet>
     <a href="index.html#work">Projects</a>
-    <div class="topbar__sub"><a href="recyco.html">Recyco</a><a href="track-on.html">Track On</a><a href="easy-checkout.html">Easy-Checkout</a><a href="manic-gt.html">Manic GT</a><a href="index.html#posters">Posters</a></div>
+    <div class="topbar__sub"><a href="recyco.html">Recyco</a><a href="track-on.html">Track On</a><a href="easy-checkout.html">Easy-Checkout</a><a href="manic-gt.html">Manic GT</a><a href="musimath.html">MusiMath</a><a href="index.html#posters">Posters</a></div>
     <a href="about.html">My Universe</a>
     <a href="blog.html">Blog</a>
     <div class="topbar__acts">
@@ -51,46 +53,101 @@
   </nav>
 </header>
 
-<main id="main">
+<main id="main" class="cs" style="--tint:#E3261F;--tint-rgb:227 38 31">
+  <div class="cs-space" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <div class="case-col">
-
-  <!-- the prototype itself, on its device: use it right here -->
-  <figure class="case-plate wide case-plate--hero case-plate--try show__item--to" id="prototype" aria-label="Track On, the prototype, try it">
-    <div class="dev dev--phone" data-dev-still data-w="402" data-h="874" data-top="52" data-bottom="22" data-bar="#D9D9D4">
+  <!-- 1 · hero: the name, the headline, the thing itself -->
+  <section class="cs-hero">
+    <p class="cs-hero__name">Track On</p>
+    <h1 class="cs-hero__h">A voice memo designed for musicians.</h1>
+    <div class="cs-hero__stage">
+      <div class="cs-orbit" aria-hidden="true"><img src="assets/img/case/track-on/song.webp" width="804" height="1748" alt="" decoding="async"><img src="assets/img/case/track-on/friends.webp" width="804" height="1748" alt="" decoding="async"></div>
+    <figure class="case-plate case-plate--try case-plate--hero show__item--to" aria-label="Track On, the prototype, try it">
+    <div class="dev dev--phone" data-dev-still data-w="402" data-h="874" data-top="52" data-bottom="22" data-bar="#111111" data-ink="light">
       <div class="dev__front">
         <div class="dev__glass">
-          <img class="dev__poster" src="assets/img/blocks/track-on-poster.webp" width="402" height="874" alt="Track On: its first screen">
+          <img class="dev__poster" src="assets/img/blocks/track-on-poster.webp" width="804" height="1748" alt="Track On: its first screen">
           <iframe data-src="assets/proto/track-on/index.html" width="402" height="874" title="Track On, the prototype, try it"></iframe>
         </div>
       </div>
     </div>
-  </figure>
-
-  <!-- the title, under the project's block -->
-  <header class="case-title">
-    <div>
-      <p class="case-title__name">Track On</p>
-      <h1 class="case-title__h">A voice memo designed for musicians.</h1>
+    </figure>
     </div>
-    <p class="case-title__year">2026</p>
-  </header>
+    <span class="cs-cue" aria-hidden="true"></span>
+  </section>
 
-  <section class="case-block" id="project">
-    <h2 class="case-h">The project.</h2>
-    <div class="case-body">
-      <p>Track On is a phone app that helps <b class="hi">new musicians save their ideas the second they happen</b>: record a voice memo, then add lyrics and chords to it.</p>
-      <p>Ideas are sorted into lists, <b class="hi">inspiration boards</b> keep references next to the songs, and a feed lets friends <b class="hi">listen and collaborate</b>.</p>
+  <!-- 2 · context: pictures only -->
+  <section class="cs-sec cs-context" aria-label="Context">
+    <p class="cs-label">Context <small>New musicians, on their phones</small></p>
+    <div class="cs-phones" data-cs-rise><div class="cs-phone"><img src="assets/img/case/track-on/welcome.webp" width="804" height="1748" alt="Track On: welcome" loading="lazy" decoding="async"></div><div class="cs-phone"><img src="assets/img/case/track-on/record.webp" width="804" height="1748" alt="Track On: recording" loading="lazy" decoding="async"></div><div class="cs-phone"><img src="assets/img/case/track-on/ideas.webp" width="804" height="1748" alt="Track On: the ideas" loading="lazy" decoding="async"></div></div>
+  </section>
+
+  <!-- 3 · the problem: the only words on the page -->
+  <section class="cs-sec cs-problem" aria-label="Problem">
+    <p class="cs-label">Problem</p>
+    <p class="cs-problem__t" data-cs-rise>Ideas come anywhere. Scattered across voice memos, notes and photos, <em>the best ones vanish</em> before they become songs.</p>
+  </section>
+
+  <!-- 4 · research: numbers, quotes, charts, photos -->
+  <section class="cs-sec cs-research" aria-label="Research">
+    <p class="cs-label">Research <small>Market analysis</small></p>
+    <div class="cs-stats" data-cs-rise>
+      <div class="cs-stat"><b>50+</b><span>music apps analysed</span></div>
+      <div class="cs-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <!-- GAP: no interviews, survey or test results found for Track On; add them here -->
+  </section>
+
+  <!-- 5 · the product: one feature at a time, then try it -->
+  <section class="cs-sec cs-product" aria-label="The product">
+    <p class="cs-label">The product</p>
+    <div class="cs-feats cs-feats--phone">
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-phone"><img src="assets/img/case/track-on/ideas.webp" width="804" height="1748" alt="Track On: the ideas" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>01</span>Every idea in one list</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-phone"><img src="assets/img/case/track-on/record.webp" width="804" height="1748" alt="Track On: recording" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>02</span>Tap once to record</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-phone"><img src="assets/img/case/track-on/song.webp" width="804" height="1748" alt="Track On: a song with its lyrics" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>03</span>Lyrics live with the take</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-phone"><img src="assets/img/case/track-on/moodboard.webp" width="804" height="1748" alt="Track On: the moodboard of a song" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>04</span>A moodboard for each song</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-phone"><img src="assets/img/case/track-on/friends.webp" width="804" height="1748" alt="Track On: friends and their takes" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>05</span>Hear what friends made</figcaption>
+      </figure>
+      <figure class="cs-feat">
+        <div class="cs-feat__dev"><div class="cs-phone"><img src="assets/img/case/track-on/chat.webp" width="804" height="1748" alt="Track On: a chat with a friend" loading="lazy" decoding="async"></div></div>
+        <figcaption><span>06</span>Make music together</figcaption>
+      </figure>
     </div>
   </section>
 
-  <p class="case-thanks">Thank you for checking Track On.</p>
-
-  </div><!-- /.case-col -->
+  <section class="cs-sec cs-try" aria-label="Try it">
+    <p class="cs-label">Try it <small>the live prototype</small></p>
+    <figure class="case-plate case-plate--try show__item--to" id="prototype" data-cs-try aria-label="Track On, the prototype, try it">
+    <div class="dev dev--phone" data-dev-still data-w="402" data-h="874" data-top="52" data-bottom="22" data-bar="#111111" data-ink="light">
+      <div class="dev__front">
+        <div class="dev__glass">
+          <img class="dev__poster" src="assets/img/blocks/track-on-poster.webp" width="804" height="1748" alt="Track On: its first screen" loading="lazy">
+          <iframe data-src="about:blank" data-cs-src="assets/proto/track-on/index.html" width="402" height="874" title="Track On, the prototype, try it"></iframe>
+        </div>
+      </div>
+    </div>
+    </figure>
+    <p class="case-thanks">Thank you for checking Track On.</p>
+  </section>
 
 </main>
 
 <script src="assets/js/main.js?v=136"></script>
 <script src="assets/js/feel.js?v=71"></script>
+<script src="assets/js/case.js?v=1"></script>
 </body>
 </html>
