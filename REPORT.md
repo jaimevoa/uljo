@@ -266,3 +266,12 @@ What was asked, and what changed:
   - Words are centred, and every device catches the same light.
   - A water cursor, the sentence appears during the photo move, and the white sign.
 - **My Universe:** "Let's get personal." on one line with a blue "personal", and twice the stars.
+
+## Pass 7 — space lab, one case-study layout, MusiMath, live apps
+
+- Home: one brand-coloured **See more** per project (opens the case study in place); Case study buttons and every Playground link removed; regular cursor (no Navi light, no water under the pointer); no demo finger on the devices.
+- Lab: the shaft, doors, rails and fireflies are gone; a starfield (`labSpace()` in main.js) streams past during the old descent, matched to My Universe's sky.
+- MusiMath is the fifth project: `assets/js/musimath3d.js` builds the device in three.js (ported from the "MusiMath 3D" artifact, looked after the Fusion renders), flies in like the phones, the card drops into its slot and an LED playhead runs along the three rows lighting the réglettes.
+- Case studies (recyco, track-on, easy-checkout, manic-gt, new musimath): one layout, `assets/css/case.css` + `assets/js/case.js` — hero with the headline, Context (visuals), Problem (the one text), Research (numbers, quotes, photos), The product (app screens shot by `scripts/dev/shoot_cases.mjs`), then the live prototype.
+- Apps: Track On updated from its artifact (single file now) with its home demo steps; `scripts/dev/apply_app.py` re-applies the site's patches to any newly downloaded app (`scripts/dev/APPS.md` lists the artifacts).
+- Gaps: Recyco research (the team PDF is image-only, not read), Track On and Manic GT research thin; Recyco and Manic GT problem sentences to confirm; Recyco's Dec 8 version is not published anywhere reachable.
