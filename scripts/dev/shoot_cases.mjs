@@ -197,7 +197,7 @@ const P = {
       ['route', async p => { await gtPlace(p); await wait(1200); await p.evaluate(() => GT.openRoute()); await wait(2800); }],
       ['drive', async p => { await gtPlace(p); await p.evaluate(() => GT.openRoute()); await wait(1000); await p.evaluate(() => GT.startDrive(false)); await wait(7000); }],
       ['parking', async p => { await gtToParking(p); await wait(1500); }],
-      ['parked', async p => { if (await gtToParking(p)) { await p.click('#tags [data-z]', { force: true }); await until(p, () => GT.S.drive && GT.S.drive.ph === 'parked', 60000); await wait(2500); } }],
+      ['parked', async p => { if (await gtToParking(p)) { await p.click('#tags .bay', { force: true }); await until(p, () => GT.S.drive && GT.S.drive.ph === 'parked', 60000); await wait(2500); } }],
       ['phone', async p => { await p.evaluate(() => GT.go('phone')); await wait(2200); }],
       ['music', async p => { await p.evaluate(() => GT.go('spotify')); await wait(2200); }],
       ['settings', async p => { await p.evaluate(() => GT.go('profile')); await wait(2200); }],
@@ -216,7 +216,7 @@ async function gtPlace(p) {
 async function gtToParking(p) {
   await gtPlace(p); await p.evaluate(() => GT.openRoute()); await wait(1000); await p.evaluate(() => GT.startDrive(false)); await wait(4000);
   await p.click('#simSkip').catch(() => {});
-  return until(p, () => document.querySelectorAll('#tags [data-z]').length > 0, 90000);
+  return until(p, () => document.querySelectorAll('#tags .bay').length > 0, 90000);
 }
 
 /* ---------- run ---------- */

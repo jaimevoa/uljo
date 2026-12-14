@@ -1697,7 +1697,7 @@
        band where the dust is thicker, and the dust itself — w × h css px */
     function paintSky(f, w, h, band) {
       var g = f.createRadialGradient(w * .55, h * .42, 0, w * .55, h * .42, Math.max(w, h) * .8);
-      g.addColorStop(0, '#060a19'); g.addColorStop(.55, '#03050d'); g.addColorStop(1, '#010103');
+      g.addColorStop(0, '#04060f'); g.addColorStop(.55, '#010207'); g.addColorStop(1, '#000');      // (black at its edges, as the page round it)
       f.fillStyle = g; f.fillRect(0, 0, w, h);
       f.globalCompositeOperation = 'lighter';
       var big = Math.max(w, h);
@@ -1705,7 +1705,7 @@
         for (var k = 0; k < cl[3]; k++) {
           var r = rnd(.08, .24) * big, x0 = cl[0] + rnd(-.18, .18) * w, y0 = cl[1] + rnd(-.13, .13) * h;
           var gg = f.createRadialGradient(x0, y0, 0, x0, y0, r);
-          gg.addColorStop(0, 'rgba(' + cl[2] + ',' + rnd(.014, .036).toFixed(3) + ')'); gg.addColorStop(1, 'rgba(' + cl[2] + ',0)');
+          gg.addColorStop(0, 'rgba(' + cl[2] + ',' + rnd(.016, .04).toFixed(3) + ')'); gg.addColorStop(1, 'rgba(' + cl[2] + ',0)');
           f.fillStyle = gg; f.fillRect(x0 - r, y0 - r, r * 2, r * 2);
         }
       });
@@ -1734,11 +1734,11 @@
       paintSky(f, W * SKY, H * SKY, true);
       /* the stars in depth: spread so that the far ones fill the window round the point you fly at */
       stars = [];
-      var N = Math.round(Math.max(380, Math.min(1700, W * H / 720)));
+      var N = Math.round(Math.max(520, Math.min(2600, W * H / 480)));
       for (var i = 0; i < N; i++) {
-        var soft = Math.random() < .022;
+        var soft = Math.random() < .02, bright = !soft && Math.random() < .07;      // a few near ones out of focus; a few bright ones
         stars.push({ x: rnd(-.72, .72) * W, y: rnd(-.72, .72) * H, z: Math.random(), c: tint(), soft: soft,
-          r: soft ? rnd(2.2, 3.6) : rnd(.55, 1.35), a: soft ? rnd(.1, .22) : rnd(.45, 1),
+          r: soft ? rnd(2.2, 3.6) : bright ? rnd(1.15, 1.6) : rnd(.5, 1.05), a: soft ? rnd(.1, .22) : bright ? rnd(.85, 1) : rnd(.4, .95),
           tw: Math.random() < .45 ? rnd(.4, 1.3) : 0, p: rnd(0, 6.283) });
       }
       nextShoot = performance.now() + rnd(4000, 8000);
@@ -1773,10 +1773,10 @@
         var dd = NEAR + d * rng, q = 1 - d;
         var X = ox + s.x / dd + ex * 26 * q, Y = oy + s.y / dd + ey * 26 * q;
         if (X < -M || X > W + M || Y < -M || Y > H + M) continue;
-        var a = s.a * (d > .8 ? (1 - d) / .2 : 1) * (d < .1 ? d / .1 : 1) * (.32 + .68 * q);
+        var a = s.a * (d > .85 ? (1 - d) / .15 : 1) * (d < .1 ? d / .1 : 1) * (.5 + .5 * q);
         if (s.tw && !reduce) a *= .62 + .38 * Math.sin(t * s.tw + s.p);
         if (a < .01) continue;
-        var r = s.r * Math.min(3.2, .5 / Math.pow(dd, .78));
+        var r = Math.min(3.4, s.r * (.85 + 1.6 * q * q * q));     // nearer, larger (most of the way they stay points)
         if (s.soft) { cx.globalAlpha = Math.min(1, a); cx.drawImage(halo[s.c], X - r * 3, Y - r * 3, r * 6, r * 6); continue; }
         if (trail > .001 || trail < -.001) {
           var d0 = Math.max(0, Math.min(1, d + trail)), dd0 = NEAR + d0 * rng;
@@ -1791,7 +1791,7 @@
             continue;
           }
         }
-        if (r > 1.25) { cx.globalAlpha = Math.min(1, a * .45); cx.drawImage(halo[s.c], X - r * 3.2, Y - r * 3.2, r * 6.4, r * 6.4); }
+        if (r > 1.2) { cx.globalAlpha = Math.min(1, a * .5); cx.drawImage(halo[s.c], X - r * 3.2, Y - r * 3.2, r * 6.4, r * 6.4); }
         cx.globalAlpha = Math.min(1, a); cx.drawImage(dot[s.c], X - r, Y - r, r * 2, r * 2);
       }
       cx.globalAlpha = 1;
